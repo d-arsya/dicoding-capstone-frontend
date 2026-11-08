@@ -1,3 +1,5 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+src/lib/api/openapi.generated.ts
+src/routeTree.gen.ts

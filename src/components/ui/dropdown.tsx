@@ -1,0 +1,90 @@
+import { Select } from '@base-ui/react/select'
+import { Check, ChevronDown } from 'lucide-react'
+import { cn } from '#/lib/utils'
+
+interface DropdownOption {
+  label: string
+  value: string
+}
+
+interface DropdownFieldProps {
+  id?: string
+  label: string
+  options: readonly DropdownOption[]
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  placeholder?: string
+  disabled?: boolean
+  helperText?: string
+  className?: string
+}
+
+function DropdownField({
+  id,
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder = 'Pilih opsi',
+  disabled,
+  helperText,
+  className,
+}: DropdownFieldProps) {
+  return (
+    <Select.Root
+      id={id}
+      items={options}
+      value={value}
+      defaultValue={defaultValue}
+      disabled={disabled}
+      onValueChange={(nextValue) => {
+        if (nextValue !== null) onValueChange?.(nextValue)
+      }}
+    >
+      <div className={cn('flex w-full flex-col gap-1.5', className)}>
+        <Select.Label className="text-[11px] font-semibold text-muted-foreground">
+          {label}
+        </Select.Label>
+        <Select.Trigger className="flex h-11 w-full items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-[13px] outline-none transition-colors hover:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[popup-open]:border-primary">
+          <Select.Value
+            className="min-w-0 flex-1 truncate data-placeholder:text-[var(--text-disabled)]"
+            placeholder={placeholder}
+          />
+          <Select.Icon>
+            <ChevronDown aria-hidden="true" className="size-4" />
+          </Select.Icon>
+        </Select.Trigger>
+        {helperText ? (
+          <span className="text-[11px] text-muted-foreground">
+            {helperText}
+          </span>
+        ) : null}
+      </div>
+      <Select.Portal>
+        <Select.Positioner className="z-[70] outline-none" sideOffset={6}>
+          <Select.Popup className="min-w-[var(--anchor-width)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-elevated)] outline-none transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            <Select.List className="max-h-64 overflow-y-auto">
+              {options.map((option) => (
+                <Select.Item
+                  key={option.value}
+                  value={option.value}
+                  className="grid cursor-default grid-cols-[20px_1fr] items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-[12px] outline-none data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground"
+                >
+                  <Select.ItemIndicator>
+                    <Check aria-hidden="true" className="size-4" />
+                  </Select.ItemIndicator>
+                  <Select.ItemText>{option.label}</Select.ItemText>
+                </Select.Item>
+              ))}
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
+
+export { DropdownField }
+export type { DropdownFieldProps, DropdownOption }

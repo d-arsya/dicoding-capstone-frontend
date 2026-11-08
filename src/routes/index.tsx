@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { SystemStatusPage } from '#/features/system-status/system-status-page'
+import { ComponentCatalogPage } from '#/features/component-catalog/component-catalog-page'
 
-export const Route = createFileRoute('/')({ component: SystemStatusPage })
+export const Route = createFileRoute('/')({ component: ComponentCatalogPage })
