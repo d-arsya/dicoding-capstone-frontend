@@ -13,6 +13,14 @@ pnpm dev
 
 Frontend berjalan di `http://localhost:5173`. Katalog dapat dibuka tanpa backend karena seluruh data demo bersifat sintetis dan presentational. Untuk feature yang membutuhkan API, salin `.env.example` menjadi `.env.local`; `VITE_API_BASE_URL` adalah origin backend tanpa `/api/v1`, misalnya `http://localhost:4050`.
 
+## Prototype mock mode
+
+Prototype menggunakan Mock Service Worker (MSW) pada network boundary ketika `VITE_DATA_MODE=mock`. Konfigurasi tersedia melalui `VITE_MOCK_SCENARIO` dan `VITE_MOCK_LATENCY_MS`. Worker berada di `public/mockServiceWorker.js`; request yang belum memiliki handler akan bypass ke API sehingga catalog tetap dapat berjalan tanpa backend.
+
+Tambahkan handler domain hanya setelah operation/path tersedia di OpenAPI backend. Gunakan tipe dari `src/lib/api/openapi.generated.ts`, envelope API yang sama, dan fixture deterministic. Saat backend siap, gunakan `VITE_DATA_MODE=api`; frontend tidak melakukan fallback otomatis dari error API ke mock.
+
+Standard folder, state ownership, i18n, dan mock-first workflow dijelaskan di [`docs/frontend-code-standard.md`](docs/frontend-code-standard.md).
+
 ## Katalog komponen
 
 Katalog `/` dibagi menjadi Foundations, Primitives, Product/POS, Payment & Discount, Operational States, dan registry coverage. Katalog memakai Bahasa Indonesia, light theme, Lexend Variable, serta fixed Unsplash URLs untuk ilustrasi. Gambar tersebut bukan aset asli Banyu Bening.
