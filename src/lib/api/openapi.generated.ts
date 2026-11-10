@@ -299,57 +299,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/menu-items/option-groups/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update a menu option group */
-        patch: operations["updateMenuOptionGroup"];
-        trace?: never;
-    };
-    "/api/v1/menu-items/option-groups/{groupId}/choices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a menu option choice */
-        post: operations["createMenuOptionChoice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/menu-items/option-choices/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update a menu option choice */
-        patch: operations["updateMenuOptionChoice"];
-        trace?: never;
-    };
     "/api/v1/menu-items/{id}/image-upload": {
         parameters: {
             query?: never;
@@ -399,6 +348,57 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu-option-groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a menu option group */
+        patch: operations["updateMenuOptionGroup"];
+        trace?: never;
+    };
+    "/api/v1/menu-option-groups/{groupId}/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a menu option choice */
+        post: operations["createMenuOptionChoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu-option-choices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a menu option choice */
+        patch: operations["updateMenuOptionChoice"];
         trace?: never;
     };
     "/api/v1/public/catalog": {
@@ -1282,6 +1282,90 @@ export interface operations {
             };
         };
     };
+    createMenuImageUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contentLength: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        storageKey?: string;
+                        uploadUrl?: string;
+                        method?: string;
+                        headers?: Record<string, never>;
+                        /** Format: date-time */
+                        expiresAt?: string;
+                    };
+                };
+            };
+        };
+    };
+    confirmMenuImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    storageKey: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuItemResponseDto"];
+                };
+            };
+        };
+    };
+    removeMenuImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        removed?: boolean;
+                    };
+                };
+            };
+        };
+    };
     updateMenuOptionGroup: {
         parameters: {
             query?: never;
@@ -1379,90 +1463,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MenuOptionChoiceResponseDto"];
-                };
-            };
-        };
-    };
-    createMenuImageUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    contentLength: number;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        storageKey?: string;
-                        uploadUrl?: string;
-                        method?: string;
-                        headers?: Record<string, never>;
-                        /** Format: date-time */
-                        expiresAt?: string;
-                    };
-                };
-            };
-        };
-    };
-    confirmMenuImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    storageKey: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MenuItemResponseDto"];
-                };
-            };
-        };
-    };
-    removeMenuImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        removed?: boolean;
-                    };
                 };
             };
         };
