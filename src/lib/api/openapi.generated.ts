@@ -176,6 +176,57 @@ export interface paths {
         patch: operations["updateRestaurantConfig"];
         trace?: never;
     };
+    "/api/v1/restaurant-config/qris-image-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a presigned QRIS image upload URL */
+        post: operations["createQrisImageUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/restaurant-config/qris-image-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify and attach a QRIS image */
+        post: operations["confirmQrisImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/restaurant-config/qris-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove the active QRIS image */
+        delete: operations["removeQrisImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/restaurant-config/tax-rates": {
         parameters: {
             query?: never;
@@ -487,6 +538,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/tables/{tableToken}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create an order from a table QR token */
+        post: operations["createPublicOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/orders/{orderToken}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public order status */
+        get: operations["getPublicOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List pending orders for the cashier queue */
+        get: operations["listCashierOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an order detail for the cashier */
+        get: operations["getCashierOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -601,6 +720,13 @@ export interface components {
             /** @example true */
             reset: boolean;
         };
+        QrisInstructionResponseDto: {
+            /** Format: uri */
+            qrisUrl: string;
+            /** Format: date-time */
+            expiresAt: string;
+            payload: string;
+        };
         TaxRateResponseDto: {
             /** Format: uuid */
             id: string;
@@ -621,9 +747,22 @@ export interface components {
             timezone: string;
             /** @example https://banyubening.vercel.app/menu */
             qrBaseUrl: string;
+            /** @example 15 */
+            orderExpiryMinutes: number;
+            qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             activeTaxRate: components["schemas"]["TaxRateResponseDto"] | null;
             createdAt: string;
             updatedAt: string;
+        };
+        QrisImageUploadResponseDto: {
+            storageKey: string;
+            /** Format: uri */
+            uploadUrl: string;
+            /** @example PUT */
+            method: string;
+            headers: Record<string, never>;
+            /** Format: date-time */
+            expiresAt: string;
         };
         CategoryResponseDto: {
             /** Format: uuid */
@@ -699,7 +838,15 @@ export interface components {
             restaurantName: string;
             city: string;
             timezone: string;
+            /** Format: uri */
+            qrBaseUrl: string;
             priceIncludesTax: boolean;
+            paymentMethods: {
+                /** @enum {string} */
+                method?: "cash" | "qris";
+                enabled?: boolean;
+            }[];
+            qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             categories: components["schemas"]["PublicCatalogCategoryResponseDto"][];
             taxRate: Record<string, never>;
         };
@@ -723,6 +870,130 @@ export interface components {
             restaurantName: string;
             city: string;
             timezone: string;
+        };
+        OrderOptionResponseDto: {
+            /** Format: uuid */
+            id: string;
+            groupName: string;
+            choiceName: string;
+            /** @example 5000 */
+            priceDelta: number;
+        };
+        OrderItemResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            menuItemId: string;
+            menuName: string;
+            /** @example 48000 */
+            unitPrice: number;
+            /** @example 5000 */
+            optionPriceDelta: number;
+            quantity: number;
+            /** @example 106000 */
+            lineTotal: number;
+            note: Record<string, never> | null;
+            options: components["schemas"]["OrderOptionResponseDto"][];
+        };
+        OrderResponseDto: {
+            /** Format: uuid */
+            id: string;
+            trackingToken: string;
+            /** @example 20261111-0001 */
+            invoiceNumber: string;
+            /** Format: uuid */
+            tableId: string;
+            tableCode: string;
+            tableName: string;
+            /** @enum {string} */
+            status: "pending_payment" | "expired";
+            /** @enum {string} */
+            paymentMethod: "cash" | "qris";
+            /** @enum {string} */
+            paymentStatus: "pending_payment" | "pending_proof" | "expired";
+            /** @example 212000 */
+            subtotal: number;
+            /** @example 1100 */
+            taxRateBps: number;
+            /** @example 23320 */
+            taxAmount: number;
+            /** @example 235320 */
+            grandTotal: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            items: components["schemas"]["OrderItemResponseDto"][];
+            qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+        };
+        OrderQueueResponseDto: {
+            /** Format: uuid */
+            id: string;
+            invoiceNumber: string;
+            tableCode: string;
+            tableName: string;
+            customerName: Record<string, never> | null;
+            customerPhoneMasked: Record<string, never> | null;
+            itemCount: number;
+            /** @example 235320 */
+            grandTotal: number;
+            /** @enum {string} */
+            status: "pending_payment" | "expired";
+            /** @enum {string} */
+            paymentMethod: "cash" | "qris";
+            /** @enum {string} */
+            paymentStatus: "pending_payment" | "pending_proof" | "expired";
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrderHistoryResponseDto: {
+            /** @enum {string|null} */
+            fromStatus: "pending_payment" | "expired" | null;
+            /** @enum {string} */
+            toStatus: "pending_payment" | "expired";
+            /** @enum {string} */
+            actorKind: "customer" | "system" | "staff";
+            /** Format: uuid */
+            actorUserId: Record<string, never> | null;
+            reason: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StaffOrderDetailResponseDto: {
+            /** Format: uuid */
+            id: string;
+            trackingToken: string;
+            /** @example 20261111-0001 */
+            invoiceNumber: string;
+            /** Format: uuid */
+            tableId: string;
+            tableCode: string;
+            tableName: string;
+            /** @enum {string} */
+            status: "pending_payment" | "expired";
+            /** @enum {string} */
+            paymentMethod: "cash" | "qris";
+            /** @enum {string} */
+            paymentStatus: "pending_payment" | "pending_proof" | "expired";
+            /** @example 212000 */
+            subtotal: number;
+            /** @example 1100 */
+            taxRateBps: number;
+            /** @example 23320 */
+            taxAmount: number;
+            /** @example 235320 */
+            grandTotal: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            items: components["schemas"]["OrderItemResponseDto"][];
+            qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            customerName: Record<string, never> | null;
+            customerPhone: string;
+            history: components["schemas"]["OrderHistoryResponseDto"][];
         };
         IntegrationHealthDto: {
             /**
@@ -1196,6 +1467,7 @@ export interface operations {
                     timezone?: string;
                     /** Format: uri */
                     qrBaseUrl?: string;
+                    orderExpiryMinutes?: number;
                 };
             };
         };
@@ -1212,6 +1484,116 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["RestaurantConfigResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createQrisImageUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/png" | "image/jpeg" | "image/webp";
+                    contentLength: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["QrisImageUploadResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    confirmQrisImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    storageKey: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RestaurantConfigResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    removeQrisImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ActionResultDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -2140,6 +2522,165 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["PublicTableResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createPublicOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    customerName?: string;
+                    customerPhone: string;
+                    /** @enum {string} */
+                    paymentMethod: "cash" | "qris";
+                    items: {
+                        /** Format: uuid */
+                        menuItemId: string;
+                        quantity: number;
+                        note?: string;
+                        /** @default [] */
+                        optionChoiceIds?: string[];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["OrderResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPublicOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["OrderResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listCashierOrders: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "pending_payment" | "expired";
+                paymentStatus?: "pending_payment" | "pending_proof" | "expired";
+                paymentMethod?: "cash" | "qris";
+                tableId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["OrderQueueResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getCashierOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffOrderDetailResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
