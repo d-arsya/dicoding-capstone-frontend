@@ -1,6 +1,6 @@
 # Frontend Code Standard — Banyu Bening
 
-Dokumen ini menjadi standar kerja frontend Banyu Bening Resto. Frontend adalah satu React/Vite application untuk guest QR ordering dan seluruh role internal. Backend tetap menjadi sumber kebenaran untuk harga, pajak, diskon, pembayaran, stock, otorisasi, dan business transition.
+Dokumen ini menjadi standar kerja frontend SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Satu React/Vite codebase melayani public customer, Platform Admin global, dan role internal tenant berdasarkan hostname. Backend tetap menjadi sumber kebenaran untuk surface/tenant context, harga, pajak, diskon, pembayaran, stock, otorisasi, dan business transition.
 
 ## Arsitektur
 
@@ -38,21 +38,24 @@ Gunakan TanStack Router file-based routing. `_authenticated` adalah pathless lay
 src/routes/
 ├── __root.tsx
 ├── index.tsx
-├── login.tsx
-├── menu/$tableToken.tsx
-├── review/$orderToken.tsx
-└── _authenticated/
-    ├── route.tsx
-    ├── orders.tsx
-    ├── products.tsx
-    ├── inventory.tsx
-    ├── stock-opname.tsx
-    ├── kitchen-display.tsx
-    ├── dashboard.tsx
-    └── settings.tsx
+├── platform/
+│   ├── route.tsx
+│   ├── admins.tsx
+│   ├── audit-log.tsx
+│   └── tenants*.tsx
+├── public/ atau route public yang disetujui
+└── tenant/ atau authenticated layout yang disetujui
 ```
 
-Tidak memakai prefix role atau locale pada URL. Session memiliki tepat satu role dan memilih shell: `GuestShell`, `CashierShell`, `KitchenShell`, `WarehouseShell`, atau `OwnerShell`. Route guard dan backend tetap menjadi authorization boundary; menyembunyikan navigation bukan mekanisme keamanan.
+Tidak memakai prefix role, locale, atau tenant slug pada path. Runtime memetakan apex seperti `apps.com` ke `GuestShell`, `admin.apps.com` ke `PlatformAdminShell`, dan active `{tenantSlug}.apps.com` maupun custom domain ke `CashierShell` atau `BackofficeShell` sesuai session Owner/Admin/Cashier. Guest memperoleh tenant dari token meja/order; tenant hostname harus cocok dengan session. Route guard dan backend tetap menjadi authorization boundary; hostname, navigation, atau `tenant_id` di client bukan mekanisme keamanan. Kitchen/Warehouse belum menjadi role backend.
+
+Saat startup, frontend memanggil same-origin `GET /api/v1/public/host-context`. Response menentukan surface dan branding aman; tenant context authenticated tetap berasal dari `/auth/me`. Frontend tidak mengirim hostname sebagai query/body dan tidak menyimpan hasil bootstrap sebagai bukti authorization.
+
+Platform Admin global dan tenant lifecycle adalah scope aktif. Ia memakai identity/capability global terpisah dan tidak otomatis boleh membuka data operasional tenant. Jika user tenant lintas tenant kelak didukung, backend harus memverifikasi membership dan menerbitkan tenant context baru; frontend tidak boleh mengganti tenant hanya dengan URL, header, atau local storage. Multi-outlet, billing, dan impersonation tetap keputusan terpisah.
+
+Route dan fixture `/platform/*` yang ada dipertahankan sebagai fondasi UI Platform Admin, tetapi mockup bukan kontrak API atau authorization boundary. Create/edit/activate/deactivate tenant harus memakai namespace endpoint platform, capability guard, audit, dan error contract backend.
+
+DNS, wildcard/custom hostname, certificate, dan pemasangan domain pada hosting dikelola manual di luar aplikasi. Frontend hanya menampilkan hostname serta status verifikasi yang diberikan backend; jangan menambah SDK DNS atau tombol yang mengklaim domain dibuat otomatis. Unknown/pending/disabled hostname menampilkan domain-not-configured dan tidak boleh fallback ke tenant awal.
 
 `/` tetap menjadi Component Catalog sementara sampai route produk disetujui untuk menggantikannya.
 
@@ -99,11 +102,15 @@ Backend                   → business truth
 ```
 
 - Semua API request berada di `src/lib/api/`.
+- Browser production memakai relative `/api`; rewrite pada setiap frontend hostname meneruskannya ke canonical API. Absolute API origin tidak dipakai untuk authentication request pada custom domain.
 - Query hook tidak memanggil Axios langsung.
 - Query key stabil dan dikelompokkan per domain.
+- Semua query key diawali surface context. Query Platform Admin memakai namespace platform; query tenant memakai tenant dari `/auth/me`; query guest memakai table/order token.
+- Query key staff tenant-owned wajib memuat identitas tenant aktif yang berasal dari response/session backend. Query guest memakai table/order token sebagai namespace karena tenant ID tidak perlu diekspos. Cache tenant lama dibersihkan saat logout, session berubah, atau tenant context berganti.
+- `/auth/me` menjadi sumber ringkasan tenant untuk authenticated cache namespace. Login baseline tetap email/password dengan satu akun pada satu tenant; frontend tidak mengirim tenant selector sampai kontrak membership/resolver tersedia.
 - Mutation menginvalidasi query terkait setelah sukses.
 - Zustand persist hanya menyimpan draft atau preference dengan `partialize`, `version`, dan `migrate`.
-- Jangan menyimpan access token, final price, final total, stock, payment status, atau transition result di Zustand.
+- Jangan menyimpan access token, tenant authorization, final price, final total, stock, payment status, atau transition result di Zustand.
 - Centrifuge hanya diakses melalui adapter di `src/lib/realtime/`.
 - Event realtime menginvalidasi atau memperbarui Query cache; event client bukan sumber kebenaran bisnis.
 
@@ -158,13 +165,27 @@ VITE_MOCK_LATENCY_MS=300
 
 Development dapat default ke `mock`, sedangkan production selalu default ke `api`. Tidak boleh ada fallback otomatis dari API error ke mock. Mode mock harus menampilkan indikator `Data simulasi`.
 
-Fixture harus deterministic, sintetis, diberi label, dan tidak memakai random ID, random delay, atau data pribadi. Mutation mock memakai in-memory repository. Reload boleh mereset data mock; persistence hanya untuk draft atau UI preference yang disepakati.
+Fixture harus deterministic, sintetis, diberi label, dan tidak memakai random ID, random delay, atau data pribadi. Sediakan minimal dua tenant sintetis agar cross-tenant denial dan cache isolation dapat diuji; fixture bukan sumber authorization. Mutation mock memakai in-memory repository yang selalu di-scope tenant. Reload boleh mereset data mock; persistence hanya untuk draft atau UI preference yang disepakati.
 
 Setiap domain mock minimal menyediakan success, loading, empty, validation error, unauthorized/forbidden, server error, retry, mutation success, mutation failure, dan stale/refetch state. Handler bisnis baru ditambahkan setelah operation/path OpenAPI tersedia; jangan mengarang kontrak backend.
 
-Mock authentication memakai seeded account terpisah untuk `cashier`, `kitchen`, `warehouse`, dan `owner`. Setiap account hanya memiliki satu role dan tidak ada role switcher production.
+Mock authentication memakai seeded Platform Admin global serta account terpisah untuk `cashier`, `admin`, dan `owner` tenant. Account tenant terikat ke satu tenant aktif dan satu role. Negative scenario harus memastikan account tenant A tidak dapat membaca identifier tenant B, platform credential tidak berlaku pada tenant host, dan tenant credential tidak berlaku pada platform/tenant lain. Tidak ada tenant switcher production sebelum kontraknya disetujui.
 
 Centrifugo memiliki typed mock event adapter di `src/mocks/realtime/`. Event simulasi hanya aktif pada development/demo harness dan tidak menggantikan backend authority.
+
+## Multi-domain development dan deployment
+
+Development menjalankan satu Vite server untuk beberapa hostname:
+
+```text
+http://apps.localhost:5173
+http://admin.apps.localhost:5173
+http://banyu.apps.localhost:5173
+```
+
+Vite proxy meneruskan `/api` ke backend `127.0.0.1:4050`. Bila nested localhost bermasalah, gunakan `lvh.me` atau hostname `.test` pada hosts file. Custom-domain scenario wajib memakai hostname berbeda, bukan hanya path berbeda. Daftar allowed host menggunakan daftar/suffix development yang terbatas; jangan memakai `allowedHosts: true`.
+
+Production memasang seluruh hostname pada deployment frontend yang sama dan me-rewrite `/api/:path*` ke canonical API. Rewrite meneruskan cookie/header/`Set-Cookie`, menulis original host dari ingress tepercaya, dan tidak meng-cache response API. Penambahan tenant/domain tidak memerlukan rebuild. Runbook manual domain mencakup mapping backend, DNS, certificate/hosting, S3 CORS, Centrifugo allowed origin, aktivasi, serta smoke test host-context/cookie/CSRF/upload/realtime. Frontend tidak mengelola DNS.
 
 ## Data flow dan migration ke backend
 
@@ -173,7 +194,7 @@ Centrifugo memiliki typed mock event adapter di `src/mocks/realtime/`. Event sim
 3. Jalankan `pnpm api:types` setelah kontrak berubah.
 4. Cocokkan handler MSW dengan operation/path terbaru.
 5. Jalankan frontend dengan `VITE_DATA_MODE=api`.
-6. Verifikasi envelope, error status, Query invalidation, authorization, dan realtime token.
+6. Verifikasi envelope, error status, Query invalidation, tenant isolation, authorization, dan realtime token.
 7. Nonaktifkan worker MSW pada production; fixture boleh dipertahankan untuk demo/dev.
 
 Perpindahan mock ke backend tidak boleh mengubah component API. Perubahan hanya berada pada environment mode, handler, fixture, dan kontrak API.
@@ -187,4 +208,4 @@ pnpm typecheck
 pnpm build
 ```
 
-Review manual wajib memeriksa loading, empty, error, retry, disabled, invalid form, keyboard focus, mobile layout, locale `id`/`en`, serta bahwa tidak ada business truth yang berasal dari fixture atau Zustand.
+Review manual wajib memeriksa loading, empty, error, retry, disabled, invalid form, keyboard focus, mobile layout, locale `id`/`en`, ketiga hostname surface, host unknown/reserved, pergantian session, tenant inactive, cache setelah logout/login, serta bahwa tidak ada business truth atau tenant authorization yang berasal dari fixture atau Zustand.
