@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   Building2,
   Check,
@@ -13,13 +14,13 @@ import {
   Store,
   UserCheck,
   UserX,
+  X,
 } from 'lucide-react'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
 import { DropdownField } from '#/components/ui/dropdown'
-import { InputField, SearchInput } from '#/components/ui/input'
-import { Modal } from '#/components/ui/modal'
+import { SearchInput } from '#/components/ui/input'
 import {
   Table,
   TableBody,
@@ -36,7 +37,12 @@ import {
   tenantListFixture,
   tenantStatsFixture,
 } from './tenants-fixtures'
-import type { TenantStatus } from './tenants-fixtures'
+import type { Tenant, TenantStatus } from './tenants-fixtures'
+import { AddTenantModal } from './modals/add-tenant-modal'
+import { DeactivateTenantModal } from './modals/deactivate-tenant-modal'
+import { EditTenantModal } from './modals/edit-tenant-modal'
+import { ReactivateTenantModal } from './modals/reactivate-tenant-modal'
+import { ResendPasswordModal } from './modals/resend-password-modal'
 
 type StatusFilterTab = 'All' | 'Active' | 'Pending setup' | 'Inactive'
 
@@ -52,6 +58,8 @@ const statusBadgeVariantMap: Record<
 const PAGE_SIZE = 8
 
 export function TenantsPage() {
+  const navigate = useNavigate()
+  const [tenants, setTenants] = useState<Tenant[]>([...tenantListFixture])
   const [activeTab, setActiveTab] = useState<StatusFilterTab>('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCity, setSelectedCity] = useState('Semua kota')
@@ -63,9 +71,30 @@ export function TenantsPage() {
   const [actionMenuOpenId, setActionMenuOpenId] = useState<string | null>(null)
   const [copiedTenantId, setCopiedTenantId] = useState<string | null>(null)
 
+  // Modals state
+  const [selectedTenantForEdit, setSelectedTenantForEdit] =
+    useState<Tenant | null>(null)
+  const [selectedTenantForResend, setSelectedTenantForResend] =
+    useState<Tenant | null>(null)
+  const [selectedTenantForDeactivate, setSelectedTenantForDeactivate] =
+    useState<Tenant | null>(null)
+  const [selectedTenantForReactivate, setSelectedTenantForReactivate] =
+    useState<Tenant | null>(null)
+
+  // Toast feedback
+  const [toastNotification, setToastNotification] = useState<{
+    title: string
+    message: string
+  } | null>(null)
+
+  const showToast = (title: string, message: string) => {
+    setToastNotification({ title, message })
+    setTimeout(() => setToastNotification(null), 5000)
+  }
+
   // Filter & sort logic
   const filteredTenants = useMemo(() => {
-    let result = [...tenantListFixture]
+    let result = [...tenants]
 
     // Status tab filter
     if (activeTab !== 'All') {
@@ -106,14 +135,13 @@ export function TenantsPage() {
 
   const tabCounts = useMemo(() => {
     return {
-      All: tenantListFixture.length,
-      Active: tenantListFixture.filter((t) => t.status === 'Active').length,
-      'Pending setup': tenantListFixture.filter(
-        (t) => t.status === 'Pending setup',
-      ).length,
-      Inactive: tenantListFixture.filter((t) => t.status === 'Inactive').length,
+      All: tenants.length,
+      Active: tenants.filter((t) => t.status === 'Active').length,
+      'Pending setup': tenants.filter((t) => t.status === 'Pending setup')
+        .length,
+      Inactive: tenants.filter((t) => t.status === 'Inactive').length,
     }
-  }, [])
+  }, [tenants])
 
   // Pagination calculation
   const totalTenantsCount =
@@ -145,6 +173,33 @@ export function TenantsPage() {
 
   return (
     <div className="flex flex-col gap-4 py-2 sm:gap-6">
+      {/* Toast Notification */}
+      {toastNotification && (
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-xl)] border border-border bg-card p-4 shadow-[var(--shadow-elevated)] animate-in fade-in slide-in-from-top-3">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+              <Check className="size-4.5" />
+            </div>
+            <div className="flex flex-col">
+              <p className="text-[13px] font-bold text-foreground">
+                {toastNotification.title}
+              </p>
+              <p className="text-[12px] text-muted-foreground">
+                {toastNotification.message}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastNotification(null)}
+            aria-label="Tutup notifikasi"
+            className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+
       {/* Page Head (Pencil P02: q9u2fx) */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="flex flex-col gap-1">
@@ -442,17 +497,21 @@ export function TenantsPage() {
                             </div>
 
                             <div className="py-1">
-                              <button
-                                type="button"
+                              <Link
+                                to="/platform/tenants/$tenantId"
+                                params={{ tenantId: tenant.id }}
                                 onClick={() => setActionMenuOpenId(null)}
                                 className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
                               >
                                 <ExternalLink className="size-3.5 text-muted-foreground" />
                                 <span>Lihat detail</span>
-                              </button>
+                              </Link>
                               <button
                                 type="button"
-                                onClick={() => setActionMenuOpenId(null)}
+                                onClick={() => {
+                                  setSelectedTenantForEdit(tenant)
+                                  setActionMenuOpenId(null)
+                                }}
                                 className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
                               >
                                 <Edit className="size-3.5 text-muted-foreground" />
@@ -461,7 +520,10 @@ export function TenantsPage() {
                               {tenant.status === 'Pending setup' && (
                                 <button
                                   type="button"
-                                  onClick={() => setActionMenuOpenId(null)}
+                                  onClick={() => {
+                                    setSelectedTenantForResend(tenant)
+                                    setActionMenuOpenId(null)
+                                  }}
                                   className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
                                 >
                                   <KeyRound className="size-3.5 text-amber-500" />
@@ -493,7 +555,10 @@ export function TenantsPage() {
                               {tenant.status === 'Inactive' ? (
                                 <button
                                   type="button"
-                                  onClick={() => setActionMenuOpenId(null)}
+                                  onClick={() => {
+                                    setSelectedTenantForReactivate(tenant)
+                                    setActionMenuOpenId(null)
+                                  }}
                                   className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-success transition-colors hover:bg-success-soft"
                                 >
                                   <RotateCcw className="size-3.5" />
@@ -502,7 +567,10 @@ export function TenantsPage() {
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => setActionMenuOpenId(null)}
+                                  onClick={() => {
+                                    setSelectedTenantForDeactivate(tenant)
+                                    setActionMenuOpenId(null)
+                                  }}
                                   className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-danger transition-colors hover:bg-danger-soft"
                                 >
                                   <UserX className="size-3.5" />
@@ -639,17 +707,21 @@ export function TenantsPage() {
                               </div>
 
                               <div className="py-1">
-                                <button
-                                  type="button"
+                                <Link
+                                  to="/platform/tenants/$tenantId"
+                                  params={{ tenantId: tenant.id }}
                                   onClick={() => setActionMenuOpenId(null)}
                                   className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
                                 >
                                   <ExternalLink className="size-3.5 text-muted-foreground" />
                                   <span>Lihat detail</span>
-                                </button>
+                                </Link>
                                 <button
                                   type="button"
-                                  onClick={() => setActionMenuOpenId(null)}
+                                  onClick={() => {
+                                    setSelectedTenantForEdit(tenant)
+                                    setActionMenuOpenId(null)
+                                  }}
                                   className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
                                 >
                                   <Edit className="size-3.5 text-muted-foreground" />
@@ -658,7 +730,10 @@ export function TenantsPage() {
                                 {tenant.status === 'Pending setup' && (
                                   <button
                                     type="button"
-                                    onClick={() => setActionMenuOpenId(null)}
+                                    onClick={() => {
+                                      setSelectedTenantForResend(tenant)
+                                      setActionMenuOpenId(null)
+                                    }}
                                     className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
                                   >
                                     <KeyRound className="size-3.5 text-amber-500" />
@@ -690,7 +765,10 @@ export function TenantsPage() {
                                 {tenant.status === 'Inactive' ? (
                                   <button
                                     type="button"
-                                    onClick={() => setActionMenuOpenId(null)}
+                                    onClick={() => {
+                                      setSelectedTenantForReactivate(tenant)
+                                      setActionMenuOpenId(null)
+                                    }}
                                     className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-success transition-colors hover:bg-success-soft"
                                   >
                                     <RotateCcw className="size-3.5" />
@@ -699,7 +777,10 @@ export function TenantsPage() {
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => setActionMenuOpenId(null)}
+                                    onClick={() => {
+                                      setSelectedTenantForDeactivate(tenant)
+                                      setActionMenuOpenId(null)
+                                    }}
                                     className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[12px] font-medium text-danger transition-colors hover:bg-danger-soft"
                                   >
                                     <UserX className="size-3.5" />
@@ -730,79 +811,84 @@ export function TenantsPage() {
         )}
       </Card>
 
-      {/* Add Tenant Modal (P05 Placeholder) */}
-      <Modal
+      {/* Add Tenant Modal (Pencil P05 & P06) */}
+      <AddTenantModal
         open={isAddModalOpen}
         onOpenChange={setIsAddModalOpen}
-        title="Tambah Tenant Baru"
-        description="Daftarkan entitas restoran atau cabang kafe baru ke dalam Platform Console."
-        footer={
-          <div className="flex w-full flex-col-reverse justify-end gap-2 sm:flex-row sm:gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsAddModalOpen(false)}
-              className="w-full sm:w-auto"
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => setIsAddModalOpen(false)}
-              className="w-full sm:w-auto"
-            >
-              Simpan & Buat Link Setup
-            </Button>
-          </div>
-        }
-      >
-        <form
-          className="flex flex-col gap-4 py-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            setIsAddModalOpen(false)
-          }}
-        >
-          <InputField
-            label="Nama Tenant / Restoran"
-            placeholder="contoh: Fernhouse Eatery & Coffee"
-            defaultValue=""
-            required
-          />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <InputField
-              label="Kota"
-              placeholder="contoh: Bandung"
-              defaultValue=""
-              required
-            />
-            <DropdownField
-              label="Zona Waktu"
-              options={[
-                { label: 'WIB (UTC+7)', value: 'WIB' },
-                { label: 'WITA (UTC+8)', value: 'WITA' },
-                { label: 'WIT (UTC+9)', value: 'WIT' },
-              ]}
-              defaultValue="WIB"
-            />
-          </div>
-          <InputField
-            label="Nama Lengkap Pemilik (Owner)"
-            placeholder="contoh: Rina Anjani"
-            defaultValue=""
-            required
-          />
-          <InputField
-            label="Email Pemilik (Owner)"
-            type="email"
-            placeholder="contoh: rina@fernhouse.id"
-            defaultValue=""
-            helperText="Link aktivasi dan set password akan dikirimkan ke email ini."
-            required
-          />
-        </form>
-      </Modal>
+        onSuccess={(newTenant) => {
+          setTenants((prev) => [newTenant, ...prev])
+          showToast(
+            'Tenant created',
+            `${newTenant.name} (${newTenant.code}) berhasil dibuat.`,
+          )
+          void navigate({
+            to: '/platform/tenants/$tenantId',
+            params: { tenantId: newTenant.id },
+          })
+        }}
+      />
+
+      {/* Edit Tenant Profile Modal (Pencil P18) */}
+      <EditTenantModal
+        open={!!selectedTenantForEdit}
+        onOpenChange={(open) => !open && setSelectedTenantForEdit(null)}
+        tenant={selectedTenantForEdit}
+        onSave={(updated) => {
+          setTenants((prev) =>
+            prev.map((t) => (t.id === updated.id ? updated : t)),
+          )
+          showToast(
+            'Tenant updated',
+            `Profil ${updated.name} berhasil diperbarui.`,
+          )
+        }}
+      />
+
+      {/* Resend Password Link Modal (Pencil P20 / iKHmA) */}
+      <ResendPasswordModal
+        open={!!selectedTenantForResend}
+        onOpenChange={(open) => !open && setSelectedTenantForResend(null)}
+        tenant={selectedTenantForResend}
+        onSuccess={(email) => {
+          showToast(
+            'New password link sent',
+            `${email} · valid until 12 Nov, 15:02 WIB · old link disabled`,
+          )
+        }}
+      />
+
+      {/* Deactivate Tenant Modal (Pencil KKE7i) */}
+      <DeactivateTenantModal
+        open={!!selectedTenantForDeactivate}
+        onOpenChange={(open) => !open && setSelectedTenantForDeactivate(null)}
+        tenant={selectedTenantForDeactivate}
+        onConfirm={(t) => {
+          setTenants((prev) =>
+            prev.map((item) =>
+              item.id === t.id ? { ...item, status: 'Inactive' } : item,
+            ),
+          )
+          showToast('Tenant deactivated', `${t.name} dinonaktifkan.`)
+        }}
+      />
+
+      {/* Reactivate Tenant Modal (Pencil nQBhx / P11) */}
+      <ReactivateTenantModal
+        open={!!selectedTenantForReactivate}
+        onOpenChange={(open) => !open && setSelectedTenantForReactivate(null)}
+        tenant={selectedTenantForReactivate}
+        onConfirm={(t) => {
+          setTenants((prev) =>
+            prev.map((item) =>
+              item.id === t.id ? { ...item, status: 'Active' } : item,
+            ),
+          )
+          showToast(
+            'Tenant reactivated',
+            `${t.name} berhasil diaktifkan kembali.`,
+          )
+        }}
+      />
     </div>
   )
 }

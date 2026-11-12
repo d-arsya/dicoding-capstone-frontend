@@ -7,6 +7,7 @@ type FieldState = 'default' | 'focus' | 'error' | 'success'
 interface InputFieldProps extends ComponentProps<'input'> {
   label?: string
   helperText?: string
+  error?: string
   state?: FieldState
   leadingIcon?: ReactNode
   trailingIcon?: ReactNode
@@ -24,7 +25,8 @@ function InputField({
   id,
   label,
   helperText,
-  state = 'default',
+  error,
+  state: stateProp = 'default',
   leadingIcon,
   trailingIcon,
   prefix,
@@ -32,7 +34,15 @@ function InputField({
   'aria-invalid': ariaInvalid,
   ...props
 }: InputFieldProps) {
+  const state: FieldState = error ? 'error' : stateProp
   const invalid = ariaInvalid === true || state === 'error'
+  const displayHelperText = error || helperText
+  const resolvedTrailingIcon =
+    error && !trailingIcon ? (
+      <CircleAlert className="size-4 text-destructive shrink-0" />
+    ) : (
+      trailingIcon
+    )
 
   return (
     <label htmlFor={id} className="flex w-full flex-col gap-1.5">
@@ -63,18 +73,18 @@ function InputField({
           {...props}
         />
         <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
-          {trailingIcon ??
+          {resolvedTrailingIcon ??
             (invalid ? <CircleAlert aria-hidden="true" /> : null)}
         </span>
       </span>
-      {helperText ? (
+      {displayHelperText ? (
         <span
           className={cn(
             'text-[11px]',
-            invalid ? 'text-danger-foreground' : 'text-muted-foreground',
+            invalid ? 'text-destructive font-medium' : 'text-muted-foreground',
           )}
         >
-          {helperText}
+          {displayHelperText}
         </span>
       ) : null}
     </label>

@@ -15,6 +15,7 @@ import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
+import { Route as PlatformTenantsTenantIdRouteImport } from './routes/platform/tenants_.$tenantId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
   path: '/tenants',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const PlatformTenantsTenantIdRoute = PlatformTenantsTenantIdRouteImport.update({
+  id: '/tenants_/$tenantId',
+  path: '/tenants/$tenantId',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/platform/': typeof PlatformIndexRoute
+  '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/platform': typeof PlatformIndexRoute
+  '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/platform/': typeof PlatformIndexRoute
+  '/platform/tenants_/$tenantId': typeof PlatformTenantsTenantIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/platform/'
+    | '/platform/tenants/$tenantId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/platform'
+    | '/platform/tenants/$tenantId'
   id:
     | '__root__'
     | '/'
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/platform/'
+    | '/platform/tenants_/$tenantId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -146,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformTenantsRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/tenants_/$tenantId': {
+      id: '/platform/tenants_/$tenantId'
+      path: '/tenants/$tenantId'
+      fullPath: '/platform/tenants/$tenantId'
+      preLoaderRoute: typeof PlatformTenantsTenantIdRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
   }
 }
 
@@ -154,6 +173,7 @@ interface PlatformRouteRouteChildren {
   PlatformAuditLogRoute: typeof PlatformAuditLogRoute
   PlatformTenantsRoute: typeof PlatformTenantsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
+  PlatformTenantsTenantIdRoute: typeof PlatformTenantsTenantIdRoute
 }
 
 const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
@@ -161,6 +181,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformAuditLogRoute: PlatformAuditLogRoute,
   PlatformTenantsRoute: PlatformTenantsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
+  PlatformTenantsTenantIdRoute: PlatformTenantsTenantIdRoute,
 }
 
 const PlatformRouteRouteWithChildren = PlatformRouteRoute._addFileChildren(

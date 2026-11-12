@@ -12,6 +12,7 @@ interface ModalProps {
   children?: ReactNode
   footer?: ReactNode
   size?: 'default' | 'wide'
+  className?: string
 }
 
 function Modal({
@@ -23,6 +24,7 @@ function Modal({
   children,
   footer,
   size = 'default',
+  className,
 }: ModalProps) {
   return (
     <Dialog.Root
@@ -36,6 +38,7 @@ function Modal({
             className={cn(
               'relative my-auto w-full rounded-[var(--radius-3xl)] bg-card p-6 text-card-foreground shadow-[var(--shadow-elevated)] outline-none transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 sm:p-8',
               size === 'wide' ? 'max-w-[880px]' : 'max-w-[560px]',
+              className,
             )}
           >
             <header className="flex items-start gap-3">
