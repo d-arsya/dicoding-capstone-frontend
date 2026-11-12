@@ -23,77 +23,61 @@ export function DeactivateTenantModal({
     onOpenChange(false)
   }
 
+  const staffCount = tenant.usersCount
+
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
+      size="sm"
       title={`Deactivate ${tenant.name}?`}
-      description={`${tenant.code} · ${tenant.city} · ${tenant.usersCount} staff accounts`}
-      className="max-w-md p-0 overflow-hidden"
-    >
-      <div className="flex flex-col">
-        {/* Header */}
-        <div className="flex items-start gap-3.5 border-b border-border p-5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
-            <CirclePause className="size-5" />
-          </div>
-          <div>
-            <h2 className="text-[18px] font-bold tracking-tight text-foreground">
-              Deactivate {tenant.name}?
-            </h2>
-            <p className="text-[12px] text-muted-foreground">
-              {tenant.code} · {tenant.city} · {tenant.usersCount} staff accounts
-            </p>
-          </div>
-        </div>
-
-        {/* Effects list (Pencil KKE7i) */}
-        <div className="p-5 flex flex-col gap-3">
-          <div className="flex flex-col gap-3 rounded-[var(--radius-xl)] bg-[var(--surface-muted)] p-4 text-[13px]">
-            <div className="flex items-center gap-3">
-              <LogOut className="size-4.5 text-danger shrink-0" />
-              <span className="font-medium text-foreground">
-                All {tenant.usersCount} staff are signed out and can't sign in
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <QrCode className="size-4.5 text-danger shrink-0" />
-              <span className="font-medium text-foreground">
-                Table QR menus and new orders are blocked
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Database className="size-4.5 text-success shrink-0" />
-              <span className="font-medium text-foreground">
-                All data is kept — you can reactivate anytime
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/20 px-5 py-4">
+      description={`${tenant.code} · ${tenant.city} · ${staffCount} staff accounts`}
+      icon={<CirclePause className="size-[22px]" />}
+      iconContainerClassName="bg-danger-soft text-danger"
+      footer={
+        <>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="gap-2"
+            className="w-[140px] gap-2"
           >
-            <X className="size-4" />
             <span>Cancel</span>
+            <X className="size-4" />
           </Button>
           <Button
             type="button"
             variant="destructive"
             onClick={handleDeactivate}
-            className="gap-2"
+            className="flex-1 gap-2"
           >
-            <CirclePause className="size-4" />
             <span>Deactivate tenant</span>
+            <CirclePause className="size-4.5" />
           </Button>
+        </>
+      }
+    >
+      {/* Effects list (Pencil P08 / KKE7i) */}
+      <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4 text-[13px]">
+        <div className="flex items-center gap-3">
+          <LogOut className="size-4 text-danger shrink-0" />
+          <span className="text-foreground">
+            All {staffCount} staff are signed out and can't sign in
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <QrCode className="size-4 text-danger shrink-0" />
+          <span className="text-foreground">
+            Table QR menus and new orders are blocked
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Database className="size-4 text-success shrink-0" />
+          <span className="text-foreground">
+            All data is kept — you can reactivate anytime
+          </span>
         </div>
       </div>
     </Modal>
   )
 }
-

@@ -23,77 +23,61 @@ export function ReactivateTenantModal({
     onOpenChange(false)
   }
 
+  const inactiveDate = tenant.deactivatedAt ?? tenant.createdAt
+
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
+      size="sm"
       title={`Reactivate ${tenant.name}?`}
-      description={`${tenant.code} · inactive since ${tenant.createdAt}`}
-      className="max-w-md p-0 overflow-hidden"
-    >
-      <div className="flex flex-col">
-        {/* Header */}
-        <div className="flex items-start gap-3.5 border-b border-border p-5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
-            <CirclePlay className="size-5" />
-          </div>
-          <div>
-            <h2 className="text-[18px] font-bold tracking-tight text-foreground">
-              Reactivate {tenant.name}?
-            </h2>
-            <p className="text-[12px] text-muted-foreground">
-              {tenant.code} · inactive since {tenant.createdAt}
-            </p>
-          </div>
-        </div>
-
-        {/* Effects list (Pencil nQBhx) */}
-        <div className="p-5 flex flex-col gap-3">
-          <div className="flex flex-col gap-3 rounded-[var(--radius-xl)] bg-[var(--surface-muted)] p-4 text-[13px]">
-            <div className="flex items-center gap-3">
-              <LogIn className="size-4.5 text-success shrink-0" />
-              <span className="font-medium text-foreground">
-                Staff can sign in again with their existing accounts
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <QrCode className="size-4.5 text-success shrink-0" />
-              <span className="font-medium text-foreground">
-                Table QR menus accept new orders right away
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Database className="size-4.5 text-muted-foreground shrink-0" />
-              <span className="font-medium text-foreground">
-                Data from before deactivation is unchanged
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/20 px-5 py-4">
+      description={`${tenant.code} · inactive since ${inactiveDate}`}
+      icon={<CirclePlay className="size-[22px]" />}
+      iconContainerClassName="bg-success-soft text-success"
+      footer={
+        <>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="gap-2"
+            className="w-[140px] gap-2"
           >
-            <X className="size-4" />
             <span>Cancel</span>
+            <X className="size-4" />
           </Button>
           <Button
             type="button"
             variant="primary"
             onClick={handleReactivate}
-            className="gap-2"
+            className="flex-1 gap-2"
           >
-            <CirclePlay className="size-4" />
             <span>Reactivate tenant</span>
+            <CirclePlay className="size-4.5" />
           </Button>
+        </>
+      }
+    >
+      {/* Effects list (Pencil P10 / nQBhx) */}
+      <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4 text-[13px]">
+        <div className="flex items-center gap-3">
+          <LogIn className="size-4 text-success shrink-0" />
+          <span className="text-foreground">
+            Staff can sign in again with their existing accounts
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <QrCode className="size-4 text-success shrink-0" />
+          <span className="text-foreground">
+            Table QR menus accept new orders right away
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Database className="size-4 text-muted-foreground shrink-0" />
+          <span className="text-foreground">
+            Data from before deactivation is unchanged
+          </span>
         </div>
       </div>
     </Modal>
   )
 }
-

@@ -19,6 +19,7 @@ export interface Tenant {
   qrBaseUrl?: string
   phone?: string
   language?: string
+  deactivatedAt?: string
 }
 
 export interface TenantStats {
@@ -218,6 +219,7 @@ export const tenantListFixture: readonly Tenant[] = [
     tablesCount: 16,
     status: 'Inactive',
     createdAt: '30 Sep 2025',
+    deactivatedAt: '12 Jan 2026',
   },
   {
     id: 'tnt_4k9l2m',
@@ -232,6 +234,7 @@ export const tenantListFixture: readonly Tenant[] = [
     tablesCount: 10,
     status: 'Inactive',
     createdAt: '15 Jul 2025',
+    deactivatedAt: '9 Nov 2026',
   },
   {
     id: 'tnt_8m2p5q',
@@ -246,6 +249,7 @@ export const tenantListFixture: readonly Tenant[] = [
     tablesCount: 8,
     status: 'Inactive',
     createdAt: '11 Jun 2025',
+    deactivatedAt: '14 Oct 2025',
   },
   {
     id: 'tnt_3b7x9w',
@@ -260,6 +264,7 @@ export const tenantListFixture: readonly Tenant[] = [
     tablesCount: 14,
     status: 'Inactive',
     createdAt: '2 Mei 2025',
+    deactivatedAt: '20 Sep 2025',
   },
   {
     id: 'tnt_5e1r8t',
@@ -274,6 +279,7 @@ export const tenantListFixture: readonly Tenant[] = [
     tablesCount: 6,
     status: 'Inactive',
     createdAt: '18 Jan 2025',
+    deactivatedAt: '8 Aug 2025',
   },
 ]
 

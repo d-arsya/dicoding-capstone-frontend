@@ -865,7 +865,9 @@ export function TenantsPage() {
         onConfirm={(t) => {
           setTenants((prev) =>
             prev.map((item) =>
-              item.id === t.id ? { ...item, status: 'Inactive' } : item,
+              item.id === t.id
+                ? { ...item, status: 'Inactive', deactivatedAt: 'Hari ini' }
+                : item,
             ),
           )
           showToast('Tenant deactivated', `${t.name} dinonaktifkan.`)

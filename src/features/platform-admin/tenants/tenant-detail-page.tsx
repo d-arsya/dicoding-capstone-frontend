@@ -98,6 +98,7 @@ export function TenantDetailPage({
     setTenant((prev) => ({
       ...prev,
       status: 'Inactive',
+      deactivatedAt: 'Hari ini',
     }))
   }
 
