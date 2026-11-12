@@ -192,7 +192,7 @@ export function PlatformAdminsPage() {
           return (
             <Card
               key={item.role}
-              className="rounded-[var(--radius-2xl)] border-border bg-card shadow-sm transition-all hover:border-[var(--border-strong)]"
+              className="rounded-2xl border-border bg-card shadow-sm transition-all hover:border-(--border-strong)"
             >
               <CardContent className="flex items-center gap-3 p-4 sm:p-4.5">
                 <div
@@ -201,7 +201,7 @@ export function PlatformAdminsPage() {
                     wrapperClass,
                   )}
                 >
-                  <RoleIcon className="size-[18px]" />
+                  <RoleIcon className="size-4.5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -223,7 +223,7 @@ export function PlatformAdminsPage() {
       </div>
 
       {/* Admins Table Container */}
-      <Card className="overflow-hidden rounded-[var(--radius-2xl)] border-border bg-card shadow-sm">
+      <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
         {/* Table Toolbar */}
         <div className="flex flex-col justify-between gap-3 border-b border-border p-3 sm:gap-4 sm:p-4 md:flex-row md:items-center">
           {/* Status Tabs (Horizontally scrollable on mobile) */}
@@ -304,7 +304,7 @@ export function PlatformAdminsPage() {
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-[13px] font-bold text-primary">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-[13px] font-bold text-primary">
                         {admin.initials}
                       </div>
                       <div className="min-w-0">
@@ -334,7 +334,7 @@ export function PlatformAdminsPage() {
                   </div>
 
                   {/* Card Details */}
-                  <div className="grid grid-cols-2 gap-2 rounded-[var(--radius-lg)] bg-[var(--surface-muted)]/50 p-2.5 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 rounded-(--radius-lg) bg-(--surface-muted)/50 p-2.5 text-[11px]">
                     <div>
                       <span className="text-muted-foreground">
                         2-Step Verif:
@@ -394,7 +394,7 @@ export function PlatformAdminsPage() {
                             className="fixed inset-0 z-40"
                             onClick={() => setActionMenuOpenId(null)}
                           />
-                          <div className="absolute right-0 top-8 z-50 w-48 rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-[var(--shadow-elevated)]">
+                          <div className="absolute right-0 top-8 z-50 w-48 rounded-xl border border-border bg-card p-1.5 shadow-(--shadow-elevated)">
                             <button
                               type="button"
                               onClick={() => setActionMenuOpenId(null)}
@@ -466,7 +466,7 @@ export function PlatformAdminsPage() {
                       {/* ADMIN */}
                       <TableCell className="py-3.5 pl-6 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft font-bold text-primary">
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary-soft font-bold text-primary">
                             {admin.initials}
                           </div>
                           <div className="min-w-0">
@@ -546,7 +546,7 @@ export function PlatformAdminsPage() {
                               className="fixed inset-0 z-40"
                               onClick={() => setActionMenuOpenId(null)}
                             />
-                            <div className="absolute right-6 top-12 z-50 w-48 rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-[var(--shadow-elevated)]">
+                            <div className="absolute right-6 top-12 z-50 w-48 rounded-xl border border-border bg-card p-1.5 shadow-(--shadow-elevated)">
                               <button
                                 type="button"
                                 onClick={() => setActionMenuOpenId(null)}

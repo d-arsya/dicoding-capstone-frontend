@@ -51,7 +51,7 @@ function SidebarNavContent({
         {/* Brand Header */}
         <div className="flex items-center justify-between pb-6 pt-2">
           <div className="flex items-center gap-3 px-2">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-secondary text-primary shadow-sm">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary text-primary shadow-sm">
               <Store className="size-5" />
             </div>
             <div className="min-w-0">
@@ -97,7 +97,7 @@ function SidebarNavContent({
                 to={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  'relative flex h-11 items-center gap-3 rounded-[var(--radius-lg)] px-3 text-[14px] font-medium transition-colors',
+                  'relative flex h-11 items-center gap-3 rounded-(--radius-lg) px-3 text-[14px] font-medium transition-colors',
                   isActive
                     ? 'bg-white/10 font-semibold text-white'
                     : 'text-white/70 hover:bg-white/5 hover:text-white',
@@ -108,7 +108,7 @@ function SidebarNavContent({
                 )}
                 <Icon
                   className={cn(
-                    'size-[18px]',
+                    'size-4.5',
                     isActive ? 'text-secondary' : 'text-white/60',
                   )}
                 />
@@ -122,7 +122,7 @@ function SidebarNavContent({
       {/* Footer Area */}
       <div>
         {/* Isolation Note */}
-        <div className="mb-4 rounded-[var(--radius-lg)] bg-white/[0.06] p-3 text-white/70">
+        <div className="mb-4 rounded-(--radius-lg) bg-white/6 p-3 text-white/70">
           <div className="mb-1 flex items-center gap-1.5 text-white/90">
             <Info className="size-3.5 text-secondary" />
             <span className="text-[11px] font-semibold tracking-wide">
@@ -205,9 +205,9 @@ export function PlatformAdminShell({ children }: PlatformAdminShellProps) {
       {/* Mobile Slide-over Drawer (< lg) */}
       <Dialog.Root open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-primary/60 backdrop-blur-xs transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-primary/60 backdrop-blur-xs transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
           <Dialog.Viewport className="fixed inset-0 z-50 flex items-stretch justify-start">
-            <Dialog.Popup className="relative flex h-full w-72 max-w-[85vw] flex-col bg-primary p-4 text-white shadow-2xl outline-none transition-transform duration-250 data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full">
+            <Dialog.Popup className="relative flex h-full w-72 max-w-[85vw] flex-col bg-primary p-4 text-white shadow-2xl outline-none transition-transform duration-250 data-ending-style:-translate-x-full data-starting-style:-translate-x-full">
               <SidebarNavContent
                 currentPath={location.pathname}
                 onNavigate={() => setMobileNavOpen(false)}
@@ -222,7 +222,7 @@ export function PlatformAdminShell({ children }: PlatformAdminShellProps) {
       {/* Main Layout Container */}
       <div className="flex p-3 sm:p-5">
         {/* Desktop Sidebar (>= lg) */}
-        <aside className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-64 shrink-0 flex-col rounded-[var(--radius-3xl)] bg-primary p-4 text-white shadow-md lg:flex">
+        <aside className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-64 shrink-0 flex-col rounded-3xl bg-primary p-4 text-white shadow-md lg:flex">
           <SidebarNavContent currentPath={location.pathname} />
         </aside>
 

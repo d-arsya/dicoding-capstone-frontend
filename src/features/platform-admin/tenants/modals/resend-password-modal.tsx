@@ -49,7 +49,7 @@ export function ResendPasswordModal({
       size="sm"
       title="Resend password link?"
       description={`${tenant.name} · owner ${tenant.ownerName} · ${statusLabel}`}
-      icon={<Send className="size-[22px]" />}
+      icon={<Send className="size-5.5" />}
       iconContainerClassName="bg-info-soft text-info"
       footer={
         <>
@@ -57,7 +57,7 @@ export function ResendPasswordModal({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="w-[140px] gap-2"
+            className="w-35 gap-2"
           >
             <span>Cancel</span>
             <X className="size-4" />
@@ -95,10 +95,10 @@ export function ResendPasswordModal({
           <div className="flex items-center gap-3">
             <div
               className={cn(
-                'size-[18px] rounded-full border shrink-0 transition-all',
+                'size-4.5 rounded-full border shrink-0 transition-all',
                 selectedOption === 'current'
                   ? 'border-[5px] border-primary bg-card'
-                  : 'border-[1.5px] border-[var(--border-strong)] bg-card',
+                  : 'border-[1.5px] border-(--border-strong) bg-card',
               )}
             />
             <div className="flex flex-col">
@@ -132,10 +132,10 @@ export function ResendPasswordModal({
           <div className="flex items-center gap-3">
             <div
               className={cn(
-                'size-[18px] rounded-full border shrink-0 transition-all',
+                'size-4.5 rounded-full border shrink-0 transition-all',
                 selectedOption === 'custom'
                   ? 'border-[5px] border-primary bg-card'
-                  : 'border-[1.5px] border-[var(--border-strong)] bg-card',
+                  : 'border-[1.5px] border-(--border-strong) bg-card',
               )}
             />
             <div className="flex flex-col">
