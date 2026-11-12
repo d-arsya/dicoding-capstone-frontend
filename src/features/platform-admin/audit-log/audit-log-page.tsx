@@ -302,7 +302,7 @@ export function AuditLogPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Left Column: Events Log Table (xl:col-span-7 2xl:col-span-8) */}
         <div className="xl:col-span-7 2xl:col-span-8">
-          <Card className="overflow-hidden rounded-[var(--radius-2xl)] border-border bg-card shadow-sm">
+          <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
             {/* Empty State */}
             {filteredEvents.length === 0 ? (
               <TableEmpty
@@ -453,7 +453,7 @@ export function AuditLogPage() {
 
         {/* Right Column: Event Detail Inspector (Desktop xl:col-span-5 2xl:col-span-4) */}
         <div className="hidden xl:col-span-5 xl:block 2xl:col-span-4">
-          <Card className="sticky top-5 rounded-[var(--radius-2xl)] border-border bg-card p-5 shadow-sm">
+          <Card className="sticky top-5 rounded-2xl border-border bg-card p-5 shadow-sm">
             <EventDetailContent event={selectedEvent} />
           </Card>
         </div>
@@ -507,7 +507,7 @@ function EventDetailContent({ event }: { event: AuditLogEvent }) {
           WHO & WHAT
         </p>
 
-        <div className="rounded-[var(--radius-xl)] bg-[var(--surface-muted)]/60 p-3.5">
+        <div className="rounded-xl bg-(--surface-muted)/60 p-3.5">
           <div className="flex flex-col gap-3">
             <div>
               <span className="text-[11px] text-muted-foreground">Actor</span>
@@ -543,7 +543,7 @@ function EventDetailContent({ event }: { event: AuditLogEvent }) {
             CHANGES
           </p>
 
-          <div className="flex flex-col gap-2 rounded-[var(--radius-xl)] bg-[var(--surface-muted)]/60 p-3.5">
+          <div className="flex flex-col gap-2 rounded-xl bg-(--surface-muted)/60 p-3.5">
             {event.changes.map((diff) => (
               <div
                 key={diff.field}
@@ -580,7 +580,7 @@ function EventDetailContent({ event }: { event: AuditLogEvent }) {
           CONTEXT
         </p>
 
-        <div className="flex flex-col gap-2 rounded-[var(--radius-xl)] bg-[var(--surface-muted)]/60 p-3.5 text-[12px]">
+        <div className="flex flex-col gap-2 rounded-xl bg-(--surface-muted)/60 p-3.5 text-[12px]">
           <div className="flex justify-between">
             <span className="text-muted-foreground">IP & Lokasi</span>
             <span className="font-mono font-medium text-foreground">

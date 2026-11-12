@@ -175,7 +175,7 @@ export function TenantsPage() {
     <div className="flex flex-col gap-4 py-2 sm:gap-6">
       {/* Toast Notification */}
       {toastNotification && (
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-xl)] border border-border bg-card p-4 shadow-[var(--shadow-elevated)] animate-in fade-in slide-in-from-top-3">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-(--shadow-elevated) animate-in fade-in slide-in-from-top-3">
           <div className="flex items-center gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
               <Check className="size-4.5" />
@@ -240,7 +240,7 @@ export function TenantsPage() {
         {/* Total tenants */}
         <Card className="border-border bg-card shadow-sm">
           <CardContent className="flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary-soft text-primary sm:size-12 sm:rounded-[var(--radius-xl)]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-lg) bg-primary-soft text-primary sm:size-12 sm:rounded-xl">
               <Store className="size-4.5 sm:size-6" />
             </div>
             <div className="min-w-0">
@@ -260,7 +260,7 @@ export function TenantsPage() {
         {/* Active */}
         <Card className="border-border bg-card shadow-sm">
           <CardContent className="flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-success-soft text-success sm:size-12 sm:rounded-[var(--radius-xl)]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-lg) bg-success-soft text-success sm:size-12 sm:rounded-xl">
               <UserCheck className="size-4.5 sm:size-6" />
             </div>
             <div className="min-w-0">
@@ -280,7 +280,7 @@ export function TenantsPage() {
         {/* Pending setup */}
         <Card className="border-border bg-card shadow-sm">
           <CardContent className="flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-warning-soft text-warning sm:size-12 sm:rounded-[var(--radius-xl)]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-lg) bg-warning-soft text-warning sm:size-12 sm:rounded-xl">
               <Clock className="size-4.5 sm:size-6" />
             </div>
             <div className="min-w-0">
@@ -300,7 +300,7 @@ export function TenantsPage() {
         {/* Inactive */}
         <Card className="border-border bg-card shadow-sm">
           <CardContent className="flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-danger-soft text-danger sm:size-12 sm:rounded-[var(--radius-xl)]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-lg) bg-danger-soft text-danger sm:size-12 sm:rounded-xl">
               <UserX className="size-4.5 sm:size-6" />
             </div>
             <div className="min-w-0">
@@ -319,7 +319,7 @@ export function TenantsPage() {
       </div>
 
       {/* Tenants Table Container (Pencil P02: Q4YL1U) */}
-      <Card className="overflow-hidden rounded-[var(--radius-2xl)] border-border bg-card shadow-sm">
+      <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
         {/* Table Toolbar (Pencil P02: N0JRkj) */}
         <div className="flex flex-col justify-between gap-3 border-b border-border p-3 sm:gap-4 sm:p-4 md:flex-row md:items-center">
           {/* Status Tabs */}
@@ -409,7 +409,7 @@ export function TenantsPage() {
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-[13px] font-bold text-primary">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-[13px] font-bold text-primary">
                         {tenant.initials}
                       </div>
                       <div className="min-w-0">
@@ -431,7 +431,7 @@ export function TenantsPage() {
                   </div>
 
                   {/* Card Details Grid */}
-                  <div className="grid grid-cols-2 gap-2 rounded-[var(--radius-lg)] bg-[var(--surface-muted)]/50 p-2.5 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 rounded-(--radius-lg) bg-(--surface-muted)/50 p-2.5 text-[11px]">
                     <div>
                       <span className="text-muted-foreground">Lokasi:</span>
                       <p className="font-semibold text-foreground">
@@ -486,7 +486,7 @@ export function TenantsPage() {
                             className="fixed inset-0 z-40"
                             onClick={() => setActionMenuOpenId(null)}
                           />
-                          <div className="absolute right-0 top-8 z-50 w-52 rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-[var(--shadow-elevated)]">
+                          <div className="absolute right-0 top-8 z-50 w-52 rounded-xl border border-border bg-card p-1.5 shadow-(--shadow-elevated)">
                             <div className="border-b border-border px-3 py-2 text-left">
                               <p className="truncate text-[12px] font-bold text-foreground">
                                 {tenant.name}
@@ -615,7 +615,7 @@ export function TenantsPage() {
                       {/* TENANT */}
                       <TableCell className="py-3.5 pl-6 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft font-bold text-primary">
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary-soft font-bold text-primary">
                             {tenant.initials}
                           </div>
                           <div className="min-w-0">
@@ -696,7 +696,7 @@ export function TenantsPage() {
                               className="fixed inset-0 z-40"
                               onClick={() => setActionMenuOpenId(null)}
                             />
-                            <div className="absolute right-6 top-12 z-50 w-52 rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-[var(--shadow-elevated)]">
+                            <div className="absolute right-6 top-12 z-50 w-52 rounded-xl border border-border bg-card p-1.5 shadow-(--shadow-elevated)">
                               <div className="border-b border-border px-3 py-2 text-left">
                                 <p className="truncate text-[12px] font-bold text-foreground">
                                   {tenant.name}
