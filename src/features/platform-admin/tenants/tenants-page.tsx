@@ -20,6 +20,16 @@ import { Card, CardContent } from '#/components/ui/card'
 import { DropdownField } from '#/components/ui/dropdown'
 import { InputField, SearchInput } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TablePagination,
+  TableRow,
+} from '#/components/ui/table'
 import { cn } from '#/lib/utils'
 import {
   citiesOptions,
@@ -39,6 +49,8 @@ const statusBadgeVariantMap: Record<
   Inactive: 'danger',
 }
 
+const PAGE_SIZE = 8
+
 export function TenantsPage() {
   const [activeTab, setActiveTab] = useState<StatusFilterTab>('All')
   const [searchQuery, setSearchQuery] = useState('')
@@ -46,6 +58,7 @@ export function TenantsPage() {
   const [selectedSort, setSelectedSort] = useState<'newest' | 'name' | 'users'>(
     'newest',
   )
+  const [currentPage, setCurrentPage] = useState(1)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [actionMenuOpenId, setActionMenuOpenId] = useState<string | null>(null)
   const [copiedTenantId, setCopiedTenantId] = useState<string | null>(null)
@@ -102,6 +115,20 @@ export function TenantsPage() {
     }
   }, [])
 
+  // Pagination calculation
+  const totalTenantsCount =
+    activeTab === 'All' && selectedCity === 'Semua kota' && !searchQuery.trim()
+      ? tenantStatsFixture.totalTenants
+      : filteredTenants.length
+
+  const totalPages = Math.max(1, Math.ceil(totalTenantsCount / PAGE_SIZE))
+
+  const paginatedTenants = useMemo(() => {
+    // When showing full totalTenants fixture representation
+    const start = (currentPage - 1) * PAGE_SIZE
+    return filteredTenants.slice(start, start + PAGE_SIZE)
+  }, [filteredTenants, currentPage])
+
   const handleCopyId = (tenantId: string) => {
     void navigator.clipboard.writeText(tenantId)
     setCopiedTenantId(tenantId)
@@ -111,9 +138,14 @@ export function TenantsPage() {
     }, 1500)
   }
 
+  const handleTabChange = (tab: StatusFilterTab) => {
+    setActiveTab(tab)
+    setCurrentPage(1)
+  }
+
   return (
     <div className="flex flex-col gap-4 py-2 sm:gap-6">
-      {/* Page Head */}
+      {/* Page Head (Pencil P02: q9u2fx) */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-[12px] font-semibold text-muted-foreground">
@@ -122,17 +154,16 @@ export function TenantsPage() {
           <h1 className="text-[24px] font-bold tracking-tight text-foreground sm:text-[28px]">
             Tenants
           </h1>
-          <p className="text-[12px] text-muted-foreground sm:text-[13px]">
-            Kelola data restoran, kafe, dan cloud kitchen yang terdaftar di
-            platform.
-          </p>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="w-full sm:w-64">
             <SearchInput
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setCurrentPage(1)
+              }}
               placeholder="Search tenant, city or owner"
               aria-label="Cari tenant"
             />
@@ -149,7 +180,7 @@ export function TenantsPage() {
         </div>
       </div>
 
-      {/* Stats Cards (Compact 2x2 on Mobile, 4-col on Desktop) */}
+      {/* Stats Cards (Pencil P02: QwdyE) */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         {/* Total tenants */}
         <Card className="border-border bg-card shadow-sm">
@@ -232,11 +263,11 @@ export function TenantsPage() {
         </Card>
       </div>
 
-      {/* Tenants Container Card */}
+      {/* Tenants Table Container (Pencil P02: Q4YL1U) */}
       <Card className="overflow-hidden rounded-[var(--radius-2xl)] border-border bg-card shadow-sm">
-        {/* Table Toolbar */}
+        {/* Table Toolbar (Pencil P02: N0JRkj) */}
         <div className="flex flex-col justify-between gap-3 border-b border-border p-3 sm:gap-4 sm:p-4 md:flex-row md:items-center">
-          {/* Status Tabs (Horizontally scrollable on mobile) */}
+          {/* Status Tabs */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:gap-2 sm:pb-0">
             {(
               [
@@ -251,7 +282,7 @@ export function TenantsPage() {
                 <button
                   key={tab}
                   type="button"
-                  onClick={() => setActiveTab(tab)}
+                  onClick={() => handleTabChange(tab)}
                   className={cn(
                     'flex h-8.5 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-all sm:h-9 sm:gap-2 sm:px-3.5 sm:text-[13px]',
                     isActive
@@ -275,7 +306,7 @@ export function TenantsPage() {
             })}
           </div>
 
-          {/* Secondary Filters (2-column on mobile, inline on desktop) */}
+          {/* Secondary Filters */}
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-3">
             <div className="w-full sm:w-38">
               <DropdownField
@@ -283,7 +314,10 @@ export function TenantsPage() {
                 placeholder="Semua kota"
                 options={citiesOptions.map((c) => ({ label: c, value: c }))}
                 value={selectedCity}
-                onValueChange={(val) => setSelectedCity(val)}
+                onValueChange={(val) => {
+                  setSelectedCity(val)
+                  setCurrentPage(1)
+                }}
               />
             </div>
             <div className="w-full sm:w-34">
@@ -306,20 +340,16 @@ export function TenantsPage() {
 
         {/* Empty State */}
         {filteredTenants.length === 0 ? (
-          <div className="py-12 text-center text-muted-foreground">
-            <Building2 className="mx-auto mb-2 size-8 text-muted-foreground/50" />
-            <p className="font-semibold text-foreground">
-              Tidak ada tenant yang cocok
-            </p>
-            <p className="text-[12px]">
-              Coba ubah kata kunci pencarian atau reset filter kota/status.
-            </p>
-          </div>
+          <TableEmpty
+            icon={<Building2 className="size-8 text-muted-foreground/50" />}
+            title="Tidak ada tenant yang cocok"
+            description="Coba ubah kata kunci pencarian atau reset filter kota/status."
+          />
         ) : (
           <>
             {/* MOBILE VIEW (< md): Card List */}
             <div className="divide-y divide-border md:hidden">
-              {filteredTenants.map((tenant) => (
+              {paginatedTenants.map((tenant) => (
                 <div key={tenant.id} className="flex flex-col gap-3 p-4">
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
@@ -489,30 +519,33 @@ export function TenantsPage() {
               ))}
             </div>
 
-            {/* DESKTOP & TABLET VIEW (>= md): Full 9-Column Table */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-left text-[13px]">
-                <thead className="border-b border-border bg-[var(--surface-muted)] text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  <tr>
-                    <th className="py-3 pl-6 pr-4">TENANT</th>
-                    <th className="px-4 py-3">CITY</th>
-                    <th className="px-4 py-3">TIMEZONE</th>
-                    <th className="px-4 py-3">OWNER</th>
-                    <th className="px-4 py-3 text-center">USERS</th>
-                    <th className="px-4 py-3 text-center">TABLES</th>
-                    <th className="px-4 py-3">STATUS</th>
-                    <th className="px-4 py-3">CREATED</th>
-                    <th className="py-3 pl-4 pr-6 text-right">AKSI</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filteredTenants.map((tenant) => (
-                    <tr
-                      key={tenant.id}
-                      className="transition-colors hover:bg-muted/40"
-                    >
+            {/* DESKTOP VIEW (>= md): Modular TanStack Base Table */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="py-3 pl-6 pr-4">TENANT</TableHead>
+                    <TableHead className="px-4 py-3">CITY</TableHead>
+                    <TableHead className="px-4 py-3">TIMEZONE</TableHead>
+                    <TableHead className="px-4 py-3">OWNER</TableHead>
+                    <TableHead className="px-4 py-3 text-center">
+                      USERS
+                    </TableHead>
+                    <TableHead className="px-4 py-3 text-center">
+                      TABLES
+                    </TableHead>
+                    <TableHead className="px-4 py-3">STATUS</TableHead>
+                    <TableHead className="px-4 py-3">CREATED</TableHead>
+                    <TableHead className="py-3 pl-4 pr-6 text-right">
+                      AKSI
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedTenants.map((tenant) => (
+                    <TableRow key={tenant.id}>
                       {/* TENANT */}
-                      <td className="py-3.5 pl-6 pr-4">
+                      <TableCell className="py-3.5 pl-6 pr-4">
                         <div className="flex items-center gap-3">
                           <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft font-bold text-primary">
                             {tenant.initials}
@@ -526,55 +559,55 @@ export function TenantsPage() {
                             </p>
                           </div>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* CITY */}
-                      <td className="px-4 py-3.5 font-medium text-foreground">
+                      <TableCell className="px-4 py-3.5 font-medium text-foreground">
                         {tenant.city}
-                      </td>
+                      </TableCell>
 
                       {/* TIMEZONE */}
-                      <td className="px-4 py-3.5 font-medium text-muted-foreground">
+                      <TableCell className="px-4 py-3.5 font-medium text-muted-foreground">
                         {tenant.timezone}
-                      </td>
+                      </TableCell>
 
                       {/* OWNER */}
-                      <td className="px-4 py-3.5">
+                      <TableCell className="px-4 py-3.5">
                         <p className="font-semibold text-foreground">
                           {tenant.ownerName}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
                           {tenant.ownerEmail}
                         </p>
-                      </td>
+                      </TableCell>
 
                       {/* USERS */}
-                      <td className="px-4 py-3.5 text-center font-semibold text-foreground">
+                      <TableCell className="px-4 py-3.5 text-center font-semibold text-foreground">
                         {tenant.usersCount}
-                      </td>
+                      </TableCell>
 
                       {/* TABLES */}
-                      <td className="px-4 py-3.5 text-center font-semibold text-foreground">
+                      <TableCell className="px-4 py-3.5 text-center font-semibold text-foreground">
                         {tenant.tablesCount}
-                      </td>
+                      </TableCell>
 
                       {/* STATUS */}
-                      <td className="px-4 py-3.5">
+                      <TableCell className="px-4 py-3.5">
                         <Badge
                           variant={statusBadgeVariantMap[tenant.status]}
                           showDot={true}
                         >
                           {tenant.status}
                         </Badge>
-                      </td>
+                      </TableCell>
 
                       {/* CREATED */}
-                      <td className="px-4 py-3.5 text-muted-foreground">
+                      <TableCell className="px-4 py-3.5 text-muted-foreground">
                         {tenant.createdAt}
-                      </td>
+                      </TableCell>
 
                       {/* AKSI MENU */}
-                      <td className="relative py-3.5 pl-4 pr-6 text-right">
+                      <TableCell className="relative py-3.5 pl-4 pr-6 text-right">
                         <button
                           type="button"
                           aria-label={`Aksi untuk ${tenant.name}`}
@@ -677,12 +710,22 @@ export function TenantsPage() {
                             </div>
                           </>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
+
+            {/* Modular Pagination (Pencil P02: Rgjoy) */}
+            <TablePagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalTenantsCount}
+              pageSize={PAGE_SIZE}
+              onPageChange={(page) => setCurrentPage(page)}
+              itemLabel="tenants"
+            />
           </>
         )}
       </Card>

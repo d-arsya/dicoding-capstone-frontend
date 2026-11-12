@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlatformRouteRouteImport } from './routes/platform/route'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
+import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
+import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +31,16 @@ const PlatformIndexRoute = PlatformIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const PlatformAdminsRoute = PlatformAdminsRouteImport.update({
+  id: '/admins',
+  path: '/admins',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
+const PlatformAuditLogRoute = PlatformAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
 const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
   id: '/tenants',
   path: '/tenants',
@@ -38,11 +50,15 @@ const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/platform': typeof PlatformRouteRouteWithChildren
+  '/platform/admins': typeof PlatformAdminsRoute
+  '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/platform/': typeof PlatformIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/platform/admins': typeof PlatformAdminsRoute
+  '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/platform': typeof PlatformIndexRoute
 }
@@ -50,15 +66,35 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/platform': typeof PlatformRouteRouteWithChildren
+  '/platform/admins': typeof PlatformAdminsRoute
+  '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/platform/': typeof PlatformIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/platform' | '/platform/tenants' | '/platform/'
+  fullPaths:
+    | '/'
+    | '/platform'
+    | '/platform/admins'
+    | '/platform/audit-log'
+    | '/platform/tenants'
+    | '/platform/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/platform/tenants' | '/platform'
-  id: '__root__' | '/' | '/platform' | '/platform/tenants' | '/platform/'
+  to:
+    | '/'
+    | '/platform/admins'
+    | '/platform/audit-log'
+    | '/platform/tenants'
+    | '/platform'
+  id:
+    | '__root__'
+    | '/'
+    | '/platform'
+    | '/platform/admins'
+    | '/platform/audit-log'
+    | '/platform/tenants'
+    | '/platform/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -89,6 +125,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformIndexRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/admins': {
+      id: '/platform/admins'
+      path: '/admins'
+      fullPath: '/platform/admins'
+      preLoaderRoute: typeof PlatformAdminsRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
+    '/platform/audit-log': {
+      id: '/platform/audit-log'
+      path: '/audit-log'
+      fullPath: '/platform/audit-log'
+      preLoaderRoute: typeof PlatformAuditLogRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/platform/tenants': {
       id: '/platform/tenants'
       path: '/tenants'
@@ -100,11 +150,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface PlatformRouteRouteChildren {
+  PlatformAdminsRoute: typeof PlatformAdminsRoute
+  PlatformAuditLogRoute: typeof PlatformAuditLogRoute
   PlatformTenantsRoute: typeof PlatformTenantsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
 }
 
 const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
+  PlatformAdminsRoute: PlatformAdminsRoute,
+  PlatformAuditLogRoute: PlatformAuditLogRoute,
   PlatformTenantsRoute: PlatformTenantsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
 }
