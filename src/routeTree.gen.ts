@@ -10,22 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as PlatformRouteRouteImport } from './routes/platform/route'
+import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardFinanceRouteImport } from './routes/dashboard/finance'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsTaxRouteImport } from './routes/settings/tax'
 import { Route as PlatformTenantsTenantIdRouteImport } from './routes/platform/tenants_.$tenantId'
+import { Route as SettingsProductsIndexRouteImport } from './routes/settings/products/index'
+import { Route as SettingsProductsProductIdRouteImport } from './routes/settings/products/$productId'
+import { Route as SettingsProductsNewRouteImport } from './routes/settings/products/new'
+import { Route as SettingsTablesIndexRouteImport } from './routes/settings/tables/index'
+import { Route as SettingsTablesTableIdRouteImport } from './routes/settings/tables/$tableId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformRouteRoute = PlatformRouteRouteImport.update({
   id: '/platform',
   path: '/platform',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRouteRoute = SettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardFinanceRoute = DashboardFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
 const PlatformIndexRoute = PlatformIndexRouteImport.update({
   id: '/',
@@ -47,71 +78,171 @@ const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
   path: '/tenants',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsTaxRoute = SettingsTaxRouteImport.update({
+  id: '/tax',
+  path: '/tax',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const PlatformTenantsTenantIdRoute = PlatformTenantsTenantIdRouteImport.update({
   id: '/tenants_/$tenantId',
   path: '/tenants/$tenantId',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const SettingsProductsIndexRoute = SettingsProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsProductsProductIdRoute =
+  SettingsProductsProductIdRouteImport.update({
+    id: '/products/$productId',
+    path: '/products/$productId',
+    getParentRoute: () => SettingsRouteRoute,
+  } as any)
+const SettingsProductsNewRoute = SettingsProductsNewRouteImport.update({
+  id: '/products/new',
+  path: '/products/new',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsTablesIndexRoute = SettingsTablesIndexRouteImport.update({
+  id: '/tables/',
+  path: '/tables/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsTablesTableIdRoute = SettingsTablesTableIdRouteImport.update({
+  id: '/tables/$tableId',
+  path: '/tables/$tableId',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/platform': typeof PlatformRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
+  '/dashboard/finance': typeof DashboardFinanceRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/settings/tax': typeof SettingsTaxRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
+  '/settings/products/$productId': typeof SettingsProductsProductIdRoute
+  '/settings/products/new': typeof SettingsProductsNewRoute
+  '/settings/tables/$tableId': typeof SettingsTablesTableIdRoute
+  '/settings/products/': typeof SettingsProductsIndexRoute
+  '/settings/tables/': typeof SettingsTablesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard/finance': typeof DashboardFinanceRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/settings/tax': typeof SettingsTaxRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/platform': typeof PlatformIndexRoute
+  '/settings': typeof SettingsIndexRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
+  '/settings/products/$productId': typeof SettingsProductsProductIdRoute
+  '/settings/products/new': typeof SettingsProductsNewRoute
+  '/settings/tables/$tableId': typeof SettingsTablesTableIdRoute
+  '/settings/products': typeof SettingsProductsIndexRoute
+  '/settings/tables': typeof SettingsTablesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/platform': typeof PlatformRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
+  '/dashboard/finance': typeof DashboardFinanceRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/settings/tax': typeof SettingsTaxRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/platform/tenants_/$tenantId': typeof PlatformTenantsTenantIdRoute
+  '/settings/products/$productId': typeof SettingsProductsProductIdRoute
+  '/settings/products/new': typeof SettingsProductsNewRoute
+  '/settings/tables/$tableId': typeof SettingsTablesTableIdRoute
+  '/settings/products/': typeof SettingsProductsIndexRoute
+  '/settings/tables/': typeof SettingsTablesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
     | '/platform'
+    | '/settings'
+    | '/dashboard/finance'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/settings/tax'
+    | '/dashboard/'
     | '/platform/'
+    | '/settings/'
     | '/platform/tenants/$tenantId'
+    | '/settings/products/$productId'
+    | '/settings/products/new'
+    | '/settings/tables/$tableId'
+    | '/settings/products/'
+    | '/settings/tables/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard/finance'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/settings/tax'
+    | '/dashboard'
     | '/platform'
+    | '/settings'
     | '/platform/tenants/$tenantId'
+    | '/settings/products/$productId'
+    | '/settings/products/new'
+    | '/settings/tables/$tableId'
+    | '/settings/products'
+    | '/settings/tables'
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
     | '/platform'
+    | '/settings'
+    | '/dashboard/finance'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/settings/tax'
+    | '/dashboard/'
     | '/platform/'
+    | '/settings/'
     | '/platform/tenants_/$tenantId'
+    | '/settings/products/$productId'
+    | '/settings/products/new'
+    | '/settings/tables/$tableId'
+    | '/settings/products/'
+    | '/settings/tables/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   PlatformRouteRoute: typeof PlatformRouteRouteWithChildren
+  SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -123,12 +254,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/platform': {
       id: '/platform'
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/finance': {
+      id: '/dashboard/finance'
+      path: '/finance'
+      fullPath: '/dashboard/finance'
+      preLoaderRoute: typeof DashboardFinanceRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
     '/platform/': {
       id: '/platform/'
@@ -158,6 +317,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformTenantsRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/tax': {
+      id: '/settings/tax'
+      path: '/tax'
+      fullPath: '/settings/tax'
+      preLoaderRoute: typeof SettingsTaxRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/platform/tenants_/$tenantId': {
       id: '/platform/tenants_/$tenantId'
       path: '/tenants/$tenantId'
@@ -165,8 +338,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformTenantsTenantIdRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/settings/products/': {
+      id: '/settings/products/'
+      path: '/products'
+      fullPath: '/settings/products/'
+      preLoaderRoute: typeof SettingsProductsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/products/$productId': {
+      id: '/settings/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/settings/products/$productId'
+      preLoaderRoute: typeof SettingsProductsProductIdRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/products/new': {
+      id: '/settings/products/new'
+      path: '/products/new'
+      fullPath: '/settings/products/new'
+      preLoaderRoute: typeof SettingsProductsNewRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/tables/': {
+      id: '/settings/tables/'
+      path: '/tables'
+      fullPath: '/settings/tables/'
+      preLoaderRoute: typeof SettingsTablesIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/tables/$tableId': {
+      id: '/settings/tables/$tableId'
+      path: '/tables/$tableId'
+      fullPath: '/settings/tables/$tableId'
+      preLoaderRoute: typeof SettingsTablesTableIdRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
   }
 }
+
+interface DashboardRouteRouteChildren {
+  DashboardFinanceRoute: typeof DashboardFinanceRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardFinanceRoute: DashboardFinanceRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
 
 interface PlatformRouteRouteChildren {
   PlatformAdminsRoute: typeof PlatformAdminsRoute
@@ -188,9 +410,35 @@ const PlatformRouteRouteWithChildren = PlatformRouteRoute._addFileChildren(
   PlatformRouteRouteChildren,
 )
 
+interface SettingsRouteRouteChildren {
+  SettingsTaxRoute: typeof SettingsTaxRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
+  SettingsProductsProductIdRoute: typeof SettingsProductsProductIdRoute
+  SettingsProductsNewRoute: typeof SettingsProductsNewRoute
+  SettingsTablesTableIdRoute: typeof SettingsTablesTableIdRoute
+  SettingsProductsIndexRoute: typeof SettingsProductsIndexRoute
+  SettingsTablesIndexRoute: typeof SettingsTablesIndexRoute
+}
+
+const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsTaxRoute: SettingsTaxRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+  SettingsProductsProductIdRoute: SettingsProductsProductIdRoute,
+  SettingsProductsNewRoute: SettingsProductsNewRoute,
+  SettingsTablesTableIdRoute: SettingsTablesTableIdRoute,
+  SettingsProductsIndexRoute: SettingsProductsIndexRoute,
+  SettingsTablesIndexRoute: SettingsTablesIndexRoute,
+}
+
+const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
+  SettingsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
   PlatformRouteRoute: PlatformRouteRouteWithChildren,
+  SettingsRouteRoute: SettingsRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
