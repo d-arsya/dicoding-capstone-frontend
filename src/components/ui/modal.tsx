@@ -9,9 +9,12 @@ interface ModalProps {
   title: string
   description?: string
   icon?: ReactNode
+  iconContainerClassName?: string
   children?: ReactNode
   footer?: ReactNode
-  size?: 'default' | 'wide'
+  size?: 'default' | 'wide' | 'sm'
+  className?: string
+  footerClassName?: string
 }
 
 function Modal({
@@ -20,9 +23,12 @@ function Modal({
   title,
   description,
   icon,
+  iconContainerClassName,
   children,
   footer,
   size = 'default',
+  className,
+  footerClassName,
 }: ModalProps) {
   return (
     <Dialog.Root
@@ -35,15 +41,25 @@ function Modal({
           <Dialog.Popup
             className={cn(
               'relative my-auto w-full rounded-[var(--radius-3xl)] bg-card p-6 text-card-foreground shadow-[var(--shadow-elevated)] outline-none transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 sm:p-8',
-              size === 'wide' ? 'max-w-[880px]' : 'max-w-[560px]',
+              size === 'wide'
+                ? 'max-w-[880px]'
+                : size === 'sm'
+                  ? 'max-w-[480px]'
+                  : 'max-w-[560px]',
+              className,
             )}
           >
             <header className="flex items-start gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-info-soft text-info">
+              <span
+                className={cn(
+                  'flex size-11 shrink-0 items-center justify-center rounded-full',
+                  iconContainerClassName ?? 'bg-info-soft text-info',
+                )}
+              >
                 {icon ?? <Info aria-hidden="true" className="size-[22px]" />}
               </span>
               <span className="min-w-0 flex-1">
-                <Dialog.Title className="text-[22px] leading-tight font-bold">
+                <Dialog.Title className="text-[20px] sm:text-[22px] leading-tight font-bold">
                   {title}
                 </Dialog.Title>
                 {description ? (
@@ -61,7 +77,12 @@ function Modal({
             </header>
             {children ? <div className="mt-5">{children}</div> : null}
             {footer ? (
-              <footer className="mt-5 flex flex-wrap justify-end gap-3">
+              <footer
+                className={cn(
+                  'mt-5 flex items-center justify-end gap-3',
+                  footerClassName,
+                )}
+              >
                 {footer}
               </footer>
             ) : null}

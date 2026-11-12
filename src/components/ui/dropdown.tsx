@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Select } from '@base-ui/react/select'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '#/lib/utils'
@@ -9,7 +10,7 @@ interface DropdownOption {
 
 interface DropdownFieldProps {
   id?: string
-  label: string
+  label?: string
   options: readonly DropdownOption[]
   value?: string
   defaultValue?: string
@@ -17,6 +18,7 @@ interface DropdownFieldProps {
   placeholder?: string
   disabled?: boolean
   helperText?: string
+  leadingIcon?: ReactNode
   className?: string
 }
 
@@ -30,6 +32,7 @@ function DropdownField({
   placeholder = 'Pilih opsi',
   disabled,
   helperText,
+  leadingIcon,
   className,
 }: DropdownFieldProps) {
   return (
@@ -44,10 +47,17 @@ function DropdownField({
       }}
     >
       <div className={cn('flex w-full flex-col gap-1.5', className)}>
-        <Select.Label className="text-[11px] font-semibold text-muted-foreground">
-          {label}
-        </Select.Label>
+        {label ? (
+          <Select.Label className="text-[11px] font-semibold text-muted-foreground">
+            {label}
+          </Select.Label>
+        ) : null}
         <Select.Trigger className="flex h-11 w-full items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-[13px] outline-none transition-colors hover:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[popup-open]:border-primary">
+          {leadingIcon && (
+            <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
+              {leadingIcon}
+            </span>
+          )}
           <Select.Value
             className="min-w-0 flex-1 truncate data-placeholder:text-[var(--text-disabled)]"
             placeholder={placeholder}
