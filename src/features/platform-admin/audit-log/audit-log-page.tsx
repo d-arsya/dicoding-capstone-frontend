@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import {
   Activity,
   ArrowRight,
-  Calendar,
   Clock,
   Download,
   FileSpreadsheet,
@@ -12,6 +11,8 @@ import {
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
+import { DateRangePicker } from '#/components/ui/date-range-picker'
+import type { DateRange } from '#/components/ui/date-range-picker'
 import { DropdownField } from '#/components/ui/dropdown'
 import { SearchInput } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
@@ -29,7 +30,6 @@ import { cn } from '#/lib/utils'
 import {
   auditActionFilterOptions,
   auditAdminFilterOptions,
-  auditDateOptions,
   auditLogEventsFixture,
   auditTenantFilterOptions,
 } from './audit-log-fixtures'
@@ -74,7 +74,12 @@ function getActionBadge(actionType: AuditActionType, label: string) {
 
 export function AuditLogPage() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedDate, setSelectedDate] = useState('Today · 9 Nov 2026')
+  const [selectedDateRange, setSelectedDateRange] = useState<
+    DateRange | undefined
+  >({
+    from: new Date(2026, 10, 9),
+    to: new Date(2026, 10, 9),
+  })
   const [selectedActionFilter, setSelectedActionFilter] =
     useState('All actions')
   const [selectedAdminFilter, setSelectedAdminFilter] = useState('All admins')
@@ -90,6 +95,37 @@ export function AuditLogPage() {
   // Filtered events
   const filteredEvents = useMemo(() => {
     let result = [...auditLogEventsFixture]
+
+    // Date range filter
+    if (selectedDateRange?.from) {
+      const eventDate = new Date(2026, 10, 9)
+      const from = new Date(
+        selectedDateRange.from.getFullYear(),
+        selectedDateRange.from.getMonth(),
+        selectedDateRange.from.getDate(),
+      )
+      const to = selectedDateRange.to
+        ? new Date(
+            selectedDateRange.to.getFullYear(),
+            selectedDateRange.to.getMonth(),
+            selectedDateRange.to.getDate(),
+            23,
+            59,
+            59,
+          )
+        : new Date(
+            selectedDateRange.from.getFullYear(),
+            selectedDateRange.from.getMonth(),
+            selectedDateRange.from.getDate(),
+            23,
+            59,
+            59,
+          )
+
+      if (eventDate < from || eventDate > to) {
+        result = []
+      }
+    }
 
     // Action filter
     if (selectedActionFilter !== 'All actions') {
@@ -123,6 +159,7 @@ export function AuditLogPage() {
 
     return result
   }, [
+    selectedDateRange,
     selectedActionFilter,
     selectedAdminFilter,
     selectedTenantFilter,
@@ -142,8 +179,8 @@ export function AuditLogPage() {
     setCurrentPage(1)
   }
 
-  const handleDateChange = (val: string) => {
-    setSelectedDate(val)
+  const handleDateRangeChange = (range: DateRange | undefined) => {
+    setSelectedDateRange(range)
     setCurrentPage(1)
   }
 
@@ -211,14 +248,10 @@ export function AuditLogPage() {
 
       {/* Filters Bar (Pencil P23: KTxOm) */}
       <div className="no-scrollbar flex items-center gap-3 overflow-x-auto pb-1 sm:pb-0">
-        <div className="w-52 shrink-0">
-          <DropdownField
-            label=""
-            leadingIcon={<Calendar className="size-4" />}
-            placeholder="Today · 9 Nov 2026"
-            options={auditDateOptions.map((d) => ({ label: d, value: d }))}
-            value={selectedDate}
-            onValueChange={(val) => handleDateChange(val)}
+        <div className="w-60 shrink-0">
+          <DateRangePicker
+            value={selectedDateRange}
+            onValueChange={handleDateRangeChange}
           />
         </div>
 
