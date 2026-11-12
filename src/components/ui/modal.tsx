@@ -102,6 +102,11 @@ interface DrawerProps {
   description?: string
   children: ReactNode
   footer?: ReactNode
+  /**
+   * `right` (default) is a bottom sheet on phones and a right panel from `md`.
+   * `left` is a left-hand panel at every size, used for navigation menus.
+   */
+  side?: 'left' | 'right'
 }
 
 function Drawer({
@@ -111,7 +116,9 @@ function Drawer({
   description,
   children,
   footer,
+  side = 'right',
 }: DrawerProps) {
+  const left = side === 'left'
   return (
     <Dialog.Root
       open={open}
@@ -119,8 +126,20 @@ function Drawer({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-primary/45 transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
-        <Dialog.Viewport className="fixed inset-0 z-50 flex items-end justify-end">
-          <Dialog.Popup className="max-h-[88vh] w-full overflow-y-auto rounded-t-[var(--radius-3xl)] bg-card p-6 shadow-[var(--shadow-elevated)] outline-none transition-transform data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full sm:p-8 md:h-full md:max-h-none md:max-w-[480px] md:rounded-none md:rounded-l-[var(--radius-3xl)] md:data-[ending-style]:translate-x-full md:data-[ending-style]:translate-y-0 md:data-[starting-style]:translate-x-full md:data-[starting-style]:translate-y-0">
+        <Dialog.Viewport
+          className={cn(
+            'fixed inset-0 z-50 flex',
+            left ? 'items-stretch justify-start' : 'items-end justify-end',
+          )}
+        >
+          <Dialog.Popup
+            className={cn(
+              'overflow-y-auto bg-card p-6 shadow-[var(--shadow-elevated)] outline-none transition-transform sm:p-8',
+              left
+                ? 'h-full w-[min(320px,85vw)] rounded-r-[var(--radius-3xl)] data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full'
+                : 'max-h-[88vh] w-full rounded-t-[var(--radius-3xl)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full md:h-full md:max-h-none md:max-w-[480px] md:rounded-none md:rounded-l-[var(--radius-3xl)] md:data-[ending-style]:translate-x-full md:data-[ending-style]:translate-y-0 md:data-[starting-style]:translate-x-full md:data-[starting-style]:translate-y-0',
+            )}
+          >
             <header className="flex items-start gap-3">
               <span className="min-w-0 flex-1">
                 <Dialog.Title className="text-[22px] leading-tight font-bold">

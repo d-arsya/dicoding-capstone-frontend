@@ -60,4 +60,25 @@ function CardFooter({ className, ...props }: ComponentProps<'div'>) {
   )
 }
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
+/** Borderless white card with the soft drop shadow used by the page designs. */
+function SurfaceCard({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <Card
+      className={cn(
+        'border-0 shadow-[0_8px_12px_rgb(34_46_80/0.06)]',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  SurfaceCard,
+}
