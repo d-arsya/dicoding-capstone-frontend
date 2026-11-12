@@ -11,16 +11,30 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as InventoryRouteRouteImport } from './routes/inventory/route'
 import { Route as PlatformRouteRouteImport } from './routes/platform/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardFinanceRouteImport } from './routes/dashboard/finance'
+import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsTaxRouteImport } from './routes/settings/tax'
+import { Route as InventoryExpiryIndexRouteImport } from './routes/inventory/expiry/index'
+import { Route as InventoryPurchasesIndexRouteImport } from './routes/inventory/purchases/index'
+import { Route as InventoryPurchasesPurchaseIdRouteImport } from './routes/inventory/purchases/$purchaseId'
+import { Route as InventoryPurchasesNewRouteImport } from './routes/inventory/purchases/new'
+import { Route as InventoryRecipesIndexRouteImport } from './routes/inventory/recipes/index'
+import { Route as InventoryRecipesRecipeIdRouteImport } from './routes/inventory/recipes/$recipeId'
+import { Route as InventoryRestockIndexRouteImport } from './routes/inventory/restock/index'
+import { Route as InventoryRestockDraftsRouteImport } from './routes/inventory/restock/drafts'
+import { Route as InventoryStockOpnameIndexRouteImport } from './routes/inventory/stock-opname/index'
+import { Route as InventoryStockOpnameOpnameIdRouteImport } from './routes/inventory/stock-opname/$opnameId'
+import { Route as InventoryWarehouseIndexRouteImport } from './routes/inventory/warehouse/index'
+import { Route as InventoryWarehouseIngredientIdRouteImport } from './routes/inventory/warehouse/$ingredientId'
 import { Route as PlatformTenantsTenantIdRouteImport } from './routes/platform/tenants_.$tenantId'
 import { Route as SettingsProductsIndexRouteImport } from './routes/settings/products/index'
 import { Route as SettingsProductsProductIdRouteImport } from './routes/settings/products/$productId'
@@ -36,6 +50,11 @@ const IndexRoute = IndexRouteImport.update({
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventoryRouteRoute = InventoryRouteRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformRouteRoute = PlatformRouteRouteImport.update({
@@ -57,6 +76,11 @@ const DashboardFinanceRoute = DashboardFinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
   getParentRoute: () => DashboardRouteRoute,
+} as any)
+const InventoryIndexRoute = InventoryIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InventoryRouteRoute,
 } as any)
 const PlatformIndexRoute = PlatformIndexRouteImport.update({
   id: '/',
@@ -88,6 +112,71 @@ const SettingsTaxRoute = SettingsTaxRouteImport.update({
   path: '/tax',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const InventoryExpiryIndexRoute = InventoryExpiryIndexRouteImport.update({
+  id: '/expiry/',
+  path: '/expiry/',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryPurchasesIndexRoute = InventoryPurchasesIndexRouteImport.update({
+  id: '/purchases/',
+  path: '/purchases/',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryPurchasesPurchaseIdRoute =
+  InventoryPurchasesPurchaseIdRouteImport.update({
+    id: '/purchases/$purchaseId',
+    path: '/purchases/$purchaseId',
+    getParentRoute: () => InventoryRouteRoute,
+  } as any)
+const InventoryPurchasesNewRoute = InventoryPurchasesNewRouteImport.update({
+  id: '/purchases/new',
+  path: '/purchases/new',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryRecipesIndexRoute = InventoryRecipesIndexRouteImport.update({
+  id: '/recipes/',
+  path: '/recipes/',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryRecipesRecipeIdRoute =
+  InventoryRecipesRecipeIdRouteImport.update({
+    id: '/recipes/$recipeId',
+    path: '/recipes/$recipeId',
+    getParentRoute: () => InventoryRouteRoute,
+  } as any)
+const InventoryRestockIndexRoute = InventoryRestockIndexRouteImport.update({
+  id: '/restock/',
+  path: '/restock/',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryRestockDraftsRoute = InventoryRestockDraftsRouteImport.update({
+  id: '/restock/drafts',
+  path: '/restock/drafts',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryStockOpnameIndexRoute =
+  InventoryStockOpnameIndexRouteImport.update({
+    id: '/stock-opname/',
+    path: '/stock-opname/',
+    getParentRoute: () => InventoryRouteRoute,
+  } as any)
+const InventoryStockOpnameOpnameIdRoute =
+  InventoryStockOpnameOpnameIdRouteImport.update({
+    id: '/stock-opname/$opnameId',
+    path: '/stock-opname/$opnameId',
+    getParentRoute: () => InventoryRouteRoute,
+  } as any)
+const InventoryWarehouseIndexRoute = InventoryWarehouseIndexRouteImport.update({
+  id: '/warehouse/',
+  path: '/warehouse/',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryWarehouseIngredientIdRoute =
+  InventoryWarehouseIngredientIdRouteImport.update({
+    id: '/warehouse/$ingredientId',
+    path: '/warehouse/$ingredientId',
+    getParentRoute: () => InventoryRouteRoute,
+  } as any)
 const PlatformTenantsTenantIdRoute = PlatformTenantsTenantIdRouteImport.update({
   id: '/tenants_/$tenantId',
   path: '/tenants/$tenantId',
@@ -123,6 +212,7 @@ const SettingsTablesTableIdRoute = SettingsTablesTableIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/inventory': typeof InventoryRouteRouteWithChildren
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/dashboard/finance': typeof DashboardFinanceRoute
@@ -131,12 +221,25 @@ export interface FileRoutesByFullPath {
   '/platform/tenants': typeof PlatformTenantsRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/inventory/': typeof InventoryIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/inventory/purchases/$purchaseId': typeof InventoryPurchasesPurchaseIdRoute
+  '/inventory/purchases/new': typeof InventoryPurchasesNewRoute
+  '/inventory/recipes/$recipeId': typeof InventoryRecipesRecipeIdRoute
+  '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
+  '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
+  '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
   '/settings/tables/$tableId': typeof SettingsTablesTableIdRoute
+  '/inventory/expiry/': typeof InventoryExpiryIndexRoute
+  '/inventory/purchases/': typeof InventoryPurchasesIndexRoute
+  '/inventory/recipes/': typeof InventoryRecipesIndexRoute
+  '/inventory/restock/': typeof InventoryRestockIndexRoute
+  '/inventory/stock-opname/': typeof InventoryStockOpnameIndexRoute
+  '/inventory/warehouse/': typeof InventoryWarehouseIndexRoute
   '/settings/products/': typeof SettingsProductsIndexRoute
   '/settings/tables/': typeof SettingsTablesIndexRoute
 }
@@ -148,12 +251,25 @@ export interface FileRoutesByTo {
   '/platform/tenants': typeof PlatformTenantsRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/inventory': typeof InventoryIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/inventory/purchases/$purchaseId': typeof InventoryPurchasesPurchaseIdRoute
+  '/inventory/purchases/new': typeof InventoryPurchasesNewRoute
+  '/inventory/recipes/$recipeId': typeof InventoryRecipesRecipeIdRoute
+  '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
+  '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
+  '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
   '/settings/tables/$tableId': typeof SettingsTablesTableIdRoute
+  '/inventory/expiry': typeof InventoryExpiryIndexRoute
+  '/inventory/purchases': typeof InventoryPurchasesIndexRoute
+  '/inventory/recipes': typeof InventoryRecipesIndexRoute
+  '/inventory/restock': typeof InventoryRestockIndexRoute
+  '/inventory/stock-opname': typeof InventoryStockOpnameIndexRoute
+  '/inventory/warehouse': typeof InventoryWarehouseIndexRoute
   '/settings/products': typeof SettingsProductsIndexRoute
   '/settings/tables': typeof SettingsTablesIndexRoute
 }
@@ -161,6 +277,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/inventory': typeof InventoryRouteRouteWithChildren
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/dashboard/finance': typeof DashboardFinanceRoute
@@ -169,12 +286,25 @@ export interface FileRoutesById {
   '/platform/tenants': typeof PlatformTenantsRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/inventory/': typeof InventoryIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/inventory/purchases/$purchaseId': typeof InventoryPurchasesPurchaseIdRoute
+  '/inventory/purchases/new': typeof InventoryPurchasesNewRoute
+  '/inventory/recipes/$recipeId': typeof InventoryRecipesRecipeIdRoute
+  '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
+  '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
+  '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
   '/platform/tenants_/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
   '/settings/tables/$tableId': typeof SettingsTablesTableIdRoute
+  '/inventory/expiry/': typeof InventoryExpiryIndexRoute
+  '/inventory/purchases/': typeof InventoryPurchasesIndexRoute
+  '/inventory/recipes/': typeof InventoryRecipesIndexRoute
+  '/inventory/restock/': typeof InventoryRestockIndexRoute
+  '/inventory/stock-opname/': typeof InventoryStockOpnameIndexRoute
+  '/inventory/warehouse/': typeof InventoryWarehouseIndexRoute
   '/settings/products/': typeof SettingsProductsIndexRoute
   '/settings/tables/': typeof SettingsTablesIndexRoute
 }
@@ -183,6 +313,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/inventory'
     | '/platform'
     | '/settings'
     | '/dashboard/finance'
@@ -191,12 +322,25 @@ export interface FileRouteTypes {
     | '/platform/tenants'
     | '/settings/tax'
     | '/dashboard/'
+    | '/inventory/'
     | '/platform/'
     | '/settings/'
+    | '/inventory/purchases/$purchaseId'
+    | '/inventory/purchases/new'
+    | '/inventory/recipes/$recipeId'
+    | '/inventory/restock/drafts'
+    | '/inventory/stock-opname/$opnameId'
+    | '/inventory/warehouse/$ingredientId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
     | '/settings/tables/$tableId'
+    | '/inventory/expiry/'
+    | '/inventory/purchases/'
+    | '/inventory/recipes/'
+    | '/inventory/restock/'
+    | '/inventory/stock-opname/'
+    | '/inventory/warehouse/'
     | '/settings/products/'
     | '/settings/tables/'
   fileRoutesByTo: FileRoutesByTo
@@ -208,18 +352,32 @@ export interface FileRouteTypes {
     | '/platform/tenants'
     | '/settings/tax'
     | '/dashboard'
+    | '/inventory'
     | '/platform'
     | '/settings'
+    | '/inventory/purchases/$purchaseId'
+    | '/inventory/purchases/new'
+    | '/inventory/recipes/$recipeId'
+    | '/inventory/restock/drafts'
+    | '/inventory/stock-opname/$opnameId'
+    | '/inventory/warehouse/$ingredientId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
     | '/settings/tables/$tableId'
+    | '/inventory/expiry'
+    | '/inventory/purchases'
+    | '/inventory/recipes'
+    | '/inventory/restock'
+    | '/inventory/stock-opname'
+    | '/inventory/warehouse'
     | '/settings/products'
     | '/settings/tables'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/inventory'
     | '/platform'
     | '/settings'
     | '/dashboard/finance'
@@ -228,12 +386,25 @@ export interface FileRouteTypes {
     | '/platform/tenants'
     | '/settings/tax'
     | '/dashboard/'
+    | '/inventory/'
     | '/platform/'
     | '/settings/'
+    | '/inventory/purchases/$purchaseId'
+    | '/inventory/purchases/new'
+    | '/inventory/recipes/$recipeId'
+    | '/inventory/restock/drafts'
+    | '/inventory/stock-opname/$opnameId'
+    | '/inventory/warehouse/$ingredientId'
     | '/platform/tenants_/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
     | '/settings/tables/$tableId'
+    | '/inventory/expiry/'
+    | '/inventory/purchases/'
+    | '/inventory/recipes/'
+    | '/inventory/restock/'
+    | '/inventory/stock-opname/'
+    | '/inventory/warehouse/'
     | '/settings/products/'
     | '/settings/tables/'
   fileRoutesById: FileRoutesById
@@ -241,6 +412,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  InventoryRouteRoute: typeof InventoryRouteRouteWithChildren
   PlatformRouteRoute: typeof PlatformRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
 }
@@ -259,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventory': {
+      id: '/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof InventoryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/platform': {
@@ -288,6 +467,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/finance'
       preLoaderRoute: typeof DashboardFinanceRouteImport
       parentRoute: typeof DashboardRouteRoute
+    }
+    '/inventory/': {
+      id: '/inventory/'
+      path: '/'
+      fullPath: '/inventory/'
+      preLoaderRoute: typeof InventoryIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
     }
     '/platform/': {
       id: '/platform/'
@@ -330,6 +516,90 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/tax'
       preLoaderRoute: typeof SettingsTaxRouteImport
       parentRoute: typeof SettingsRouteRoute
+    }
+    '/inventory/expiry/': {
+      id: '/inventory/expiry/'
+      path: '/expiry'
+      fullPath: '/inventory/expiry/'
+      preLoaderRoute: typeof InventoryExpiryIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/purchases/': {
+      id: '/inventory/purchases/'
+      path: '/purchases'
+      fullPath: '/inventory/purchases/'
+      preLoaderRoute: typeof InventoryPurchasesIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/purchases/$purchaseId': {
+      id: '/inventory/purchases/$purchaseId'
+      path: '/purchases/$purchaseId'
+      fullPath: '/inventory/purchases/$purchaseId'
+      preLoaderRoute: typeof InventoryPurchasesPurchaseIdRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/purchases/new': {
+      id: '/inventory/purchases/new'
+      path: '/purchases/new'
+      fullPath: '/inventory/purchases/new'
+      preLoaderRoute: typeof InventoryPurchasesNewRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/recipes/': {
+      id: '/inventory/recipes/'
+      path: '/recipes'
+      fullPath: '/inventory/recipes/'
+      preLoaderRoute: typeof InventoryRecipesIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/recipes/$recipeId': {
+      id: '/inventory/recipes/$recipeId'
+      path: '/recipes/$recipeId'
+      fullPath: '/inventory/recipes/$recipeId'
+      preLoaderRoute: typeof InventoryRecipesRecipeIdRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/restock/': {
+      id: '/inventory/restock/'
+      path: '/restock'
+      fullPath: '/inventory/restock/'
+      preLoaderRoute: typeof InventoryRestockIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/restock/drafts': {
+      id: '/inventory/restock/drafts'
+      path: '/restock/drafts'
+      fullPath: '/inventory/restock/drafts'
+      preLoaderRoute: typeof InventoryRestockDraftsRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/stock-opname/': {
+      id: '/inventory/stock-opname/'
+      path: '/stock-opname'
+      fullPath: '/inventory/stock-opname/'
+      preLoaderRoute: typeof InventoryStockOpnameIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/stock-opname/$opnameId': {
+      id: '/inventory/stock-opname/$opnameId'
+      path: '/stock-opname/$opnameId'
+      fullPath: '/inventory/stock-opname/$opnameId'
+      preLoaderRoute: typeof InventoryStockOpnameOpnameIdRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/warehouse/': {
+      id: '/inventory/warehouse/'
+      path: '/warehouse'
+      fullPath: '/inventory/warehouse/'
+      preLoaderRoute: typeof InventoryWarehouseIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/warehouse/$ingredientId': {
+      id: '/inventory/warehouse/$ingredientId'
+      path: '/warehouse/$ingredientId'
+      fullPath: '/inventory/warehouse/$ingredientId'
+      preLoaderRoute: typeof InventoryWarehouseIngredientIdRouteImport
+      parentRoute: typeof InventoryRouteRoute
     }
     '/platform/tenants_/$tenantId': {
       id: '/platform/tenants_/$tenantId'
@@ -390,6 +660,42 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
+interface InventoryRouteRouteChildren {
+  InventoryIndexRoute: typeof InventoryIndexRoute
+  InventoryPurchasesPurchaseIdRoute: typeof InventoryPurchasesPurchaseIdRoute
+  InventoryPurchasesNewRoute: typeof InventoryPurchasesNewRoute
+  InventoryRecipesRecipeIdRoute: typeof InventoryRecipesRecipeIdRoute
+  InventoryRestockDraftsRoute: typeof InventoryRestockDraftsRoute
+  InventoryStockOpnameOpnameIdRoute: typeof InventoryStockOpnameOpnameIdRoute
+  InventoryWarehouseIngredientIdRoute: typeof InventoryWarehouseIngredientIdRoute
+  InventoryExpiryIndexRoute: typeof InventoryExpiryIndexRoute
+  InventoryPurchasesIndexRoute: typeof InventoryPurchasesIndexRoute
+  InventoryRecipesIndexRoute: typeof InventoryRecipesIndexRoute
+  InventoryRestockIndexRoute: typeof InventoryRestockIndexRoute
+  InventoryStockOpnameIndexRoute: typeof InventoryStockOpnameIndexRoute
+  InventoryWarehouseIndexRoute: typeof InventoryWarehouseIndexRoute
+}
+
+const InventoryRouteRouteChildren: InventoryRouteRouteChildren = {
+  InventoryIndexRoute: InventoryIndexRoute,
+  InventoryPurchasesPurchaseIdRoute: InventoryPurchasesPurchaseIdRoute,
+  InventoryPurchasesNewRoute: InventoryPurchasesNewRoute,
+  InventoryRecipesRecipeIdRoute: InventoryRecipesRecipeIdRoute,
+  InventoryRestockDraftsRoute: InventoryRestockDraftsRoute,
+  InventoryStockOpnameOpnameIdRoute: InventoryStockOpnameOpnameIdRoute,
+  InventoryWarehouseIngredientIdRoute: InventoryWarehouseIngredientIdRoute,
+  InventoryExpiryIndexRoute: InventoryExpiryIndexRoute,
+  InventoryPurchasesIndexRoute: InventoryPurchasesIndexRoute,
+  InventoryRecipesIndexRoute: InventoryRecipesIndexRoute,
+  InventoryRestockIndexRoute: InventoryRestockIndexRoute,
+  InventoryStockOpnameIndexRoute: InventoryStockOpnameIndexRoute,
+  InventoryWarehouseIndexRoute: InventoryWarehouseIndexRoute,
+}
+
+const InventoryRouteRouteWithChildren = InventoryRouteRoute._addFileChildren(
+  InventoryRouteRouteChildren,
+)
+
 interface PlatformRouteRouteChildren {
   PlatformAdminsRoute: typeof PlatformAdminsRoute
   PlatformAuditLogRoute: typeof PlatformAuditLogRoute
@@ -437,6 +743,7 @@ const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  InventoryRouteRoute: InventoryRouteRouteWithChildren,
   PlatformRouteRoute: PlatformRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
 }

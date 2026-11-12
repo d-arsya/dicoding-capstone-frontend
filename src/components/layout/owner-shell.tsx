@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { Avatar } from '#/components/ui/avatar'
 import { Drawer } from '#/components/ui/modal'
+import { cn } from '#/lib/utils'
 import bellDarkIcon from './assets/bell-dark.svg'
 import bellLightIcon from './assets/bell-light.svg'
 import brandMark16 from './assets/brand-mark-16.svg'
@@ -22,20 +24,125 @@ const CLOCK = {
 const OWNER = { name: 'Rina A.', role: 'Owner' }
 const UNREAD_COUNT = 1
 
-const navItems = [
-  { label: 'Dashboard', to: '/dashboard' },
-  { label: 'Finance detail', to: '/dashboard/finance' },
-  { label: 'Store & tax', to: '/settings/tax' },
-  { label: 'Products', to: '/settings/products' },
-  { label: 'Tables', to: '/settings/tables' },
+const navGroups = [
+  {
+    label: 'Overview',
+    items: [
+      { label: 'Dashboard', to: '/dashboard' },
+      { label: 'Finance detail', to: '/dashboard/finance' },
+    ],
+  },
+  {
+    label: 'Store settings',
+    items: [
+      { label: 'Store & tax', to: '/settings/tax' },
+      { label: 'Products', to: '/settings/products' },
+      { label: 'Tables', to: '/settings/tables' },
+    ],
+  },
+  {
+    label: 'Inventory',
+    items: [
+      { label: 'Purchases', to: '/inventory/purchases' },
+      { label: 'Warehouse', to: '/inventory/warehouse' },
+      { label: 'EXP check', to: '/inventory/expiry' },
+      { label: 'Recipes', to: '/inventory/recipes' },
+      { label: 'Restock', to: '/inventory/restock' },
+      { label: 'Stock Opname', to: '/inventory/stock-opname' },
+    ],
+  },
 ] as const
+
+/** `/dashboard` is a prefix of `/dashboard/finance`, so it only matches exactly. */
+function isActive(pathname: string, to: string) {
+  return to === '/dashboard'
+    ? pathname === to || pathname === `${to}/`
+    : pathname === to || pathname.startsWith(`${to}/`)
+}
 
 const phoneTitles = [
   { prefix: '/dashboard/finance', title: 'Finance detail' },
   { prefix: '/settings/tax', title: 'Store & tax' },
   { prefix: '/settings/products', title: 'Products' },
   { prefix: '/settings/tables', title: 'Tables' },
+  { prefix: '/inventory/purchases', title: 'Purchases' },
+  { prefix: '/inventory/warehouse', title: 'Warehouse' },
+  { prefix: '/inventory/expiry', title: 'EXP check' },
+  { prefix: '/inventory/recipes', title: 'Recipes' },
+  { prefix: '/inventory/restock', title: 'Restock' },
+  { prefix: '/inventory/stock-opname', title: 'Stock Opname' },
 ] as const
+
+interface NavGroupProps {
+  group: (typeof navGroups)[number]
+  pathname: string
+  onNavigate: () => void
+}
+
+/** A collapsible module section; opens by default when it holds the current page. */
+function NavGroup({ group, pathname, onNavigate }: NavGroupProps) {
+  const hasActive = group.items.some((item) => isActive(pathname, item.to))
+  const [open, setOpen] = useState(hasActive)
+  const listId = `nav-${group.label.toLowerCase().replace(/\s+/g, '-')}`
+
+  return (
+    <div className="flex flex-col">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-2 rounded-[var(--radius-lg)] px-4 py-2.5 text-left text-[14px] font-bold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/25"
+      >
+        <span className="flex-1">{group.label}</span>
+        {hasActive && !open ? (
+          <span
+            aria-label="Contains the current page"
+            className="size-2 rounded-full bg-primary"
+          />
+        ) : null}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            'size-4 text-muted-foreground transition-transform',
+            open && 'rotate-180',
+          )}
+        />
+      </button>
+      <div
+        id={listId}
+        hidden={!open}
+        className="ml-4 flex flex-col gap-0.5 border-l border-border pl-2"
+      >
+        {group.items.map((item) => {
+          const active = isActive(pathname, item.to)
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={active ? 'page' : undefined}
+              onClick={onNavigate}
+              className={cn(
+                'relative flex items-center rounded-[var(--radius-lg)] px-3 py-2 text-[14px] outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/25',
+                active
+                  ? 'bg-muted font-bold'
+                  : 'font-medium text-muted-foreground',
+              )}
+            >
+              {active ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2 bottom-2 -left-[9px] w-1 rounded-full bg-primary"
+                />
+              ) : null}
+              {item.label}
+            </Link>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 interface OwnerShellProps {
   children: ReactNode
@@ -47,7 +154,8 @@ function OwnerShell({ children }: OwnerShellProps) {
   const phoneTitle =
     phoneTitles.find((entry) => pathname.startsWith(entry.prefix))?.title ??
     'Dashboard'
-  const isSettings = pathname.startsWith('/settings')
+  const isSettings =
+    pathname.startsWith('/settings') || pathname.startsWith('/inventory')
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -134,15 +242,13 @@ function OwnerShell({ children }: OwnerShellProps) {
 
       <Drawer open={navOpen} onOpenChange={setNavOpen} title="Menu" side="left">
         <nav aria-label="Owner" className="flex flex-col gap-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={() => setNavOpen(false)}
-              className="rounded-[var(--radius-lg)] px-4 py-3 text-[14px] font-semibold hover:bg-muted"
-            >
-              {item.label}
-            </Link>
+          {navGroups.map((group) => (
+            <NavGroup
+              key={group.label}
+              group={group}
+              pathname={pathname}
+              onNavigate={() => setNavOpen(false)}
+            />
           ))}
         </nav>
       </Drawer>

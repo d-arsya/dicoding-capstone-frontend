@@ -13,6 +13,8 @@ interface FloatingToastProps {
   autoHideMs?: number
   /** Replaces the default green check inside the round badge. */
   icon?: ReactNode
+  /** Shown in place of the dismiss button (e.g. an Undo button). */
+  action?: ReactNode
   className?: string
 }
 
@@ -24,6 +26,7 @@ function FloatingToast({
   onDismiss,
   autoHideMs = 5000,
   icon,
+  action,
   className,
 }: FloatingToastProps) {
   useEffect(() => {
@@ -53,14 +56,16 @@ function FloatingToast({
           </span>
         ) : null}
       </span>
-      <button
-        type="button"
-        aria-label="Dismiss"
-        onClick={onDismiss}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted outline-none hover:bg-[var(--border)] focus-visible:ring-3 focus-visible:ring-ring/25"
-      >
-        <img src={dismissIcon} alt="" width={16} height={16} />
-      </button>
+      {action ?? (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onDismiss}
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted outline-none hover:bg-[var(--border)] focus-visible:ring-3 focus-visible:ring-ring/25"
+        >
+          <img src={dismissIcon} alt="" width={16} height={16} />
+        </button>
+      )}
     </div>
   )
 }
