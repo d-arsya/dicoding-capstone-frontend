@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { PlatformAdminsPage } from '#/features/platform-admin/admins/admins-page'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/platform/admins')({
-  component: PlatformAdminsPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/platform/tenants' })
+  },
 })

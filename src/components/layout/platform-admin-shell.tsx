@@ -2,21 +2,16 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { Link, useLocation } from '@tanstack/react-router'
-import {
-  Info,
-  LogOut,
-  Menu,
-  ScrollText,
-  Settings,
-  ShieldCheck,
-  Store,
-  X,
-} from 'lucide-react'
+import { Info, LogOut, Menu, Store, X } from 'lucide-react'
 import { Avatar } from '#/components/ui/avatar'
 import { cn } from '#/lib/utils'
+import type { PlatformOperator } from '#/lib/api/platform'
+import { logoutPlatform } from '#/lib/api/platform'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 interface PlatformAdminShellProps {
   children: ReactNode
+  operator: PlatformOperator
 }
 
 interface NavItem {
@@ -27,9 +22,6 @@ interface NavItem {
 
 const navItems: readonly NavItem[] = [
   { label: 'Tenants', href: '/platform/tenants', icon: Store },
-  { label: 'Platform admins', href: '/platform/admins', icon: ShieldCheck },
-  { label: 'Audit log', href: '/platform/audit-log', icon: ScrollText },
-  { label: 'Settings', href: '/platform/settings', icon: Settings },
 ]
 
 interface SidebarNavContentProps {
@@ -37,6 +29,9 @@ interface SidebarNavContentProps {
   onNavigate?: () => void
   showCloseButton?: boolean
   onClose?: () => void
+  operator: PlatformOperator
+  onLogout: () => void
+  loggingOut: boolean
 }
 
 function SidebarNavContent({
@@ -44,6 +39,9 @@ function SidebarNavContent({
   onNavigate,
   showCloseButton = false,
   onClose,
+  operator,
+  onLogout,
+  loggingOut,
 }: SidebarNavContentProps) {
   return (
     <div className="flex h-full flex-col justify-between">
@@ -138,17 +136,21 @@ function SidebarNavContent({
         {/* Current Admin User */}
         <div className="flex items-center gap-3 border-t border-white/10 px-2 pt-4">
           <Avatar
-            name="Dian Anggraini"
+            name={operator.email}
             className="size-9 border border-white/20"
           />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-white">
-              Dian Anggraini
+              {operator.email}
             </p>
-            <p className="truncate text-[11px] text-white/60">Super Admin</p>
+            <p className="truncate text-[11px] text-white/60">
+              Platform Admin tunggal
+            </p>
           </div>
           <button
             type="button"
+            onClick={onLogout}
+            disabled={loggingOut}
             title="Keluar"
             aria-label="Keluar"
             className="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
@@ -161,9 +163,20 @@ function SidebarNavContent({
   )
 }
 
-export function PlatformAdminShell({ children }: PlatformAdminShellProps) {
+export function PlatformAdminShell({
+  children,
+  operator,
+}: PlatformAdminShellProps) {
   const location = useLocation()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const logout = useMutation({
+    mutationFn: logoutPlatform,
+    onSuccess: () => {
+      queryClient.clear()
+      window.location.replace('/platform')
+    },
+  })
 
   return (
     <div className="min-h-screen bg-background">
@@ -196,7 +209,7 @@ export function PlatformAdminShell({ children }: PlatformAdminShellProps) {
 
         <div className="flex items-center gap-2">
           <Avatar
-            name="Dian Anggraini"
+            name={operator.email}
             className="size-8 border border-border"
           />
         </div>
@@ -210,6 +223,9 @@ export function PlatformAdminShell({ children }: PlatformAdminShellProps) {
             <Dialog.Popup className="relative flex h-full w-72 max-w-[85vw] flex-col bg-primary p-4 text-white shadow-2xl outline-none transition-transform duration-250 data-ending-style:-translate-x-full data-starting-style:-translate-x-full">
               <SidebarNavContent
                 currentPath={location.pathname}
+                operator={operator}
+                onLogout={() => logout.mutate()}
+                loggingOut={logout.isPending}
                 onNavigate={() => setMobileNavOpen(false)}
                 showCloseButton={true}
                 onClose={() => setMobileNavOpen(false)}
@@ -223,7 +239,12 @@ export function PlatformAdminShell({ children }: PlatformAdminShellProps) {
       <div className="flex p-3 sm:p-5">
         {/* Desktop Sidebar (>= lg) */}
         <aside className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-64 shrink-0 flex-col rounded-3xl bg-primary p-4 text-white shadow-md lg:flex">
-          <SidebarNavContent currentPath={location.pathname} />
+          <SidebarNavContent
+            currentPath={location.pathname}
+            operator={operator}
+            onLogout={() => logout.mutate()}
+            loggingOut={logout.isPending}
+          />
         </aside>
 
         {/* Content Viewport */}

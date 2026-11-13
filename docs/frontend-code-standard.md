@@ -47,7 +47,7 @@ src/routes/
 └── tenant/ atau authenticated layout yang disetujui
 ```
 
-Tidak memakai prefix role, locale, atau tenant slug pada path. Runtime memetakan apex seperti `apps.com` ke `GuestShell`, `admin.apps.com` ke `PlatformAdminShell`, dan active `{tenantSlug}.apps.com` maupun custom domain ke `CashierShell` atau `BackofficeShell` sesuai session Owner/Admin/Cashier. Guest memperoleh tenant dari token meja/order; tenant hostname harus cocok dengan session. Route guard dan backend tetap menjadi authorization boundary; hostname, navigation, atau `tenant_id` di client bukan mekanisme keamanan. Kitchen/Warehouse belum menjadi role backend.
+Tidak memakai prefix role, locale, atau tenant slug pada path. Runtime memetakan `www.tumbass.my.id` ke `GuestShell`, `admin.tumbass.my.id` ke `PlatformAdminShell`, dan hostname aktif tenant seperti `banyubening.tumbass.my.id` maupun custom domain ke `CashierShell` atau `BackofficeShell` sesuai session Owner/Admin/Cashier. Guest memperoleh tenant dari token meja/order; tenant hostname harus cocok dengan session. Route guard dan backend tetap menjadi authorization boundary; hostname, navigation, atau `tenant_id` di client bukan mekanisme keamanan. Kitchen/Warehouse belum menjadi role backend.
 
 Saat startup, frontend memanggil same-origin `GET /api/v1/public/host-context`. Response menentukan surface dan branding aman; tenant context authenticated tetap berasal dari `/auth/me`. Frontend tidak mengirim hostname sebagai query/body dan tidak menyimpan hasil bootstrap sebagai bukti authorization.
 
@@ -178,9 +178,9 @@ Centrifugo memiliki typed mock event adapter di `src/mocks/realtime/`. Event sim
 Development menjalankan satu Vite server untuk beberapa hostname:
 
 ```text
-http://apps.localhost:5173
-http://admin.apps.localhost:5173
-http://banyu.apps.localhost:5173
+http://www.tumbass.localhost:5173
+http://admin.tumbass.localhost:5173
+http://banyubening.tumbass.localhost:5173
 ```
 
 Vite proxy meneruskan `/api` ke backend `127.0.0.1:4050`. Bila nested localhost bermasalah, gunakan `lvh.me` atau hostname `.test` pada hosts file. Custom-domain scenario wajib memakai hostname berbeda, bukan hanya path berbeda. Daftar allowed host menggunakan daftar/suffix development yang terbatas; jangan memakai `allowedHosts: true`.

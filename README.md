@@ -4,25 +4,25 @@ Frontend React, Vite, dan TanStack Router untuk SaaS operasional restoran, denga
 
 ## Status multi-tenancy
 
-Produk sekarang adalah SaaS multi-tenant. Backend akan menjadi sumber kebenaran tenant context: staff memperoleh tenant dari session, sedangkan guest memperoleh tenant dari token meja/order. Frontend tidak mengirim `tenant_id` bebas sebagai bukti akses dan tidak melakukan isolasi tenant hanya dengan filter UI.
+Produk adalah SaaS multi-tenant. Backend menjadi sumber kebenaran tenant context: staff memperoleh tenant dari session, sedangkan guest memperoleh tenant dari token meja/order. Frontend tidak mengirim `tenant_id` bebas sebagai bukti akses dan tidak melakukan isolasi tenant hanya dengan filter UI.
 
-Kode frontend belum boleh dianggap selesai untuk multi-tenancy sampai hostname routing, query key, cache cleanup, persisted state, mock fixture, realtime subscription, dan negative isolation flow telah tenant-aware. Platform Admin global serta lifecycle tenant termasuk scope; tenant switcher, multi-outlet, billing, dan impersonation belum otomatis termasuk.
+Bootstrap hostname, cache cleanup session, endpoint platform, dan request API relative sudah tenant-aware. Platform Admin global serta lifecycle tenant termasuk scope; tenant switcher, multi-outlet, billing, dan impersonation tidak termasuk. Production tetap memerlukan deployment smoke test dan bukti isolasi dua tenant sebelum tenant kedua diaktifkan.
 
-Repository sudah memiliki route `/platform/*`, tenant management UI, dan fixture Platform Admin. Implementasi tersebut dipertahankan sebagai fondasi surface resmi `admin.apps.com`, tetapi fixture/mockup belum menjadi kontrak API atau authorization boundary. Operasi lintas tenant hanya boleh menggunakan endpoint platform dan capability backend yang tervalidasi.
+Route `/platform/*` pada `admin.tumbass.my.id` memakai sesi Platform Admin environment yang terpisah. UI membuat tenant pending beserta Owner awal, lalu operator mengaktifkannya setelah hostname, sertifikat, dan API diverifikasi. Operasi lintas tenant hanya menggunakan endpoint platform yang tervalidasi.
 
 ## Topologi hostname
 
 Satu frontend codebase/build melayani tiga surface:
 
-- public customer pada apex seperti `apps.com`;
-- Platform Admin pada `admin.apps.com`;
-- staff/backoffice tenant pada `{tenantSlug}.apps.com` atau custom domain tenant.
+- public customer pada `www.tumbass.my.id`;
+- Platform Admin pada `admin.tumbass.my.id`;
+- staff/backoffice tenant awal pada `banyubening.tumbass.my.id` atau custom domain tenant.
 
 Runtime memilih shell dan route berdasarkan hostname yang tervalidasi. Public QR memperoleh tenant dari table/order token; subdomain atau custom domain tenant harus cocok dengan tenant pada session; Platform Admin memakai identity global yang terpisah. Host unknown/pending/reserved tidak boleh fallback ke tenant lain.
 
 Pada startup, frontend mengambil same-origin `GET /api/v1/public/host-context`. Backend menyelesaikan original host dari ingress tepercaya dan mengembalikan surface serta branding aman; response ini tidak menggantikan authorization session.
 
-Semua hostname frontend menunjuk deployment/build yang sama. Browser production memakai relative `/api`; same-origin rewrite meneruskan request ke satu canonical backend seperti `api.apps.com`. DNS record, wildcard/custom hostname, certificate, dan pemasangan domain pada hosting dikelola manual di luar aplikasi. Frontend tidak memakai DNS provider SDK dan tidak menjanjikan pembuatan domain otomatis. Satu codebase tidak berarti cookie/cache dapat dibagi: platform dan setiap tenant tetap memiliki authentication serta cache boundary terpisah.
+Semua hostname frontend menunjuk deployment/build Vercel yang sama. Browser production memakai relative `/api`; Vercel Function menandatangani host asal dan meneruskan request ke `api.tumbass.my.id`. DNS record, custom hostname, certificate, dan pemasangan domain dikelola manual. Satu codebase tidak berarti cookie/cache dibagi: platform dan setiap tenant tetap memiliki authentication serta cache boundary terpisah.
 
 ## Menjalankan lokal
 
@@ -33,9 +33,9 @@ pnpm install
 pnpm dev
 ```
 
-Frontend berjalan di `http://localhost:5173`. Katalog dapat dibuka tanpa backend karena seluruh data demo bersifat sintetis dan presentational. Untuk feature yang membutuhkan API, salin `.env.example` menjadi `.env.local`. Target multi-domain memakai relative `/api` melalui Vite proxy; absolute `VITE_API_BASE_URL` hanya menjadi compatibility path selama proxy belum diterapkan.
+Salin `.env.example` menjadi `.env.local`, lalu jalankan backend pada port 4050. Semua request browser memakai relative `/api` melalui Vite proxy. Proxy development mempertahankan hostname asli dan dipercaya backend hanya karena koneksinya berasal dari loopback; `INGRESS_SHARED_SECRET` hanya dikonfigurasi pada ingress Vercel dan backend production.
 
-Gunakan satu dev server untuk `apps.localhost:5173`, `admin.apps.localhost:5173`, dan `banyu.apps.localhost:5173`, dengan `/api` diproxy ke backend lokal. Gunakan `lvh.me` atau hostname `.test` pada hosts file bila nested localhost tidak didukung. Custom domain perlu diuji dengan hostname `.test` terpisah agar routing tidak hanya bergantung pada suffix platform.
+Gunakan satu dev server untuk `www.tumbass.localhost:5173`, `admin.tumbass.localhost:5173`, dan `banyubening.tumbass.localhost:5173`. Custom domain dapat diuji dengan hostname `.test` yang diarahkan ke loopback.
 
 ## Prototype mock mode
 

@@ -4,6 +4,136 @@
  */
 
 export interface paths {
+    "/api/v1/public/host-context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve the trusted frontend hostname context */
+        get: operations["HostContextController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login as the environment-configured Platform Admin */
+        post: operations["PlatformController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlatformController_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlatformController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlatformController_listTenants"];
+        put?: never;
+        post: operations["PlatformController_createTenant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["PlatformController_updateTenant"];
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlatformController_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlatformController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf": {
         parameters: {
             query?: never;
@@ -83,6 +213,22 @@ export interface paths {
         get: operations["AuthController_me"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_changePassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -452,7 +598,7 @@ export interface paths {
         patch: operations["updateMenuOptionChoice"];
         trace?: never;
     };
-    "/api/v1/public/catalog": {
+    "/api/v1/public/tables/{tableToken}/catalog": {
         parameters: {
             query?: never;
             header?: never;
@@ -462,6 +608,164 @@ export interface paths {
         /** Get the public restaurant catalog */
         get: operations["getPublicCatalog"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List ingredients and stock summary */
+        get: operations["listIngredients"];
+        put?: never;
+        /** Create an ingredient */
+        post: operations["createIngredient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingredients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an ingredient */
+        get: operations["getIngredient"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update an ingredient */
+        patch: operations["updateIngredient"];
+        trace?: never;
+    };
+    "/api/v1/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List purchases */
+        get: operations["listPurchases"];
+        put?: never;
+        /** Create a purchase draft */
+        post: operations["createPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a purchase */
+        get: operations["getPurchase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a purchase draft */
+        patch: operations["updatePurchase"];
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive a purchase into stock */
+        post: operations["receivePurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a purchase draft */
+        post: operations["cancelPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List stock batches in FEFO order */
+        get: operations["listStockBatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List immutable stock ledger entries */
+        get: operations["listStockLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu-items/{id}/recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a menu recipe and option adjustments */
+        get: operations["getMenuRecipe"];
+        /** Replace a menu recipe */
+        put: operations["replaceMenuRecipe"];
         post?: never;
         delete?: never;
         options?: never;
@@ -606,6 +910,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/orders/{orderToken}/payment-proof-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a private QRIS proof upload URL */
+        post: operations["createPaymentProofUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/orders/{orderToken}/payment-proof-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an uploaded QRIS proof */
+        post: operations["confirmPaymentProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/orders/{orderToken}/realtime-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get realtime credentials for a public order */
+        get: operations["getPublicRealtimeCredentials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/confirm-cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a cash payment */
+        post: operations["confirmCashPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/payment-proofs/{attemptId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a QRIS payment proof */
+        post: operations["acceptPaymentProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/payment-proofs/{attemptId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a QRIS payment proof */
+        post: operations["rejectPaymentProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/payment-proofs/{attemptId}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a private payment proof download URL */
+        post: operations["accessPaymentProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Advance order fulfillment status */
+        post: operations["transitionOrderStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realtime/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get realtime credentials for cashier queue */
+        get: operations["getStaffRealtimeCredentials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -671,6 +1128,8 @@ export interface components {
         AuthUserDto: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            tenantId: string;
             /** @example owner@banyubening.com */
             email: string;
             /** @example Banyu Bening Owner */
@@ -685,6 +1144,8 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "disabled";
+            /** @example false */
+            mustChangePassword: boolean;
         };
         AuthSessionDto: {
             /** Format: date-time */
@@ -701,6 +1162,8 @@ export interface components {
         StaffResponseDto: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            tenantId: string;
             /** @example owner@banyubening.com */
             email: string;
             /** @example Banyu Bening Owner */
@@ -715,6 +1178,8 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "disabled";
+            /** @example false */
+            mustChangePassword: boolean;
         };
         StaffActionResponseDto: {
             /** @example true */
@@ -809,6 +1274,9 @@ export interface components {
             sortOrder: number;
             isActive: boolean;
             isAvailable: boolean;
+            inventoryTracked: boolean;
+            inventoryAvailable: Record<string, never> | null;
+            effectiveAvailable: boolean;
             optionGroups: components["schemas"]["MenuOptionGroupResponseDto"][];
         };
         MenuImageUploadResponseDto: {
@@ -849,6 +1317,110 @@ export interface components {
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             categories: components["schemas"]["PublicCatalogCategoryResponseDto"][];
             taxRate: Record<string, never>;
+        };
+        IngredientStockSummaryDto: {
+            validQuantity: number;
+            expiredQuantity: number;
+            lowStockThreshold: number;
+            /** @enum {string} */
+            stockStatus: "out_of_stock" | "low_stock" | "in_stock";
+        };
+        IngredientResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            baseUnit: "gram" | "milliliter" | "piece";
+            requiresExpiry: boolean;
+            lowStockThreshold: number;
+            isActive: boolean;
+            stock: components["schemas"]["IngredientStockSummaryDto"];
+        };
+        PurchaseItemResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            baseUnit: string;
+            quantity: number;
+            totalCost: number;
+            expiresOn: Record<string, never> | null;
+        };
+        PurchaseResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "received" | "cancelled";
+            purchasedOn: string;
+            supplierName: Record<string, never> | null;
+            referenceNumber: Record<string, never> | null;
+            note: Record<string, never> | null;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            receivedBy: Record<string, never> | null;
+            receivedAt: Record<string, never> | null;
+            recordedReceivedAt: Record<string, never> | null;
+            items: components["schemas"]["PurchaseItemResponseDto"][];
+            totalCost: number;
+        };
+        StockBatchResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            originalQuantity: number;
+            remainingQuantity: number;
+            originalCost: number;
+            remainingCost: number;
+            expiresOn: Record<string, never> | null;
+            receivedAt: string;
+            /** @enum {string} */
+            status: "available" | "expired" | "depleted";
+        };
+        StockLedgerResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            /** Format: uuid */
+            batchId: string;
+            movementType: string;
+            quantityDelta: number;
+            costDelta: number;
+            sourceType: string;
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            actorUserId: Record<string, never> | null;
+            requestId: Record<string, never> | null;
+            effectiveAt: string;
+            recordedAt: string;
+        };
+        RecipeComponentResponseDto: {
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            baseUnit: string;
+            quantity: number;
+        };
+        RecipeAdjustmentResponseDto: {
+            /** Format: uuid */
+            optionChoiceId: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            baseUnit: string;
+            quantityDelta: number;
+        };
+        MenuRecipeResponseDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            revision: number;
+            components: components["schemas"]["RecipeComponentResponseDto"][];
+            optionAdjustments: components["schemas"]["RecipeAdjustmentResponseDto"][];
+            inventoryTracked: boolean;
         };
         TableResponseDto: {
             /** Format: uuid */
@@ -906,11 +1478,11 @@ export interface components {
             tableCode: string;
             tableName: string;
             /** @enum {string} */
-            status: "pending_payment" | "expired";
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
             /** @enum {string} */
             paymentMethod: "cash" | "qris";
             /** @enum {string} */
-            paymentStatus: "pending_payment" | "pending_proof" | "expired";
+            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
             /** @example 212000 */
             subtotal: number;
             /** @example 1100 */
@@ -925,6 +1497,11 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            proofAttempts: Record<string, never>[];
+            canResubmitPaymentProof: boolean;
+            /** @example 12000 */
+            actualHpp: Record<string, never> | null;
+            hppComplete: Record<string, never> | null;
         };
         OrderQueueResponseDto: {
             /** Format: uuid */
@@ -938,11 +1515,11 @@ export interface components {
             /** @example 235320 */
             grandTotal: number;
             /** @enum {string} */
-            status: "pending_payment" | "expired";
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
             /** @enum {string} */
             paymentMethod: "cash" | "qris";
             /** @enum {string} */
-            paymentStatus: "pending_payment" | "pending_proof" | "expired";
+            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
@@ -950,9 +1527,9 @@ export interface components {
         };
         OrderHistoryResponseDto: {
             /** @enum {string|null} */
-            fromStatus: "pending_payment" | "expired" | null;
+            fromStatus: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | null;
             /** @enum {string} */
-            toStatus: "pending_payment" | "expired";
+            toStatus: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
             /** @enum {string} */
             actorKind: "customer" | "system" | "staff";
             /** Format: uuid */
@@ -964,7 +1541,6 @@ export interface components {
         StaffOrderDetailResponseDto: {
             /** Format: uuid */
             id: string;
-            trackingToken: string;
             /** @example 20261111-0001 */
             invoiceNumber: string;
             /** Format: uuid */
@@ -972,11 +1548,11 @@ export interface components {
             tableCode: string;
             tableName: string;
             /** @enum {string} */
-            status: "pending_payment" | "expired";
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
             /** @enum {string} */
             paymentMethod: "cash" | "qris";
             /** @enum {string} */
-            paymentStatus: "pending_payment" | "pending_proof" | "expired";
+            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
             /** @example 212000 */
             subtotal: number;
             /** @example 1100 */
@@ -991,10 +1567,48 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            proofAttempts: Record<string, never>[];
+            canResubmitPaymentProof: boolean;
+            /** @example 12000 */
+            actualHpp: Record<string, never> | null;
+            hppComplete: Record<string, never> | null;
             customerName: Record<string, never> | null;
             customerPhone: string;
             history: components["schemas"]["OrderHistoryResponseDto"][];
+            paymentHistory: components["schemas"]["OrderHistoryResponseDto"][];
+            shortages: Record<string, never>[];
         };
+        ProofUploadResponseDto: {
+            uploadUrl: string;
+            storageKey: string;
+            /**
+             * @example {
+             *       "Content-Type": "image/jpeg"
+             *     }
+             */
+            requiredHeaders: Record<string, never>;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PaymentProofResponseDto: {
+            /** Format: uuid */
+            id: string;
+            attemptNumber: number;
+            /** @enum {string} */
+            status: "pending_verification" | "accepted" | "rejected";
+            rejectionCode: Record<string, never> | null;
+            rejectionNote: Record<string, never> | null;
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        RealtimeCredentialsResponseDto: {
+            url: string;
+            connectionToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            subscriptions: Record<string, never>[];
+        };
+        Object: Record<string, never>;
         IntegrationHealthDto: {
             /**
              * @example up
@@ -1052,6 +1666,206 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    HostContextController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_listTenants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_createTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug: string;
+                    hostname: string;
+                    city: string;
+                    /** @default Asia/Jakarta */
+                    timezone?: string;
+                    /** Format: uri */
+                    qrBaseUrl: string;
+                    /** @default 15 */
+                    orderExpiryMinutes?: number;
+                    /** Format: email */
+                    ownerEmail: string;
+                    ownerDisplayName: string;
+                    ownerPassword: string;
+                    ownerPin: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_updateTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    slug?: string;
+                    hostname?: string;
+                    city?: string;
+                    timezone?: string;
+                    /** Format: uri */
+                    qrBaseUrl?: string;
+                    orderExpiryMinutes?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_getCsrf: {
         parameters: {
             query?: never;
@@ -1217,6 +2031,30 @@ export interface operations {
                         } | unknown[] | string) | null;
                     };
                 };
+            };
+        };
+    };
+    AuthController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currentPassword: string;
+                    newPassword: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2313,7 +3151,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                tableToken: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2330,6 +3170,580 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["PublicCatalogResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listIngredients: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                search?: string;
+                baseUnit?: "gram" | "milliliter" | "piece";
+                isActive?: "true" | "false";
+                stockStatus?: "out_of_stock" | "low_stock" | "in_stock";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["IngredientResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createIngredient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    baseUnit: "gram" | "milliliter" | "piece";
+                    /** @default false */
+                    requiresExpiry?: boolean;
+                    /** @default 0 */
+                    lowStockThreshold?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["IngredientResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getIngredient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["IngredientResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    updateIngredient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    requiresExpiry?: boolean;
+                    lowStockThreshold?: number;
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["IngredientResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listPurchases: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "draft" | "received" | "cancelled";
+                purchasedFrom?: string;
+                purchasedTo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PurchaseResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createPurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    purchasedOn: string;
+                    supplierName?: string | null;
+                    referenceNumber?: string | null;
+                    note?: string | null;
+                    items: {
+                        /** Format: uuid */
+                        ingredientId: string;
+                        quantity: number;
+                        totalCost: number;
+                        /** Format: date */
+                        expiresOn?: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PurchaseResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PurchaseResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    updatePurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    purchasedOn?: string;
+                    supplierName?: string | null;
+                    referenceNumber?: string | null;
+                    note?: string | null;
+                    items?: {
+                        /** Format: uuid */
+                        ingredientId: string;
+                        quantity: number;
+                        totalCost: number;
+                        /** Format: date */
+                        expiresOn?: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PurchaseResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    receivePurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID v4 used to make receive exactly-once */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    receivedAt: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PurchaseResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    cancelPurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PurchaseResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listStockBatches: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                ingredientId?: string;
+                status?: "available" | "expired" | "depleted";
+                expiringWithinDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockBatchResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listStockLedger: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                ingredientId?: string;
+                batchId?: string;
+                movementType?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockLedgerResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getMenuRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["MenuRecipeResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    replaceMenuRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    components: {
+                        /** Format: uuid */
+                        ingredientId: string;
+                        quantity: number;
+                    }[];
+                    optionAdjustments: {
+                        /** Format: uuid */
+                        optionChoiceId: string;
+                        components: {
+                            /** Format: uuid */
+                            ingredientId: string;
+                            quantityDelta: number;
+                        }[];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["MenuRecipeResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -2625,10 +4039,11 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
-                status?: "pending_payment" | "expired";
-                paymentStatus?: "pending_payment" | "pending_proof" | "expired";
+                status?: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
+                paymentStatus?: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
                 paymentMethod?: "cash" | "qris";
                 tableId?: string;
+                queue?: "payment" | "fulfillment" | "active";
             };
             header?: never;
             path?: never;
@@ -2681,6 +4096,360 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["StaffOrderDetailResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createPaymentProofUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    contentLength: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ProofUploadResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    confirmPaymentProof: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                orderToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    storageKey: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PaymentProofResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPublicRealtimeCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RealtimeCredentialsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    confirmCashPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["Object"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    acceptPaymentProof: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    externalVerificationConfirmed: true;
+                    externalReference?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["Object"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    rejectPaymentProof: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    rejectionCode: "unreadable" | "amount_mismatch" | "wrong_recipient" | "duplicate" | "other";
+                    rejectionNote?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["Object"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    accessPaymentProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["Object"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    transitionOrderStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "processing" | "ready" | "delivered";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["Object"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getStaffRealtimeCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RealtimeCredentialsResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
