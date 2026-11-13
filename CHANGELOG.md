@@ -1,0 +1,74 @@
+# Changelog
+
+Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versioning sendiri dan tidak mengikuti nomor versi backend.
+
+## [Unreleased]
+
+Belum ada perubahan setelah `v0.2.0`.
+
+## [0.2.0] - 2026-11-13
+
+### Added
+
+- Landing page publik Tumbass pada customer surface.
+- Login tenant berbasis cookie, bootstrap session, refresh satu kali, logout, dan forced password change.
+- Beranda tenant serta staff management Owner → Admin dan Admin → Cashier.
+- Create, edit, disable/reactivate, reset password, dan reset PIN staf dengan loading, error, confirmation, serta cache invalidation.
+- Sidebar tenant responsif dengan kartu putih di desktop dan drawer mobile.
+
+### Changed
+
+- Branding global Platform Admin menjadi Tumbass; Banyu Bening hanya dipakai sebagai nama tenant pilot dari API.
+- Root route memilih landing, Platform Admin, atau tenant flow berdasarkan host context tervalidasi.
+- Route prototype tenant `/dashboard`, `/inventory`, dan `/settings` sementara diarahkan ke `/app`.
+- Query cache tenant di-namespace oleh hostname/tenant dan dibersihkan saat logout atau session berubah.
+
+### Removed
+
+- Label “Data simulasi” dari aplikasi aktif.
+- Halaman fixture Platform Admin untuk daftar admin dan global audit log; route lama tetap redirect ke tenant management.
+
+### Compatibility
+
+- Ditujukan untuk backend `v0.6.0`.
+- Customer surface masih berupa landing informasional; ordering QR belum menjadi flow frontend aktif.
+
+## [0.1.1] - 2026-11-13
+
+### Added
+
+- Tenant management Platform Admin berbasis API nyata: list, summary, search, filter, pagination, detail, activity, create, edit, Owner management, reset credential, serta activate/deactivate.
+
+### Changed
+
+- Fixture tenant management diganti dengan TanStack Query dan kontrak OpenAPI backend.
+- Mutation tenant menginvalidasi list, summary, detail, dan activity terkait.
+
+## [0.1.0] - 2026-11-13
+
+### Added
+
+- Satu build React/Vite untuk public, Platform Admin, dan tenant hostname.
+- Host-context bootstrap dan same-origin `/api` proxy untuk development serta production.
+- Signed Vercel ingress yang mempertahankan original frontend hostname tanpa mempercayai header buatan client.
+
+### Fixed
+
+- Normalisasi response encoding pada proxy API production.
+
+## [0.0.1] - 2026-11-12
+
+### Added
+
+- Fondasi React/Vite, TanStack Router, komponen UI, layout, dan design tokens.
+- Prototype presentasional untuk Platform Admin, dashboard Owner, inventory/BOM, serta store settings.
+- Katalog komponen dan fixture development untuk eksplorasi UI.
+
+### Known limitations
+
+- Sebagian besar flow pada versi ini masih prototype/fixture dan belum menjadi kontrak bisnis aktif.
+
+[0.2.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.2.0
+[0.1.1]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.1.1
+[0.1.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.1.0
+[0.0.1]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.0.1

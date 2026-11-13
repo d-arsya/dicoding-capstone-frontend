@@ -2,6 +2,12 @@
 
 Frontend React, Vite, dan TanStack Router untuk Tumbass SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Route public `/` menampilkan landing page Tumbass, sedangkan hostname tenant menyediakan authentication dan pengelolaan staf sesuai role.
 
+## Release aktif
+
+Versi frontend aktif adalah `v0.2.0`, yaitu landing publik, tenant authentication, forced password change, staff management, serta rebrand Platform Admin menjadi Tumbass. Versi ini ditujukan untuk backend `v0.6.0`; nomor versi frontend dan backend tidak harus sama.
+
+Riwayat perubahan tersedia di [Changelog](CHANGELOG.md). Strategi versioning, compatibility, dan milestone berikutnya tersedia di [Frontend Release Roadmap](docs/frontend-release-roadmap.md).
+
 ## Status multi-tenancy
 
 Produk adalah SaaS multi-tenant. Backend menjadi sumber kebenaran tenant context: staff memperoleh tenant dari session, sedangkan guest memperoleh tenant dari token meja/order. Frontend tidak mengirim `tenant_id` bebas sebagai bukti akses dan tidak melakukan isolasi tenant hanya dengan filter UI.
@@ -39,7 +45,7 @@ Gunakan satu dev server untuk `www.tumbass.localhost:5173`, `admin.tumbass.local
 
 ## Harness komponen lama
 
-Prototype lama masih dapat menggunakan Mock Service Worker (MSW) pada development harness ketika `VITE_DATA_MODE=mock`. Surface public, Platform Admin, authentication tenant, dan staff management selalu memakai API serta tidak fallback ke fixture saat request gagal.
+Prototype lama masih dapat menggunakan Mock Service Worker (MSW) pada development harness ketika `VITE_DATA_MODE=mock`. Daftar handler saat ini kosong; surface public, Platform Admin, authentication tenant, dan staff management selalu memakai API serta tidak fallback ke fixture saat request gagal.
 
 Tambahkan handler domain hanya setelah operation/path tersedia di OpenAPI backend. Gunakan tipe dari `src/lib/api/openapi.generated.ts`, envelope API yang sama, dan fixture deterministic. Fixture domain harus memuat minimal dua tenant untuk negative isolation test tanpa mengizinkan tenant selector buatan mock melewati authorization. Saat backend siap, gunakan `VITE_DATA_MODE=api`; frontend tidak melakukan fallback otomatis dari error API ke mock.
 

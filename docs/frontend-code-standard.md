@@ -38,13 +38,16 @@ Gunakan TanStack Router file-based routing. `_authenticated` adalah pathless lay
 src/routes/
 ├── __root.tsx
 ├── index.tsx
+├── login.tsx
+├── app.tsx
+├── change-password.tsx
+├── staff.tsx
 ├── platform/
 │   ├── route.tsx
 │   ├── admins.tsx
 │   ├── audit-log.tsx
 │   └── tenants*.tsx
-├── public/ atau route public yang disetujui
-└── tenant/ atau authenticated layout yang disetujui
+└── route prototype operasional yang sementara redirect ke /app
 ```
 
 Tidak memakai prefix role, locale, atau tenant slug pada path. Runtime memetakan `www.tumbass.my.id` ke `GuestShell`, `admin.tumbass.my.id` ke `PlatformAdminShell`, dan hostname aktif tenant seperti `banyubening.tumbass.my.id` maupun custom domain ke `CashierShell` atau `BackofficeShell` sesuai session Owner/Admin/Cashier. Guest memperoleh tenant dari token meja/order; tenant hostname harus cocok dengan session. Route guard dan backend tetap menjadi authorization boundary; hostname, navigation, atau `tenant_id` di client bukan mekanisme keamanan. Kitchen/Warehouse belum menjadi role backend.
@@ -53,11 +56,11 @@ Saat startup, frontend memanggil same-origin `GET /api/v1/public/host-context`. 
 
 Platform Admin global dan tenant lifecycle adalah scope aktif. Ia memakai identity/capability global terpisah dan tidak otomatis boleh membuka data operasional tenant. Jika user tenant lintas tenant kelak didukung, backend harus memverifikasi membership dan menerbitkan tenant context baru; frontend tidak boleh mengganti tenant hanya dengan URL, header, atau local storage. Multi-outlet, billing, dan impersonation tetap keputusan terpisah.
 
-Route dan fixture `/platform/*` yang ada dipertahankan sebagai fondasi UI Platform Admin, tetapi mockup bukan kontrak API atau authorization boundary. Create/edit/activate/deactivate tenant harus memakai namespace endpoint platform, capability guard, audit, dan error contract backend.
+Tenant management `/platform/tenants` memakai API Platform Admin nyata. Route `/platform/admins` dan `/platform/audit-log` hanya redirect ke tenant management karena Platform Admin tunggal berasal dari environment dan global audit log bukan scope UI aktif. Create/edit/activate/deactivate tenant harus memakai namespace endpoint platform, capability guard, audit, dan error contract backend.
 
 DNS, wildcard/custom hostname, certificate, dan pemasangan domain pada hosting dikelola manual di luar aplikasi. Frontend hanya menampilkan hostname serta status verifikasi yang diberikan backend; jangan menambah SDK DNS atau tombol yang mengklaim domain dibuat otomatis. Unknown/pending/disabled hostname menampilkan domain-not-configured dan tidak boleh fallback ke tenant awal.
 
-`/` tetap menjadi Component Catalog sementara sampai route produk disetujui untuk menggantikannya.
+`/` pada public surface menampilkan landing Tumbass. Component Catalog tetap menjadi referensi internal dan tidak dipasang sebagai route produk.
 
 ## Naming dan TypeScript
 
@@ -126,20 +129,20 @@ Backend                   → business truth
 - Satu Sonner `Toaster` berada pada application provider/shell.
 - Jangan menambah payment SDK, AI browser SDK, barcode scanner, atau fitur realtime tambahan tanpa scope yang disetujui.
 
-## Internationalization
+## Bahasa dan internationalization
 
-- Runtime memakai `i18next` + `react-i18next`.
-- Locale hanya disimpan lokal; default dan fallback adalah `id`.
+- Copy produk aktif memakai Bahasa Indonesia. Runtime `i18next` + `react-i18next` tetap tersedia untuk migrasi bertahap dan komponen lama.
+- Locale hanya disimpan lokal; default dan fallback adalah `id` bila suatu feature memakai translation key.
 - Tidak ada `/id` atau `/en` pada URL.
 - Global copy berada di `src/locales/{id,en}/common.json`.
 - Copy domain berada pada namespace feature masing-masing.
-- Semua UI copy, aria label, validation message, status, dan toast memakai translation key.
+- Feature baru boleh memakai copy Bahasa Indonesia langsung selama belum ada namespace translation aktif; jangan mencampur bahasa dalam satu flow.
 - API enum/status berbahasa Inggris dipetakan ke translation key.
 - Format tanggal, angka, dan IDR memakai `Intl`.
 
-## Mock-first development
+## Prototype dan batas mock
 
-Prototype menggunakan MSW pada network boundary agar Axios dan TanStack Query tetap melewati lifecycle production.
+Infrastruktur MSW dipertahankan untuk harness prototype lama. Handler domain aktif belum tersedia dan tidak boleh dibuat sebelum kontrak OpenAPI terkait ada.
 
 ```text
 frontend/
@@ -165,11 +168,11 @@ VITE_MOCK_LATENCY_MS=300
 
 Development dapat memakai `mock` untuk harness komponen lama, sedangkan production selalu memakai `api`. Tidak boleh ada fallback otomatis dari API error ke mock. Surface public, platform, dan tenant aktif tidak menampilkan banner mock dan tidak memakai fixture sebagai fallback data.
 
-Fixture harus deterministic, sintetis, diberi label, dan tidak memakai random ID, random delay, atau data pribadi. Sediakan minimal dua tenant sintetis agar cross-tenant denial dan cache isolation dapat diuji; fixture bukan sumber authorization. Mutation mock memakai in-memory repository yang selalu di-scope tenant. Reload boleh mereset data mock; persistence hanya untuk draft atau UI preference yang disepakati.
+Jika fixture baru benar-benar diperlukan, fixture harus deterministic, sintetis, diberi label, dan tidak memakai random ID, random delay, atau data pribadi. Fixture bukan sumber authorization. Reload boleh mereset data mock; persistence hanya untuk draft atau UI preference yang disepakati.
 
 Setiap domain mock minimal menyediakan success, loading, empty, validation error, unauthorized/forbidden, server error, retry, mutation success, mutation failure, dan stale/refetch state. Handler bisnis baru ditambahkan setelah operation/path OpenAPI tersedia; jangan mengarang kontrak backend.
 
-Mock authentication memakai seeded Platform Admin global serta account terpisah untuk `cashier`, `admin`, dan `owner` tenant. Account tenant terikat ke satu tenant aktif dan satu role. Negative scenario harus memastikan account tenant A tidak dapat membaca identifier tenant B, platform credential tidak berlaku pada tenant host, dan tenant credential tidak berlaku pada platform/tenant lain. Tidak ada tenant switcher production sebelum kontraknya disetujui.
+Authentication Platform Admin dan tenant tidak memakai mock. Negative scenario harus memastikan account tenant A tidak dapat membaca identifier tenant B, platform credential tidak berlaku pada tenant host, dan tenant credential tidak berlaku pada platform/tenant lain. Tidak ada tenant switcher production sebelum kontraknya disetujui.
 
 Centrifugo memiliki typed mock event adapter di `src/mocks/realtime/`. Event simulasi hanya aktif pada development/demo harness dan tidak menggantikan backend authority.
 
@@ -189,13 +192,12 @@ Production memasang seluruh hostname pada deployment frontend yang sama dan me-r
 
 ## Data flow dan migration ke backend
 
-1. Prototype berjalan dengan `VITE_DATA_MODE=mock`.
-2. Backend menyediakan `/openapi.json`.
-3. Jalankan `pnpm api:types` setelah kontrak berubah.
-4. Cocokkan handler MSW dengan operation/path terbaru.
-5. Jalankan frontend dengan `VITE_DATA_MODE=api`.
-6. Verifikasi envelope, error status, Query invalidation, tenant isolation, authorization, dan realtime token.
-7. Nonaktifkan worker MSW pada production; fixture boleh dipertahankan untuk demo/dev.
+1. Backend menyediakan `/openapi.json`.
+2. Jalankan `pnpm api:types` setelah kontrak berubah.
+3. Implementasikan request melalui modul bertipe di `src/lib/api/`.
+4. Jalankan frontend dengan API sebenarnya.
+5. Verifikasi envelope, error status, Query invalidation, tenant isolation, authorization, dan realtime token.
+6. Handler MSW opsional hanya untuk harness development yang memang memerlukannya; production tidak menjalankan worker.
 
 Perpindahan mock ke backend tidak boleh mengubah component API. Perubahan hanya berada pada environment mode, handler, fixture, dan kontrak API.
 
