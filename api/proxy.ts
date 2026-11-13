@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto'
 const INTERNAL_PATH_PARAM = '__tumbass_path'
 
 const STRIPPED_REQUEST_HEADERS = [
+  'accept-encoding',
   'connection',
   'content-length',
   'host',
@@ -83,6 +84,7 @@ async function proxy(request: Request): Promise<Response> {
   } as RequestInit & { duplex: 'half' })
 
   const responseHeaders = new Headers(upstream.headers)
+  responseHeaders.delete('content-encoding')
   responseHeaders.delete('content-length')
   responseHeaders.delete('transfer-encoding')
 
