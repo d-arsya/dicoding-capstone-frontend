@@ -1,5 +1,10 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
+    {
+      "src": "/api/(?<upstreamPath>.*)",
+      "dest": "/api/proxy?__tumbass_path=$upstreamPath"
+    },
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
