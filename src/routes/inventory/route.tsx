@@ -1,14 +1,7 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router'
-import { OwnerShell } from '#/components/layout/owner-shell'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/inventory')({
-  component: InventoryLayout,
+  beforeLoad: () => {
+    throw redirect({ to: '/app' })
+  },
 })
-
-function InventoryLayout() {
-  return (
-    <OwnerShell>
-      <Outlet />
-    </OwnerShell>
-  )
-}

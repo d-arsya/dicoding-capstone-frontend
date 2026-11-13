@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { apiClient } from '#/lib/api/client'
 
 export type FrontendSurface = 'public' | 'platform' | 'tenant'
@@ -19,9 +19,9 @@ export interface HostContextData {
 
 const HostContext = createContext<HostContextData | null>(null)
 
-export function HostContextProvider({ children }: { children: ReactNode }) {
-  const query = useQuery({
-    queryKey: ['host-context', window.location.hostname],
+export function hostContextQueryOptions(hostname: string) {
+  return queryOptions({
+    queryKey: ['host-context', hostname] as const,
     queryFn: async () => {
       const response = await apiClient.get<{ data: HostContextData }>(
         '/api/v1/public/host-context',
@@ -31,8 +31,20 @@ export function HostContextProvider({ children }: { children: ReactNode }) {
     staleTime: Number.POSITIVE_INFINITY,
     retry: 1,
   })
+}
+
+export function HostContextProvider({ children }: { children: ReactNode }) {
+  const query = useQuery(hostContextQueryOptions(window.location.hostname))
 
   useEffect(() => {
+    if (query.data?.surface === 'tenant' && query.data.tenant) {
+      document.title = `${query.data.tenant.name} | Tumbass`
+    } else if (query.data?.surface === 'platform') {
+      document.title = 'Platform Admin | Tumbass'
+    } else if (query.data?.surface === 'public') {
+      document.title = 'Tumbass'
+    }
+
     if (
       query.data?.surface === 'platform' &&
       !window.location.pathname.startsWith('/platform')
@@ -58,6 +70,10 @@ export function HostContextProvider({ children }: { children: ReactNode }) {
   const path = window.location.pathname
   const platformPath = path.startsWith('/platform')
   const tenantPath =
+    path.startsWith('/login') ||
+    path.startsWith('/app') ||
+    path.startsWith('/staff') ||
+    path.startsWith('/change-password') ||
     path.startsWith('/dashboard') ||
     path.startsWith('/inventory') ||
     path.startsWith('/settings')

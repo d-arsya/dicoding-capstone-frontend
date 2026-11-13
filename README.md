@@ -1,6 +1,6 @@
-# Banyu Bening Resto Frontend
+# Tumbass Frontend
 
-Frontend React, Vite, dan TanStack Router untuk SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Selama fase foundation, route `/` menampilkan katalog komponen yang menerjemahkan design system Pencil ke theme dan komponen React bertipe.
+Frontend React, Vite, dan TanStack Router untuk Tumbass SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Route public `/` menampilkan landing page Tumbass, sedangkan hostname tenant menyediakan authentication dan pengelolaan staf sesuai role.
 
 ## Status multi-tenancy
 
@@ -37,17 +37,17 @@ Salin `.env.example` menjadi `.env.local`, lalu jalankan backend pada port 4050.
 
 Gunakan satu dev server untuk `www.tumbass.localhost:5173`, `admin.tumbass.localhost:5173`, dan `banyubening.tumbass.localhost:5173`. Custom domain dapat diuji dengan hostname `.test` yang diarahkan ke loopback.
 
-## Prototype mock mode
+## Harness komponen lama
 
-Prototype menggunakan Mock Service Worker (MSW) pada network boundary ketika `VITE_DATA_MODE=mock`. Konfigurasi tersedia melalui `VITE_MOCK_SCENARIO` dan `VITE_MOCK_LATENCY_MS`. Worker berada di `public/mockServiceWorker.js`; request yang belum memiliki handler akan bypass ke API sehingga catalog tetap dapat berjalan tanpa backend.
+Prototype lama masih dapat menggunakan Mock Service Worker (MSW) pada development harness ketika `VITE_DATA_MODE=mock`. Surface public, Platform Admin, authentication tenant, dan staff management selalu memakai API serta tidak fallback ke fixture saat request gagal.
 
 Tambahkan handler domain hanya setelah operation/path tersedia di OpenAPI backend. Gunakan tipe dari `src/lib/api/openapi.generated.ts`, envelope API yang sama, dan fixture deterministic. Fixture domain harus memuat minimal dua tenant untuk negative isolation test tanpa mengizinkan tenant selector buatan mock melewati authorization. Saat backend siap, gunakan `VITE_DATA_MODE=api`; frontend tidak melakukan fallback otomatis dari error API ke mock.
 
 Standard folder, state ownership, i18n, dan mock-first workflow dijelaskan di [`docs/frontend-code-standard.md`](docs/frontend-code-standard.md).
 
-## Katalog komponen
+## Katalog komponen internal
 
-Katalog `/` dibagi menjadi Foundations, Primitives, Product/POS, Payment & Discount, Operational States, dan registry coverage. Katalog memakai Bahasa Indonesia, light theme, Lexend Variable, serta fixed Unsplash URLs untuk ilustrasi. Gambar tersebut bukan aset asli Banyu Bening.
+Source katalog komponen tetap tersedia sebagai referensi internal, tetapi tidak lagi dipasang pada route public `/`. Landing page Tumbass memakai design tokens yang sama tanpa membawa fixture katalog ke alur pengguna.
 
 Registry di `src/features/component-catalog/component-registry.ts` memetakan tepat 106 reusable node Pencil. Variasi sejenis dikonsolidasikan melalui props React; tiga node logo dicatat sebagai intentional exclusion karena logo tidak ditampilkan pada scope ini.
 

@@ -1,14 +1,7 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router'
-import { OwnerShell } from '#/components/layout/owner-shell'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/dashboard')({
-  component: DashboardLayout,
+  beforeLoad: () => {
+    throw redirect({ to: '/app' })
+  },
 })
-
-function DashboardLayout() {
-  return (
-    <OwnerShell>
-      <Outlet />
-    </OwnerShell>
-  )
-}

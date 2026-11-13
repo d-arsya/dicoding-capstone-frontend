@@ -330,7 +330,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update staff profile or status */
+        /** Update staff identity or status */
         patch: operations["StaffController_update"];
         trace?: never;
     };
@@ -1274,24 +1274,17 @@ export interface components {
         StaffResponseDto: {
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            tenantId: string;
-            /** @example owner@banyubening.com */
+            /** Format: email */
             email: string;
-            /** @example Banyu Bening Owner */
             displayName: string;
-            /**
-             * @example owner
-             * @enum {string}
-             */
+            /** @enum {string} */
             role: "owner" | "admin" | "cashier";
-            /**
-             * @example active
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "active" | "disabled";
-            /** @example false */
-            mustChangePassword: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         StaffActionResponseDto: {
             /** @example true */
@@ -2526,6 +2519,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** Format: email */
+                    email?: string;
                     displayName?: string;
                     /** @enum {string} */
                     status?: "active" | "disabled";

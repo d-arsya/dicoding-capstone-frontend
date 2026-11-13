@@ -33,6 +33,9 @@ export function PlatformLogin() {
             <Store className="size-5" />
           </div>
           <div>
+            <p className="text-[10px] font-bold tracking-[0.14em] text-warning-foreground uppercase">
+              Tumbass
+            </p>
             <h1 className="text-xl font-bold text-foreground">
               Platform Admin
             </h1>

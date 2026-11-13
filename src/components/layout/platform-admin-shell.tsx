@@ -54,7 +54,7 @@ function SidebarNavContent({
             </div>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold tracking-wider text-white">
-                BANYU BENING
+                TUMBASS
               </p>
               <p className="text-[10px] font-semibold tracking-wider text-white/60">
                 PLATFORM CONSOLE
@@ -198,7 +198,7 @@ export function PlatformAdminShell({
             </div>
             <div className="leading-tight">
               <span className="block text-[12px] font-bold tracking-wider text-foreground">
-                BANYU BENING
+                TUMBASS
               </span>
               <span className="block text-[9px] font-semibold tracking-wider text-muted-foreground">
                 PLATFORM CONSOLE

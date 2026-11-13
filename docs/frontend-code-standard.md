@@ -1,4 +1,4 @@
-# Frontend Code Standard — Banyu Bening
+# Frontend Code Standard — Tumbass
 
 Dokumen ini menjadi standar kerja frontend SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Satu React/Vite codebase melayani public customer, Platform Admin global, dan role internal tenant berdasarkan hostname. Backend tetap menjadi sumber kebenaran untuk surface/tenant context, harga, pajak, diskon, pembayaran, stock, otorisasi, dan business transition.
 
@@ -163,7 +163,7 @@ VITE_MOCK_SCENARIO=success|empty|error|unauthorized
 VITE_MOCK_LATENCY_MS=300
 ```
 
-Development dapat default ke `mock`, sedangkan production selalu default ke `api`. Tidak boleh ada fallback otomatis dari API error ke mock. Mode mock harus menampilkan indikator `Data simulasi`.
+Development dapat memakai `mock` untuk harness komponen lama, sedangkan production selalu memakai `api`. Tidak boleh ada fallback otomatis dari API error ke mock. Surface public, platform, dan tenant aktif tidak menampilkan banner mock dan tidak memakai fixture sebagai fallback data.
 
 Fixture harus deterministic, sintetis, diberi label, dan tidak memakai random ID, random delay, atau data pribadi. Sediakan minimal dua tenant sintetis agar cross-tenant denial dan cache isolation dapat diuji; fixture bukan sumber authorization. Mutation mock memakai in-memory repository yang selalu di-scope tenant. Reload boleh mereset data mock; persistence hanya untuk draft atau UI preference yang disepakati.
 

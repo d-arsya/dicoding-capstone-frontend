@@ -10,10 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as InventoryRouteRouteImport } from './routes/inventory/route'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlatformRouteRouteImport } from './routes/platform/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardFinanceRouteImport } from './routes/dashboard/finance'
 import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
@@ -47,6 +51,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangePasswordRoute = ChangePasswordRouteImport.update({
+  id: '/change-password',
+  path: '/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -57,6 +71,11 @@ const InventoryRouteRoute = InventoryRouteRouteImport.update({
   path: '/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformRouteRoute = PlatformRouteRouteImport.update({
   id: '/platform',
   path: '/platform',
@@ -65,6 +84,11 @@ const PlatformRouteRoute = PlatformRouteRouteImport.update({
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -215,6 +239,10 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRouteRouteWithChildren
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/app': typeof AppRoute
+  '/change-password': typeof ChangePasswordRoute
+  '/login': typeof LoginRoute
+  '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
@@ -245,6 +273,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
+  '/change-password': typeof ChangePasswordRoute
+  '/login': typeof LoginRoute
+  '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
@@ -280,6 +312,10 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRouteRouteWithChildren
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/app': typeof AppRoute
+  '/change-password': typeof ChangePasswordRoute
+  '/login': typeof LoginRoute
+  '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
@@ -316,6 +352,10 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/platform'
     | '/settings'
+    | '/app'
+    | '/change-password'
+    | '/login'
+    | '/staff'
     | '/dashboard/finance'
     | '/platform/admins'
     | '/platform/audit-log'
@@ -346,6 +386,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/app'
+    | '/change-password'
+    | '/login'
+    | '/staff'
     | '/dashboard/finance'
     | '/platform/admins'
     | '/platform/audit-log'
@@ -380,6 +424,10 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/platform'
     | '/settings'
+    | '/app'
+    | '/change-password'
+    | '/login'
+    | '/staff'
     | '/dashboard/finance'
     | '/platform/admins'
     | '/platform/audit-log'
@@ -415,6 +463,10 @@ export interface RootRouteChildren {
   InventoryRouteRoute: typeof InventoryRouteRouteWithChildren
   PlatformRouteRoute: typeof PlatformRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
+  AppRoute: typeof AppRoute
+  ChangePasswordRoute: typeof ChangePasswordRoute
+  LoginRoute: typeof LoginRoute
+  StaffRoute: typeof StaffRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -424,6 +476,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/change-password': {
+      id: '/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof ChangePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -440,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InventoryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/platform': {
       id: '/platform'
       path: '/platform'
@@ -452,6 +525,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -746,6 +826,10 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRouteRoute: InventoryRouteRouteWithChildren,
   PlatformRouteRoute: PlatformRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
+  AppRoute: AppRoute,
+  ChangePasswordRoute: ChangePasswordRoute,
+  LoginRoute: LoginRoute,
+  StaffRoute: StaffRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
