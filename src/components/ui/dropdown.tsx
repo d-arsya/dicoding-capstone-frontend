@@ -10,6 +10,7 @@ interface DropdownOption {
 
 interface DropdownFieldProps {
   id?: string
+  ariaLabel?: string
   label?: string
   options: readonly DropdownOption[]
   value?: string
@@ -24,6 +25,7 @@ interface DropdownFieldProps {
 
 function DropdownField({
   id,
+  ariaLabel,
   label,
   options,
   value,
@@ -52,7 +54,10 @@ function DropdownField({
             {label}
           </Select.Label>
         ) : null}
-        <Select.Trigger className="flex h-11 w-full items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-[13px] outline-none transition-colors hover:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[popup-open]:border-primary">
+        <Select.Trigger
+          aria-label={ariaLabel}
+          className="flex h-11 w-full items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-[13px] outline-none transition-colors hover:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[popup-open]:border-primary"
+        >
           {leadingIcon && (
             <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
               {leadingIcon}

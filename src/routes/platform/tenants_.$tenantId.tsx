@@ -1,7 +1,11 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { TenantDetailPage } from '#/features/platform-admin/tenants/tenant-detail-page'
 
 export const Route = createFileRoute('/platform/tenants_/$tenantId')({
-  beforeLoad: () => {
-    throw redirect({ to: '/platform/tenants' })
-  },
+  component: TenantDetailRoute,
 })
+
+function TenantDetailRoute() {
+  const { tenantId } = Route.useParams()
+  return <TenantDetailPage tenantId={tenantId} />
+}
