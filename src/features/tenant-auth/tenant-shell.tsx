@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Home, LogOut, Menu, Store, Users, X } from 'lucide-react'
+import { Home, LogOut, Menu, Settings, Store, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '#/components/ui/avatar'
 import { logoutTenant, tenantApiErrorMessage } from '#/lib/api/tenant'
@@ -18,7 +18,7 @@ const roleLabels = {
 
 interface TenantNavItem {
   label: string
-  href: '/app' | '/staff'
+  href: '/app' | '/staff' | '/settings/restaurant'
   icon: typeof Home
 }
 
@@ -81,7 +81,10 @@ function TenantSidebarContent({
 
         <nav className="flex flex-col gap-1.5" aria-label="Navigasi tenant">
           {items.map((item) => {
-            const isActive = currentPath === item.href
+            const isActive =
+              currentPath === item.href ||
+              (item.href === '/settings/restaurant' &&
+                currentPath.startsWith('/settings'))
             const Icon = item.icon
 
             return (
@@ -170,6 +173,15 @@ export function TenantShell({
     { href: '/app', label: 'Beranda', icon: Home },
     ...(canManageStaff
       ? ([{ href: '/staff', label: 'Kelola staf', icon: Users }] as const)
+      : []),
+    ...(canManageStaff
+      ? ([
+          {
+            href: '/settings/restaurant',
+            label: 'Pengaturan',
+            icon: Settings,
+          },
+        ] as const)
       : []),
   ]
   const triggerLogout = () => logout.mutate()

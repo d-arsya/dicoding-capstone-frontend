@@ -1,20 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { TableDetailPage } from '#/features/store-settings/tables/table-detail-page'
-
-interface TableDetailSearch {
-  /** Opens the regenerate dialog on arrival. */
-  regenerate?: true
-}
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/settings/tables/$tableId')({
-  validateSearch: (search: Record<string, unknown>): TableDetailSearch => ({
-    regenerate: search.regenerate === true ? true : undefined,
-  }),
-  component: TableDetailRouteComponent,
+  beforeLoad: () => {
+    throw redirect({ to: '/settings/tables', search: { page: 1, search: '' } })
+  },
 })
-
-function TableDetailRouteComponent() {
-  const { tableId } = Route.useParams()
-  const { regenerate } = Route.useSearch()
-  return <TableDetailPage tableId={tableId} regenerate={regenerate} />
-}

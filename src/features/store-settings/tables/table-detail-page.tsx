@@ -178,7 +178,11 @@ export function TableDetailPage({ tableId, regenerate }: TableDetailPageProps) {
         />
         <p className="text-[13px] text-muted-foreground">
           This table doesn’t exist.{' '}
-          <Link to="/settings/tables" className="font-semibold underline">
+          <Link
+            to="/settings/tables"
+            search={{ page: 1, search: '' }}
+            className="font-semibold underline"
+          >
             Back to tables
           </Link>
         </p>

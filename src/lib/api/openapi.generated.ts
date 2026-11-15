@@ -1227,7 +1227,7 @@ export interface components {
             id: string;
             operatorEmail: string;
             action: string;
-            requestId: Record<string, never> | null;
+            requestId: string | null;
             metadata: {
                 [key: string]: unknown;
             };
@@ -1304,7 +1304,8 @@ export interface components {
             rateBps: number;
             /** @example 2026-11-10T00:00:00.000Z */
             effectiveFrom: string;
-            cancelledAt: Record<string, never> | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
         };
         RestaurantConfigResponseDto: {
             /** Format: uuid */
@@ -1338,7 +1339,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            description: Record<string, never> | null;
+            description: string | null;
             sortOrder: number;
             isActive: boolean;
             itemCount?: number;
@@ -1372,7 +1373,7 @@ export interface components {
             /** Format: uuid */
             categoryId: string;
             name: string;
-            description: Record<string, never> | null;
+            description: string | null;
             /** @example 48000 */
             price: number;
             image: components["schemas"]["MenuImageResponseDto"] | null;
@@ -1380,7 +1381,7 @@ export interface components {
             isActive: boolean;
             isAvailable: boolean;
             inventoryTracked: boolean;
-            inventoryAvailable: Record<string, never> | null;
+            inventoryAvailable: boolean | null;
             effectiveAvailable: boolean;
             optionGroups: components["schemas"]["MenuOptionGroupResponseDto"][];
         };
@@ -1398,7 +1399,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            description: Record<string, never> | null;
+            description: string | null;
             sortOrder: number;
             isActive: boolean;
             itemCount?: number;
@@ -1450,7 +1451,8 @@ export interface components {
             baseUnit: string;
             quantity: number;
             totalCost: number;
-            expiresOn: Record<string, never> | null;
+            /** Format: date */
+            expiresOn: string | null;
         };
         PurchaseResponseDto: {
             /** Format: uuid */
@@ -1458,15 +1460,17 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "received" | "cancelled";
             purchasedOn: string;
-            supplierName: Record<string, never> | null;
-            referenceNumber: Record<string, never> | null;
-            note: Record<string, never> | null;
+            supplierName: string | null;
+            referenceNumber: string | null;
+            note: string | null;
             /** Format: uuid */
             createdBy: string;
             /** Format: uuid */
             receivedBy: Record<string, never> | null;
-            receivedAt: Record<string, never> | null;
-            recordedReceivedAt: Record<string, never> | null;
+            /** Format: date-time */
+            receivedAt: string | null;
+            /** Format: date-time */
+            recordedReceivedAt: string | null;
             items: components["schemas"]["PurchaseItemResponseDto"][];
             totalCost: number;
         };
@@ -1479,7 +1483,8 @@ export interface components {
             remainingQuantity: number;
             originalCost: number;
             remainingCost: number;
-            expiresOn: Record<string, never> | null;
+            /** Format: date */
+            expiresOn: string | null;
             receivedAt: string;
             /** @enum {string} */
             status: "available" | "expired" | "depleted";
@@ -1499,7 +1504,7 @@ export interface components {
             sourceId: string;
             /** Format: uuid */
             actorUserId: Record<string, never> | null;
-            requestId: Record<string, never> | null;
+            requestId: string | null;
             effectiveAt: string;
             recordedAt: string;
         };
@@ -1569,8 +1574,19 @@ export interface components {
             quantity: number;
             /** @example 106000 */
             lineTotal: number;
-            note: Record<string, never> | null;
+            note: string | null;
             options: components["schemas"]["OrderOptionResponseDto"][];
+        };
+        PaymentProofResponseDto: {
+            /** Format: uuid */
+            id: string;
+            attemptNumber: number;
+            /** @enum {string} */
+            status: "pending_verification" | "accepted" | "rejected";
+            rejectionCode: string | null;
+            rejectionNote: string | null;
+            /** Format: date-time */
+            submittedAt: string;
         };
         OrderResponseDto: {
             /** Format: uuid */
@@ -1602,11 +1618,11 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
-            proofAttempts: Record<string, never>[];
+            proofAttempts: components["schemas"]["PaymentProofResponseDto"][];
             canResubmitPaymentProof: boolean;
             /** @example 12000 */
-            actualHpp: Record<string, never> | null;
-            hppComplete: Record<string, never> | null;
+            actualHpp: number | null;
+            hppComplete: boolean | null;
         };
         OrderQueueResponseDto: {
             /** Format: uuid */
@@ -1614,8 +1630,8 @@ export interface components {
             invoiceNumber: string;
             tableCode: string;
             tableName: string;
-            customerName: Record<string, never> | null;
-            customerPhoneMasked: Record<string, never> | null;
+            customerName: string | null;
+            customerPhoneMasked: string | null;
             itemCount: number;
             /** @example 235320 */
             grandTotal: number;
@@ -1639,9 +1655,23 @@ export interface components {
             actorKind: "customer" | "system" | "staff";
             /** Format: uuid */
             actorUserId: Record<string, never> | null;
-            reason: Record<string, never> | null;
+            reason: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        InventoryShortageResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderItemId: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            requiredQuantity: number;
+            allocatedQuantity: number;
+            missingQuantity: number;
+            /** Format: date-time */
+            resolvedAt: string | null;
         };
         StaffOrderDetailResponseDto: {
             /** Format: uuid */
@@ -1672,16 +1702,16 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
-            proofAttempts: Record<string, never>[];
+            proofAttempts: components["schemas"]["PaymentProofResponseDto"][];
             canResubmitPaymentProof: boolean;
             /** @example 12000 */
-            actualHpp: Record<string, never> | null;
-            hppComplete: Record<string, never> | null;
-            customerName: Record<string, never> | null;
+            actualHpp: number | null;
+            hppComplete: boolean | null;
+            customerName: string | null;
             customerPhone: string;
             history: components["schemas"]["OrderHistoryResponseDto"][];
             paymentHistory: components["schemas"]["OrderHistoryResponseDto"][];
-            shortages: Record<string, never>[];
+            shortages: components["schemas"]["InventoryShortageResponseDto"][];
         };
         ProofUploadResponseDto: {
             uploadUrl: string;
@@ -1695,17 +1725,6 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
-        PaymentProofResponseDto: {
-            /** Format: uuid */
-            id: string;
-            attemptNumber: number;
-            /** @enum {string} */
-            status: "pending_verification" | "accepted" | "rejected";
-            rejectionCode: Record<string, never> | null;
-            rejectionNote: Record<string, never> | null;
-            /** Format: date-time */
-            submittedAt: string;
-        };
         RealtimeCredentialsResponseDto: {
             url: string;
             connectionToken: string;
@@ -1713,7 +1732,38 @@ export interface components {
             expiresAt: string;
             subscriptions: Record<string, never>[];
         };
-        Object: Record<string, never>;
+        PaymentSettlementResponseDto: {
+            /** Format: uuid */
+            orderId: string;
+            /** @enum {string} */
+            status: "paid";
+            /** @enum {string} */
+            paymentStatus: "paid";
+            /** @example 12000 */
+            actualHpp: number | null;
+            hppComplete: boolean;
+        };
+        PaymentProofRejectionResponseDto: {
+            /** Format: uuid */
+            orderId: string;
+            /** @enum {string} */
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
+            /** @enum {string} */
+            paymentStatus: "rejected" | "expired";
+            attempt: components["schemas"]["PaymentProofResponseDto"];
+        };
+        PaymentProofAccessResponseDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        OrderTransitionResponseDto: {
+            /** Format: uuid */
+            orderId: string;
+            /** @enum {string} */
+            status: "processing" | "ready" | "delivered";
+        };
         IntegrationHealthDto: {
             /**
              * @example up
@@ -1745,7 +1795,7 @@ export interface components {
             /** @example 0.2.0 */
             version: string;
             /** @example abc123 */
-            commitSha: Record<string, never> | null;
+            commitSha: string | null;
             integrations: components["schemas"]["IntegrationHealthMapDto"];
         };
         HealthResponseDto: {
@@ -4622,7 +4672,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["Object"];
+                        data: components["schemas"]["PaymentSettlementResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -4667,7 +4717,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["Object"];
+                        data: components["schemas"]["PaymentSettlementResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -4712,7 +4762,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["Object"];
+                        data: components["schemas"]["PaymentProofRejectionResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -4747,7 +4797,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["Object"];
+                        data: components["schemas"]["PaymentProofAccessResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -4790,7 +4840,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["Object"];
+                        data: components["schemas"]["OrderTransitionResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */

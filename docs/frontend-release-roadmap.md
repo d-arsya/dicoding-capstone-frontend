@@ -1,6 +1,6 @@
 # Frontend Release Roadmap
 
-Status: `v0.2.0` telah dirilis sebagai landing publik, tenant authentication, dan staff management.
+Status: `v0.3.0` telah dirilis sebagai master data tenant berbasis API; target berikutnya adalah `v0.4.0` Customer QR ordering.
 
 Target operasional pertama: `v1.0.0`
 
@@ -27,11 +27,12 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 
 | Versi        | Outcome                         | Acceptance gate                                                                                                                                      |
 | ------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0.3.0`      | Customer QR ordering            | Scan/open token meja, katalog tenant, cart, create order idempoten, cash/QRIS selection, tracking, expiry, dan error state memakai API nyata.        |
-| `0.4.0`      | Cashier payment dan fulfillment | Queue/detail Cashier, konfirmasi tunai, proof QRIS review, fulfillment maju, realtime invalidation, dan retry tanpa menggandakan mutation.           |
-| `0.5.0`      | Inventory dan master data aktif | Ingredient, purchase, BOM, menu, meja, QR, dan konfigurasi restoran memakai API tenant-scoped; prototype/fixture tidak menjadi fallback.             |
-| `0.6.0`      | Owner reporting dan operasional | Dashboard, shift, stock opname, laporan dasar, serta review hanya diaktifkan setelah kontrak backend terkait tersedia dan istilah laporan disetujui. |
-| `0.7.0`      | Hardening dan UAT               | Accessibility, responsive state, cache/session isolation, custom-domain smoke, error recovery, performance, dan end-to-end UAT tiga surface lulus.   |
+| `0.3.0`      | Master data tenant aktif        | Konfigurasi restoran, QRIS, pajak, kategori, menu, opsi, gambar, meja, dan QR memakai API tenant-scoped; prototype/fixture tidak menjadi fallback.   |
+| `0.4.0`      | Customer QR ordering            | Scan/open token meja, katalog tenant, cart, create order idempoten, cash/QRIS selection, tracking, expiry, dan error state memakai API nyata.        |
+| `0.5.0`      | Cashier payment dan fulfillment | Queue/detail Cashier, konfirmasi tunai, proof QRIS review, fulfillment maju, realtime invalidation, dan retry tanpa menggandakan mutation.           |
+| `0.6.0`      | Inventory dan BOM aktif         | Ingredient, purchase, stock batch, ledger, BOM, dan availability memakai API tenant-scoped dengan state operasional yang dapat diuji.                |
+| `0.7.0`      | Owner reporting dan operasional | Dashboard, shift, stock opname, laporan dasar, serta review hanya diaktifkan setelah kontrak backend terkait tersedia dan istilah laporan disetujui. |
+| `0.8.0`      | Hardening dan UAT               | Accessibility, responsive state, cache/session isolation, custom-domain smoke, error recovery, performance, dan end-to-end UAT tiga surface lulus.   |
 | `1.0.0-rc.N` | Release candidate               | Hanya perbaikan hasil UAT dan compatibility; perubahan flow besar menghasilkan milestone baru.                                                       |
 | `1.0.0`      | Frontend SaaS siap digunakan    | Public QR → order → payment → Cashier → inventory/reporting berjalan end-to-end per tenant tanpa data/cache silang.                                  |
 
@@ -40,7 +41,8 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 | Frontend | Backend minimum | Catatan                                                                                                               |
 | -------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `0.2.0`  | `0.6.0`         | Host context, Platform Admin, tenant auth, staff update email, reset credential, dan tenant-aware session diperlukan. |
+| `0.3.0`  | `0.6.1`         | Master data tenant dan generated OpenAPI types memerlukan patch kontrak eksplisit `v0.6.1`.                           |
 
 ## Di luar roadmap aktif
 
-Billing, multi-outlet, tenant switcher, impersonation, payment gateway, KDS, marketplace integration, dan AI tidak memperoleh versi frontend sebelum kontrak produknya disetujui. `design.pen` adalah referensi read-only; keputusan implementasi akhir tetap berada pada code review dan acceptance criteria flow aktif.
+Billing, multi-outlet, tenant switcher, impersonation, payment gateway, KDS, marketplace integration, dan AI tidak memperoleh versi frontend sebelum kontrak produknya disetujui. Ekspor HTML desain adalah referensi visual; keputusan implementasi akhir tetap berada pada code review dan acceptance criteria flow aktif.

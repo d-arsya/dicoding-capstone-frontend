@@ -26,6 +26,7 @@ import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsRestaurantRouteImport } from './routes/settings/restaurant'
 import { Route as SettingsTaxRouteImport } from './routes/settings/tax'
 import { Route as InventoryExpiryIndexRouteImport } from './routes/inventory/expiry/index'
 import { Route as InventoryPurchasesIndexRouteImport } from './routes/inventory/purchases/index'
@@ -129,6 +130,11 @@ const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsRestaurantRoute = SettingsRestaurantRouteImport.update({
+  id: '/restaurant',
+  path: '/restaurant',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsTaxRoute = SettingsTaxRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/inventory/': typeof InventoryIndexRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard': typeof DashboardIndexRoute
   '/inventory': typeof InventoryIndexRoute
@@ -320,6 +328,7 @@ export interface FileRoutesById {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/inventory/': typeof InventoryIndexRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
     | '/inventory/'
@@ -394,6 +404,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard'
     | '/inventory'
@@ -432,6 +443,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
     | '/inventory/'
@@ -588,6 +600,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/settings/'
       preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/restaurant': {
+      id: '/settings/restaurant'
+      path: '/restaurant'
+      fullPath: '/settings/restaurant'
+      preLoaderRoute: typeof SettingsRestaurantRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/tax': {
@@ -797,6 +816,7 @@ const PlatformRouteRouteWithChildren = PlatformRouteRoute._addFileChildren(
 )
 
 interface SettingsRouteRouteChildren {
+  SettingsRestaurantRoute: typeof SettingsRestaurantRoute
   SettingsTaxRoute: typeof SettingsTaxRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SettingsProductsProductIdRoute: typeof SettingsProductsProductIdRoute
@@ -807,6 +827,7 @@ interface SettingsRouteRouteChildren {
 }
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsRestaurantRoute: SettingsRestaurantRoute,
   SettingsTaxRoute: SettingsTaxRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsProductsProductIdRoute: SettingsProductsProductIdRoute,

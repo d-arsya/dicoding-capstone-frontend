@@ -1,117 +1,255 @@
 import { useState } from 'react'
-import { FloatingToast } from '#/components/ui/floating-toast'
-import lockIcon from '../assets/lock-14.svg'
-import { SettingsPageHeader } from '../components/settings-page-header'
-import { TaxConfirmDialog } from './tax-confirm-dialog'
-import { TaxFormCard } from './tax-form-card'
-import { initialTax, prototypeNow, taxHistoryFixture } from './tax-fixtures'
-import type { TaxHistoryRow, TaxType } from './tax-fixtures'
-import { TaxHistoryCard } from './tax-history-card'
-import { formatRate, parseRate } from './tax-rate'
-import { RateUsageCard, ReceiptPreviewCard } from './tax-side-cards'
+import type { FormEvent } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
+import { CalendarClock, Percent } from 'lucide-react'
+import { toast } from 'sonner'
+import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import { Card, CardContent } from '#/components/ui/card'
+import { FeedbackState } from '#/components/ui/feedback-state'
+import { InputField } from '#/components/ui/input'
+import { Skeleton } from '#/components/ui/skeleton'
+import {
+  cancelTaxRate,
+  createTaxRate,
+  getRestaurantConfig,
+  listTaxRates,
+  masterDataApiError,
+  masterDataKeys,
+} from '#/lib/api/master-data'
 
-interface SavedTax {
-  type: TaxType
-  rate: number
-}
+const settingsRoute = getRouteApi('/settings')
 
 export function TaxPage() {
-  const [saved, setSaved] = useState<SavedTax>({
-    type: initialTax.type,
-    rate: initialTax.rate,
+  const { session } = settingsRoute.useRouteContext()
+  const tenantId = session.user.tenantId
+  const queryClient = useQueryClient()
+  const [rate, setRate] = useState('11')
+  const [effectiveFrom, setEffectiveFrom] = useState('')
+  const config = useQuery({
+    queryKey: masterDataKeys.restaurant(tenantId),
+    queryFn: getRestaurantConfig,
   })
-  const [type, setType] = useState<TaxType>(saved.type)
-  const [rateText, setRateText] = useState(formatRate(saved.rate))
-  const [history, setHistory] =
-    useState<readonly TaxHistoryRow[]>(taxHistoryFixture)
-  const [lastChanged, setLastChanged] = useState(initialTax.lastChanged)
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [toastOpen, setToastOpen] = useState(false)
-
-  const rate = parseRate(rateText)
-  const dirty = type !== saved.type || rate === null || rate !== saved.rate
-  const canSave = dirty && rate !== null
-
-  const currentLabel = `${saved.type} ${formatRate(saved.rate)}%`
-  const nextRate = rate === null ? '' : `${formatRate(rate)}%`
-  const nextLabel = `${type} ${nextRate}`
-
-  function discard() {
-    setType(saved.type)
-    setRateText(formatRate(saved.rate))
+  const history = useQuery({
+    queryKey: masterDataKeys.taxes(tenantId, { page: 1, limit: 50 }),
+    queryFn: () => listTaxRates(1, 50),
+  })
+  const invalidate = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: masterDataKeys.restaurant(tenantId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: [...masterDataKeys.all(tenantId), 'taxes'],
+      }),
+    ])
   }
+  const create = useMutation({
+    mutationFn: () =>
+      createTaxRate({
+        rateBps: Math.round(Number(rate) * 100),
+        ...(effectiveFrom
+          ? { effectiveFrom: new Date(effectiveFrom).toISOString() }
+          : {}),
+      }),
+    onSuccess: async () => {
+      await invalidate()
+      setEffectiveFrom('')
+      toast.success('Tarif pajak berhasil dijadwalkan.')
+    },
+    onError: (error) =>
+      toast.error(masterDataApiError(error, 'Tarif pajak gagal disimpan.')),
+  })
+  const cancel = useMutation({
+    mutationFn: cancelTaxRate,
+    onSuccess: async () => {
+      await invalidate()
+      toast.success('Jadwal tarif dibatalkan.')
+    },
+    onError: (error) =>
+      toast.error(masterDataApiError(error, 'Tarif tidak dapat dibatalkan.')),
+  })
 
-  function confirm() {
-    if (rate === null) return
-    const row: TaxHistoryRow = {
-      id: `change-${history.length + 1}`,
-      dateTime: prototypeNow.historyStamp,
-      change: `${currentLabel} → ${nextLabel}`,
-      by: prototypeNow.actor,
-      role: prototypeNow.actorRole,
-      isNew: true,
-    }
-    setHistory((rows) => [row, ...rows.map((r) => ({ ...r, isNew: false }))])
-    setSaved({ type, rate })
-    setRateText(formatRate(rate))
-    setLastChanged(`today, ${prototypeNow.time} by ${prototypeNow.actor}`)
-    setConfirmOpen(false)
-    setToastOpen(true)
-  }
-
-  return (
-    <div className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-5 md:px-5">
-      <SettingsPageHeader
-        crumbs={[{ label: 'Settings' }, { label: 'Store & tax' }]}
-        title="Store & tax"
-        actions={
-          <span className="flex h-8 items-center gap-2 rounded-full bg-[var(--primary-soft)] px-3.5 text-[12px] font-semibold whitespace-nowrap">
-            <img src={lockIcon} alt="" width={14} height={14} />
-            Owner & Admin only
-          </span>
+  if (config.isPending || history.isPending) return <TaxLoading />
+  if (config.isError || history.isError) {
+    const error = config.error ?? history.error
+    return (
+      <FeedbackState
+        variant="error"
+        title="Riwayat pajak tidak dapat dimuat"
+        description={masterDataApiError(
+          error,
+          'Periksa koneksi lalu coba lagi.',
+        )}
+        action={
+          <Button
+            size="sm"
+            onClick={() =>
+              void Promise.all([config.refetch(), history.refetch()])
+            }
+          >
+            Coba lagi
+          </Button>
         }
       />
+    )
+  }
 
-      <div className="grid items-start gap-5 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr]">
-        <div className="lg:col-start-1 lg:row-start-1">
-          <TaxFormCard
-            activeLabel={`Active · ${currentLabel}`}
-            type={type}
-            onTypeChange={setType}
-            rateText={rateText}
-            onRateTextChange={setRateText}
-            rateInvalid={dirty && rate === null}
-            dirty={dirty}
-            canSave={canSave}
-            lastChangedLabel={lastChanged}
-            onDiscard={discard}
-            onSave={() => setConfirmOpen(true)}
-          />
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const numeric = Number(rate)
+    if (!Number.isFinite(numeric) || numeric < 0 || numeric > 100) {
+      toast.error('Tarif harus berada di antara 0% dan 100%.')
+      return
+    }
+    create.mutate()
+  }
+  const now = Date.now()
+
+  return (
+    <section className="py-2 sm:py-5">
+      <p className="text-[11px] font-bold tracking-[0.14em] text-warning-foreground uppercase">
+        Master data
+      </p>
+      <h1 className="mt-2 text-3xl font-bold">Tarif pajak</h1>
+      <p className="mt-2 text-[13px] text-muted-foreground">
+        Tarif disimpan sebagai riwayat efektif dan disnapshot pada order.
+      </p>
+
+      <div className="mt-7 grid gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <Card>
+            <CardContent>
+              <p className="text-[11px] font-semibold text-muted-foreground">
+                Tarif aktif
+              </p>
+              <p className="mt-2 text-4xl font-bold">
+                {config.data.activeTaxRate
+                  ? `${config.data.activeTaxRate.rateBps / 100}%`
+                  : '—'}
+              </p>
+              <p className="mt-2 text-[12px] text-muted-foreground">
+                Ini adalah konfigurasi internal restoran, bukan klasifikasi
+                pajak resmi.
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <form onSubmit={submit} className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
+                    <Percent className="size-5" />
+                  </span>
+                  <h2 className="font-bold">Jadwalkan tarif</h2>
+                </div>
+                <InputField
+                  id="tax-rate"
+                  label="Tarif persen"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  max={100}
+                  step="0.01"
+                  required
+                  value={rate}
+                  onChange={(event) => setRate(event.target.value)}
+                />
+                <InputField
+                  id="tax-effective"
+                  label="Mulai berlaku (opsional)"
+                  type="datetime-local"
+                  value={effectiveFrom}
+                  onChange={(event) => setEffectiveFrom(event.target.value)}
+                />
+                <Button
+                  type="submit"
+                  className="w-full"
+                  loading={create.isPending}
+                >
+                  Simpan tarif
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
         </div>
-        <div className="grid gap-5 md:grid-cols-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-1">
-          <ReceiptPreviewCard type={type} rate={rate} />
-          <RateUsageCard />
-        </div>
-        <div className="lg:col-start-1 lg:row-start-2 lg:self-stretch [&>*]:h-full">
-          <TaxHistoryCard rows={history} />
-        </div>
+
+        <Card>
+          <CardContent>
+            <div className="flex items-center gap-3">
+              <CalendarClock className="size-5 text-primary" />
+              <h2 className="font-bold">Riwayat tarif</h2>
+            </div>
+            {history.data.items.length === 0 ? (
+              <FeedbackState
+                className="mt-5"
+                title="Belum ada riwayat"
+                description="Buat tarif pertama untuk mulai mencatat riwayat efektif."
+              />
+            ) : (
+              <div className="mt-5 divide-y divide-border">
+                {history.data.items.map((item) => {
+                  const future = new Date(item.effectiveFrom).getTime() > now
+                  return (
+                    <article
+                      key={item.id}
+                      className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <strong>{item.rateBps / 100}%</strong>
+                          {item.cancelledAt ? (
+                            <Badge variant="danger">Dibatalkan</Badge>
+                          ) : config.data.activeTaxRate?.id === item.id ? (
+                            <Badge variant="success">Aktif</Badge>
+                          ) : future ? (
+                            <Badge variant="info">Terjadwal</Badge>
+                          ) : (
+                            <Badge>Riwayat</Badge>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                          Efektif {formatDate(item.effectiveFrom)}
+                        </p>
+                      </div>
+                      {future && !item.cancelledAt ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          loading={cancel.isPending}
+                          onClick={() => cancel.mutate(item.id)}
+                        >
+                          Batalkan
+                        </Button>
+                      ) : null}
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
+    </section>
+  )
+}
 
-      <TaxConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        currentLabel={currentLabel}
-        currentRate={`${formatRate(saved.rate)}%`}
-        nextLabel={nextLabel}
-        nextRate={nextRate}
-        onConfirm={confirm}
-      />
-      <FloatingToast
-        open={toastOpen}
-        title="Tax rate saved"
-        description={`New orders use ${currentLabel} from ${prototypeNow.time}.`}
-        onDismiss={() => setToastOpen(false)}
-      />
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(value))
+}
+
+function TaxLoading() {
+  return (
+    <div className="space-y-5 py-5">
+      <Skeleton className="h-10 w-64" />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Skeleton className="h-80" />
+        <Skeleton className="h-80" />
+      </div>
     </div>
   )
 }

@@ -1,10 +1,10 @@
 # Tumbass Frontend
 
-Frontend React, Vite, dan TanStack Router untuk Tumbass SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Route public `/` menampilkan landing page Tumbass, sedangkan hostname tenant menyediakan authentication dan pengelolaan staf sesuai role.
+Frontend React, Vite, dan TanStack Router untuk Tumbass SaaS operasional restoran, dengan Banyu Bening Resto sebagai tenant awal. Route public `/` menampilkan landing page Tumbass, sedangkan hostname tenant menyediakan authentication, pengelolaan staf, dan master data sesuai role.
 
 ## Release aktif
 
-Versi frontend aktif adalah `v0.2.0`, yaitu landing publik, tenant authentication, forced password change, staff management, serta rebrand Platform Admin menjadi Tumbass. Versi ini ditujukan untuk backend `v0.6.0`; nomor versi frontend dan backend tidak harus sama.
+Versi frontend aktif adalah `v0.3.0`: konfigurasi restoran/QRIS/pajak untuk Owner/Admin serta kategori/menu/opsi/gambar/meja/QR untuk Admin. Baseline minimum-nya backend `v0.6.1`; nomor versi frontend dan backend tetap independen.
 
 Riwayat perubahan tersedia di [Changelog](CHANGELOG.md). Strategi versioning, compatibility, dan milestone berikutnya tersedia di [Frontend Release Roadmap](docs/frontend-release-roadmap.md).
 

@@ -4,7 +4,27 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 ## [Unreleased]
 
-Belum ada perubahan setelah `v0.2.0`.
+Belum ada perubahan setelah `v0.3.0`.
+
+## [0.3.0] - 2026-11-15
+
+### Added
+
+- Pengaturan restoran dan QRIS statis berbasis API nyata untuk Owner/Admin.
+- Riwayat tarif pajak, penjadwalan tarif baru, dan pembatalan tarif masa depan.
+- Master kategori, menu, availability, gambar WebP, grup opsi, dan pilihan untuk Admin.
+- Master meja, QR ordering URL, aktivasi, dan rotasi token untuk Admin.
+
+### Changed
+
+- Route `/settings` kini menjadi backoffice master data dengan guard role dan Query cache tenant-scoped.
+- Prototype master data tidak lagi menjadi fallback ketika API gagal; UI menampilkan loading, empty, error, dan retry state.
+- Generated OpenAPI types diperbarui dari backend `v0.6.1`.
+
+### Compatibility
+
+- Versi ini memerlukan backend minimum `v0.6.1`.
+- Customer ordering, Cashier, inventory/BOM aktif, dan reporting belum termasuk milestone ini.
 
 ## [0.2.0] - 2026-11-13
 
@@ -68,6 +88,7 @@ Belum ada perubahan setelah `v0.2.0`.
 
 - Sebagian besar flow pada versi ini masih prototype/fixture dan belum menjadi kontrak bisnis aktif.
 
+[0.3.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.3.0
 [0.2.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.2.0
 [0.1.1]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.1.1
 [0.1.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.1.0
