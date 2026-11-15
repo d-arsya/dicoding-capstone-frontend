@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as CashierRouteImport } from './routes/cashier'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as InventoryRouteRouteImport } from './routes/inventory/route'
@@ -21,6 +22,8 @@ import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardFinanceRouteImport } from './routes/dashboard/finance'
 import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
+import { Route as MenuTableTokenRouteImport } from './routes/menu/$tableToken'
+import { Route as OrdersOrderTokenRouteImport } from './routes/orders/$orderToken'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
@@ -55,6 +58,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CashierRoute = CashierRouteImport.update({
+  id: '/cashier',
+  path: '/cashier',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChangePasswordRoute = ChangePasswordRouteImport.update({
@@ -106,6 +114,16 @@ const InventoryIndexRoute = InventoryIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => InventoryRouteRoute,
+} as any)
+const MenuTableTokenRoute = MenuTableTokenRouteImport.update({
+  id: '/menu/$tableToken',
+  path: '/menu/$tableToken',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersOrderTokenRoute = OrdersOrderTokenRouteImport.update({
+  id: '/orders/$orderToken',
+  path: '/orders/$orderToken',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformIndexRoute = PlatformIndexRouteImport.update({
   id: '/',
@@ -246,10 +264,13 @@ export interface FileRoutesByFullPath {
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/app': typeof AppRoute
+  '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/menu/$tableToken': typeof MenuTableTokenRoute
+  '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
@@ -281,10 +302,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/menu/$tableToken': typeof MenuTableTokenRoute
+  '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
@@ -321,10 +345,13 @@ export interface FileRoutesById {
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/app': typeof AppRoute
+  '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/menu/$tableToken': typeof MenuTableTokenRoute
+  '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
@@ -362,10 +389,13 @@ export interface FileRouteTypes {
     | '/platform'
     | '/settings'
     | '/app'
+    | '/cashier'
     | '/change-password'
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/menu/$tableToken'
+    | '/orders/$orderToken'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
@@ -397,10 +427,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/cashier'
     | '/change-password'
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/menu/$tableToken'
+    | '/orders/$orderToken'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
@@ -436,10 +469,13 @@ export interface FileRouteTypes {
     | '/platform'
     | '/settings'
     | '/app'
+    | '/cashier'
     | '/change-password'
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/menu/$tableToken'
+    | '/orders/$orderToken'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
@@ -476,9 +512,12 @@ export interface RootRouteChildren {
   PlatformRouteRoute: typeof PlatformRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   AppRoute: typeof AppRoute
+  CashierRoute: typeof CashierRoute
   ChangePasswordRoute: typeof ChangePasswordRoute
   LoginRoute: typeof LoginRoute
   StaffRoute: typeof StaffRoute
+  MenuTableTokenRoute: typeof MenuTableTokenRoute
+  OrdersOrderTokenRoute: typeof OrdersOrderTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -495,6 +534,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cashier': {
+      id: '/cashier'
+      path: '/cashier'
+      fullPath: '/cashier'
+      preLoaderRoute: typeof CashierRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/change-password': {
@@ -566,6 +612,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/inventory/'
       preLoaderRoute: typeof InventoryIndexRouteImport
       parentRoute: typeof InventoryRouteRoute
+    }
+    '/menu/$tableToken': {
+      id: '/menu/$tableToken'
+      path: '/menu/$tableToken'
+      fullPath: '/menu/$tableToken'
+      preLoaderRoute: typeof MenuTableTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderToken': {
+      id: '/orders/$orderToken'
+      path: '/orders/$orderToken'
+      fullPath: '/orders/$orderToken'
+      preLoaderRoute: typeof OrdersOrderTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/platform/': {
       id: '/platform/'
@@ -848,9 +908,12 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformRouteRoute: PlatformRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   AppRoute: AppRoute,
+  CashierRoute: CashierRoute,
   ChangePasswordRoute: ChangePasswordRoute,
   LoginRoute: LoginRoute,
   StaffRoute: StaffRoute,
+  MenuTableTokenRoute: MenuTableTokenRoute,
+  OrdersOrderTokenRoute: OrdersOrderTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -3,7 +3,16 @@ import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Home, LogOut, Menu, Settings, Store, Users, X } from 'lucide-react'
+import {
+  ClipboardList,
+  Home,
+  LogOut,
+  Menu,
+  Settings,
+  Store,
+  Users,
+  X,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '#/components/ui/avatar'
 import { logoutTenant, tenantApiErrorMessage } from '#/lib/api/tenant'
@@ -18,7 +27,7 @@ const roleLabels = {
 
 interface TenantNavItem {
   label: string
-  href: '/app' | '/staff' | '/settings/restaurant'
+  href: '/app' | '/cashier' | '/staff' | '/settings/restaurant'
   icon: typeof Home
 }
 
@@ -171,6 +180,9 @@ export function TenantShell({
   })
   const items: readonly TenantNavItem[] = [
     { href: '/app', label: 'Beranda', icon: Home },
+    ...(user.role === 'cashier'
+      ? ([{ href: '/cashier', label: 'Pesanan', icon: ClipboardList }] as const)
+      : []),
     ...(canManageStaff
       ? ([{ href: '/staff', label: 'Kelola staf', icon: Users }] as const)
       : []),

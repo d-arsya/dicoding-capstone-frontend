@@ -4,7 +4,15 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 ## [Unreleased]
 
-Belum ada perubahan setelah `v0.3.0`.
+### Added
+
+- Customer QR ordering pada `/menu/:tableToken` dengan katalog tenant, opsi item, cart persisten, checkout idempoten, dan pembayaran tunai/QRIS.
+- Tracking publik pada `/orders/:orderToken` dengan upload bukti QRIS, status realtime Centrifuge, fallback polling, expiry, dan resubmission setelah penolakan.
+- Cashier queue pada `/cashier` untuk konfirmasi pembayaran tunai, review bukti QRIS, dan memproses status fulfillment.
+
+### Compatibility
+
+- Perubahan ini disiapkan untuk frontend `v0.4.0` dan tetap memakai backend minimum `v0.6.1` tanpa perubahan kontrak backend.
 
 ## [0.3.0] - 2026-11-15
 
