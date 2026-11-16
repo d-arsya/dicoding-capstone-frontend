@@ -4,7 +4,7 @@ Frontend React, Vite, dan TanStack Router untuk Tumbass SaaS operasional restora
 
 ## Release aktif
 
-Versi frontend aktif adalah `v0.3.0`: konfigurasi restoran/QRIS/pajak untuk Owner/Admin serta kategori/menu/opsi/gambar/meja/QR untuk Admin. Baseline minimum-nya backend `v0.6.1`; nomor versi frontend dan backend tetap independen.
+Versi frontend aktif adalah `v0.4.0`: Customer QR Ordering, tracking pembayaran, serta antrean dan fulfillment Cashier berbasis API nyata. Baseline minimum-nya backend `v0.6.2`; nomor versi frontend dan backend tetap independen.
 
 Riwayat perubahan tersedia di [Changelog](CHANGELOG.md). Strategi versioning, compatibility, dan milestone berikutnya tersedia di [Frontend Release Roadmap](docs/frontend-release-roadmap.md).
 

@@ -4,6 +4,10 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 ## [Unreleased]
 
+Belum ada perubahan setelah `v0.4.0`.
+
+## [0.4.0] - 2026-11-16
+
 ### Added
 
 - Customer QR ordering pada `/menu/:tableToken` dengan katalog tenant, opsi item, cart persisten, checkout idempoten, dan pembayaran tunai/QRIS.
@@ -12,7 +16,7 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 ### Compatibility
 
-- Perubahan ini disiapkan untuk frontend `v0.4.0` dan tetap memakai backend minimum `v0.6.1` tanpa perubahan kontrak backend.
+- Release ini memakai backend minimum `v0.6.2` untuk nullable order snapshot dan envelope pagination Cashier yang stabil.
 
 ## [0.3.0] - 2026-11-15
 
@@ -96,6 +100,7 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 - Sebagian besar flow pada versi ini masih prototype/fixture dan belum menjadi kontrak bisnis aktif.
 
+[0.4.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.4.0
 [0.3.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.3.0
 [0.2.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.2.0
 [0.1.1]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.1.1
