@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Centrifuge } from 'centrifuge'
 import {
   Banknote,
   CheckCircle2,
@@ -17,6 +18,8 @@ import { Card } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
 import { TextareaField } from '#/components/ui/input'
 import { Skeleton } from '#/components/ui/skeleton'
+import { CashierShiftPanel } from './cashier-shift-panel'
+import { CashierOrderTools } from './cashier-order-tools'
 import {
   accessPaymentProof,
   acceptPaymentProof,
@@ -24,10 +27,19 @@ import {
   cashierOrderKeys,
   confirmCashPayment,
   getCashierOrder,
+  getStaffRealtimeCredentials,
   listCashierOrders,
   rejectPaymentProof,
   transitionOrder,
 } from '#/lib/api/cashier-orders'
+import {
+  cashierOperationKeys,
+  clearOperationKey,
+  closeShift,
+  getCurrentShift,
+  openShift,
+  stableOperationKey,
+} from '#/lib/api/cashier-operations'
 import type {
   CashierOrder,
   CashierOrderDetail,
@@ -50,17 +62,25 @@ const queues = [
 type Queue = (typeof queues)[number]['value']
 
 export function CashierOrdersPage({
+  tenantId,
   tenantName,
   displayName,
 }: {
+  tenantId: string
   tenantName: string
   displayName: string
 }) {
   const queryClient = useQueryClient()
   const [queue, setQueue] = useState<Queue>('active')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const shift = useQuery({
+    queryKey: cashierOperationKeys.shift(tenantId),
+    queryFn: getCurrentShift,
+    refetchInterval: 10_000,
+    retry: 1,
+  })
   const orders = useQuery({
-    queryKey: cashierOrderKeys.list({ queue, page: 1, limit: 50 }),
+    queryKey: cashierOrderKeys.list(tenantId, { queue, page: 1, limit: 50 }),
     queryFn: () => listCashierOrders({ queue, page: 1, limit: 50 }),
     refetchInterval: 10_000,
     retry: 1,
@@ -70,11 +90,55 @@ export function CashierOrdersPage({
       ? selectedId
       : (orders.data?.items[0]?.id ?? null)
   const selected = useQuery({
-    queryKey: cashierOrderKeys.detail(activeOrderId ?? ''),
+    queryKey: cashierOrderKeys.detail(tenantId, activeOrderId ?? ''),
     queryFn: () => getCashierOrder(activeOrderId!),
     enabled: Boolean(activeOrderId),
     retry: 1,
   })
+  useEffect(() => {
+    let disposed = false
+    let client: Centrifuge | null = null
+    async function connect() {
+      try {
+        const credentials = await getStaffRealtimeCredentials()
+        const subscription = credentials.subscriptions.at(0)
+        if (!subscription || disposed) return
+        client = new Centrifuge(credentials.url, {
+          token: credentials.connectionToken,
+          getToken: async () =>
+            (await getStaffRealtimeCredentials()).connectionToken,
+        })
+        const channel = client.newSubscription(subscription.channel, {
+          token: subscription.token,
+          getToken: async () => {
+            const fresh = await getStaffRealtimeCredentials()
+            return (
+              fresh.subscriptions.find(
+                (candidate) => candidate.channel === subscription.channel,
+              )?.token ?? ''
+            )
+          },
+        })
+        channel.on('publication', () => {
+          void queryClient.invalidateQueries({
+            queryKey: cashierOrderKeys.all(tenantId),
+          })
+          void queryClient.invalidateQueries({
+            queryKey: cashierOperationKeys.shift(tenantId),
+          })
+        })
+        channel.subscribe()
+        client.connect()
+      } catch {
+        // Polling remains the fallback when realtime is unavailable.
+      }
+    }
+    void connect()
+    return () => {
+      disposed = true
+      client?.disconnect()
+    }
+  }, [queryClient, tenantId])
   const action = useMutation({
     mutationFn: async (input: CashierAction) => {
       if (input.type === 'cash') {
@@ -102,13 +166,49 @@ export function CashierOrdersPage({
         input.idempotencyKey,
       )
     },
-    onSuccess: () => {
+    onSuccess: (_data, input) => {
+      clearOperationKey(actionStorageKey(input))
       toast.success('Perubahan pesanan tersimpan.')
-      void queryClient.invalidateQueries({ queryKey: cashierOrderKeys.all })
+      void queryClient.invalidateQueries({
+        queryKey: cashierOrderKeys.all(tenantId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: cashierOperationKeys.shift(tenantId),
+      })
     },
     onError: (error) => {
       toast.error(cashierOrderError(error, 'Perubahan belum tersimpan.'))
     },
+  })
+  const shiftAction = useMutation({
+    mutationFn: (
+      input:
+        | { type: 'open'; amount: number }
+        | { type: 'close'; amount: number; shiftId: string },
+    ) =>
+      input.type === 'open'
+        ? openShift(
+            input.amount,
+            stableOperationKey(`shift-open:${input.amount}`),
+          )
+        : closeShift(
+            input.shiftId,
+            input.amount,
+            stableOperationKey(`shift-close:${input.shiftId}:${input.amount}`),
+          ),
+    onSuccess: (_data, input) => {
+      clearOperationKey(
+        input.type === 'open'
+          ? `shift-open:${input.amount}`
+          : `shift-close:${input.shiftId}:${input.amount}`,
+      )
+      toast.success(input.type === 'open' ? 'Shift dibuka.' : 'Shift ditutup.')
+      void queryClient.invalidateQueries({
+        queryKey: cashierOperationKeys.shift(tenantId),
+      })
+    },
+    onError: (error) =>
+      toast.error(cashierOrderError(error, 'Shift belum dapat disimpan.')),
   })
 
   return (
@@ -166,6 +266,23 @@ export function CashierOrdersPage({
         </div>
       </header>
 
+      <CashierShiftPanel
+        shift={shift.data}
+        loading={shift.isPending}
+        error={shift.isError}
+        mutating={shiftAction.isPending}
+        onRetry={() => void shift.refetch()}
+        onOpen={(amount) => shiftAction.mutate({ type: 'open', amount })}
+        onClose={(amount) => {
+          if (shift.data)
+            shiftAction.mutate({
+              type: 'close',
+              amount,
+              shiftId: shift.data.id,
+            })
+        }}
+      />
+
       {orders.isPending ? <QueueLoading /> : null}
       {orders.isError ? (
         <FeedbackState
@@ -216,8 +333,18 @@ export function CashierOrdersPage({
             loading={selected.isPending}
             error={selected.isError ? selected.error : null}
             actionPending={action.isPending}
+            tenantId={tenantId}
+            shiftOpen={!shift.isError && Boolean(shift.data)}
             onRetry={() => void selected.refetch()}
             onAction={(input) => action.mutate(input)}
+            onChanged={() => {
+              void queryClient.invalidateQueries({
+                queryKey: cashierOrderKeys.all(tenantId),
+              })
+              void queryClient.invalidateQueries({
+                queryKey: cashierOperationKeys.shift(tenantId),
+              })
+            }}
           />
         </div>
       ) : null}
@@ -246,6 +373,14 @@ type CashierAction =
       status: TransitionInput['status']
       idempotencyKey: string
     }
+
+function actionStorageKey(input: CashierAction) {
+  if (input.type === 'accept')
+    return `proof-accept:${input.orderId}:${input.attemptId}`
+  if (input.type === 'reject')
+    return `proof-reject:${input.orderId}:${input.attemptId}`
+  return `${input.type}:${input.orderId}`
+}
 
 function QueueCard({
   order,
@@ -306,15 +441,21 @@ function OrderDetailPanel({
   loading,
   error,
   actionPending,
+  tenantId,
+  shiftOpen,
   onRetry,
   onAction,
+  onChanged,
 }: {
   order: CashierOrderDetail | undefined
   loading: boolean
   error: unknown
   actionPending: boolean
+  tenantId: string
+  shiftOpen: boolean
   onRetry: () => void
   onAction: (input: CashierAction) => void
+  onChanged: () => void
 }) {
   const [rejectionCode, setRejectionCode] =
     useState<ProofRejectInput['rejectionCode']>('unreadable')
@@ -429,6 +570,7 @@ function OrderDetailPanel({
             rejectionCode={rejectionCode}
             rejectionNote={rejectionNote}
             disabled={actionPending}
+            settlementDisabled={!shiftOpen}
             onRejectionCodeChange={setRejectionCode}
             onRejectionNoteChange={setRejectionNote}
             onAction={onAction}
@@ -444,11 +586,12 @@ function OrderDetailPanel({
             <Button
               className="w-full"
               loading={actionPending}
+              disabled={!shiftOpen}
               onClick={() =>
                 onAction({
                   type: 'cash',
                   orderId: order.id,
-                  idempotencyKey: crypto.randomUUID(),
+                  idempotencyKey: stableOperationKey(`cash:${order.id}`),
                 })
               }
             >
@@ -456,6 +599,13 @@ function OrderDetailPanel({
             </Button>
           </ActionPanel>
         ) : null}
+
+        <CashierOrderTools
+          tenantId={tenantId}
+          order={order}
+          shiftOpen={shiftOpen}
+          onChanged={onChanged}
+        />
 
         {canTransition ? (
           <ActionPanel
@@ -489,6 +639,7 @@ function PaymentProofReview({
   rejectionCode,
   rejectionNote,
   disabled,
+  settlementDisabled,
   onRejectionCodeChange,
   onRejectionNoteChange,
   onAction,
@@ -498,6 +649,7 @@ function PaymentProofReview({
   rejectionCode: ProofRejectInput['rejectionCode']
   rejectionNote: string
   disabled: boolean
+  settlementDisabled: boolean
   onRejectionCodeChange: (value: ProofRejectInput['rejectionCode']) => void
   onRejectionNoteChange: (value: string) => void
   onAction: (input: CashierAction) => void
@@ -548,12 +700,15 @@ function PaymentProofReview({
       <div className="grid gap-3 sm:grid-cols-2">
         <Button
           loading={disabled}
+          disabled={settlementDisabled}
           onClick={() =>
             onAction({
               type: 'accept',
               orderId: order.id,
               attemptId,
-              idempotencyKey: crypto.randomUUID(),
+              idempotencyKey: stableOperationKey(
+                `proof-accept:${order.id}:${attemptId}`,
+              ),
             })
           }
         >
@@ -571,7 +726,9 @@ function PaymentProofReview({
                 rejectionCode,
                 rejectionNote: rejectionNote || undefined,
               },
-              idempotencyKey: crypto.randomUUID(),
+              idempotencyKey: stableOperationKey(
+                `proof-reject:${order.id}:${attemptId}`,
+              ),
             })
           }
         >
@@ -652,7 +809,13 @@ function StatusBadge({
   return (
     <Badge
       variant={
-        waiting ? 'warning' : status === 'delivered' ? 'success' : 'info'
+        status === 'voided' || status === 'expired'
+          ? 'danger'
+          : waiting
+            ? 'warning'
+            : status === 'delivered'
+              ? 'success'
+              : 'info'
       }
     >
       {waiting ? paymentLabel(paymentStatus) : statusLabel(status)}
@@ -667,6 +830,8 @@ function statusLabel(status: string) {
       processing: 'siap disajikan',
       ready: 'selesai',
       delivered: 'selesai',
+      expired: 'Kedaluwarsa',
+      voided: 'Dibatalkan',
     }[status] ?? status
   )
 }
@@ -680,6 +845,7 @@ function paymentLabel(status: string) {
       rejected: 'Bukti ditolak',
       paid: 'Lunas',
       expired: 'Kedaluwarsa',
+      voided: 'Dibatalkan',
     }[status] ?? status
   )
 }

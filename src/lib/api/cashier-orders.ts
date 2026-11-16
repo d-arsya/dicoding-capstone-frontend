@@ -39,11 +39,17 @@ export interface StaffRealtimeCredentials {
 }
 
 export const cashierOrderKeys = {
-  all: ['cashier-orders'] as const,
-  list: (input: CashierListInput) =>
-    [...cashierOrderKeys.all, 'list', input] as const,
-  detail: (id: string) => [...cashierOrderKeys.all, 'detail', id] as const,
+  all: (tenantId: string) => ['tenant', tenantId, 'cashier-orders'] as const,
+  list: (tenantId: string, input: CashierListInput) =>
+    [...cashierOrderKeys.all(tenantId), 'list', input] as const,
+  detail: (tenantId: string, id: string) =>
+    [...cashierOrderKeys.all(tenantId), 'detail', id] as const,
 }
+
+export type AdditionalOrderInput = JsonRequest<
+  operations['createAdditionalCashierOrder']
+>
+export type ReceiptData = components['schemas']['ReceiptResponseDto']
 
 export async function listCashierOrders(input: CashierListInput = {}) {
   const response = await apiClient.get<ApiEnvelope<CashierOrder[]>>(
@@ -157,6 +163,78 @@ export async function transitionOrder(
     )
     return response.data.data
   })
+}
+
+export async function createAdditionalOrder(
+  sourceOrderId: string,
+  input: AdditionalOrderInput,
+  idempotencyKey: string,
+) {
+  return apiMutation(async (csrf) => {
+    const response = await apiClient.post<ApiEnvelope<CashierOrderDetail>>(
+      `/api/v1/orders/${encodeURIComponent(sourceOrderId)}/additional-orders`,
+      input,
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+    return response.data.data
+  })
+}
+
+export async function voidCashierOrder(
+  orderId: string,
+  reason: string,
+  ownerPin: string,
+  idempotencyKey: string,
+) {
+  return apiMutation(async (csrf) => {
+    const response = await apiClient.post<ApiEnvelope<{ orderId: string }>>(
+      `/api/v1/orders/${encodeURIComponent(orderId)}/void`,
+      { reason },
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'X-Action-Pin': ownerPin,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+    return response.data.data
+  })
+}
+
+export async function confirmManualQris(
+  orderId: string,
+  externalReference: string | undefined,
+  idempotencyKey: string,
+) {
+  return apiMutation(async (csrf) => {
+    const response = await apiClient.post<ApiEnvelope<PaymentSettlement>>(
+      `/api/v1/orders/${encodeURIComponent(orderId)}/confirm-qris`,
+      {
+        externalVerificationConfirmed: true,
+        externalReference: externalReference || undefined,
+      },
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+    return response.data.data
+  })
+}
+
+export async function getCashierReceipt(orderId: string) {
+  const response = await apiClient.get<ApiEnvelope<ReceiptData>>(
+    `/api/v1/orders/${encodeURIComponent(orderId)}/receipt`,
+  )
+  return response.data.data
 }
 
 export async function getStaffRealtimeCredentials() {

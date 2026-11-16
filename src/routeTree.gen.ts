@@ -28,6 +28,7 @@ import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
+import { Route as ReceiptOrderIdRouteImport } from './routes/receipt/$orderId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsRestaurantRouteImport } from './routes/settings/restaurant'
 import { Route as SettingsTaxRouteImport } from './routes/settings/tax'
@@ -144,6 +145,11 @@ const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
   id: '/tenants',
   path: '/tenants',
   getParentRoute: () => PlatformRouteRoute,
+} as any)
+const ReceiptOrderIdRoute = ReceiptOrderIdRouteImport.update({
+  id: '/receipt/$orderId',
+  path: '/receipt/$orderId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
@@ -274,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -312,6 +319,7 @@ export interface FileRoutesByTo {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -399,6 +408,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/receipt/$orderId'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
@@ -437,6 +447,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/receipt/$orderId'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard'
@@ -479,6 +490,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/receipt/$orderId'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
@@ -518,6 +530,7 @@ export interface RootRouteChildren {
   StaffRoute: typeof StaffRoute
   MenuTableTokenRoute: typeof MenuTableTokenRoute
   OrdersOrderTokenRoute: typeof OrdersOrderTokenRoute
+  ReceiptOrderIdRoute: typeof ReceiptOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -654,6 +667,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/platform/tenants'
       preLoaderRoute: typeof PlatformTenantsRouteImport
       parentRoute: typeof PlatformRouteRoute
+    }
+    '/receipt/$orderId': {
+      id: '/receipt/$orderId'
+      path: '/receipt/$orderId'
+      fullPath: '/receipt/$orderId'
+      preLoaderRoute: typeof ReceiptOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/settings/': {
       id: '/settings/'
@@ -914,6 +934,7 @@ const rootRouteChildren: RootRouteChildren = {
   StaffRoute: StaffRoute,
   MenuTableTokenRoute: MenuTableTokenRoute,
   OrdersOrderTokenRoute: OrdersOrderTokenRoute,
+  ReceiptOrderIdRoute: ReceiptOrderIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -22,6 +22,7 @@ function CashierRoute() {
   return (
     <TenantShell tenantName={host.tenant!.name} user={session.user}>
       <CashierOrdersPage
+        tenantId={session.user.tenantId}
         tenantName={host.tenant!.name}
         displayName={session.user.displayName}
       />

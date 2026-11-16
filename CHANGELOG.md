@@ -4,7 +4,26 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 ## [Unreleased]
 
-Belum ada perubahan setelah `v0.5.0`.
+Belum ada perubahan setelah `v0.6.0`.
+
+## [0.6.0] - 2026-11-16
+
+### Added
+
+- Cashier shift banner dan dialog opening/closing cash dengan ringkasan Tunai, QRIS, expected cash, dan variance.
+- Additional-order builder tenant-scoped, void dengan PIN Owner, manual QRIS acknowledgement, serta browser-printable receipt 58 mm.
+
+### Changed
+
+- Cashier query/realtime invalidation kini tenant-aware dan operasi keuangan menyimpan idempotency key stabil sampai server mengonfirmasi berhasil.
+
+### Known limitations
+
+- Acceptance browser Cashier lintas dua session tetap harus diselesaikan pada environment deployment.
+
+### Compatibility
+
+- Versi ini memerlukan backend minimum `v0.7.0`; generated OpenAPI types berasal dari kontrak backend tersebut.
 
 ## [0.5.0] - 2026-11-16
 
