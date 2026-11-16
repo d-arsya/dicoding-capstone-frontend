@@ -3,6 +3,7 @@ import type {
   MenuItem,
   PublicCatalog,
 } from '#/lib/api/public-ordering'
+import type { CartOperation } from '#/lib/api/chatbot'
 
 const CART_VERSION = 1
 const ORDER_HISTORY_VERSION = 1
@@ -108,6 +109,82 @@ export function cartLineId(
   return [menuItemId, [...optionChoiceIds].sort().join(','), note.trim()].join(
     '|',
   )
+}
+
+/**
+ * Terapkan operasi dari chatbot pada keranjang terkini (kontrak-chatbot.md 4.2).
+ * Operasi dihitung ulang di sini, bukan menimpa keranjang, sehingga perubahan yang
+ * dibuat pelanggan lewat layar selama balasan berjalan tidak hilang. `lineId` yang
+ * sudah tidak ada diabaikan. Menu yang belum dikenal katalog lokal disimpan apa
+ * adanya dan dilaporkan lewat `unknownMenu` agar katalog dimuat ulang (4.3).
+ */
+export function applyCartOperations(
+  lines: CartLine[],
+  operations: CartOperation[],
+  catalog: PublicCatalog,
+) {
+  let cart = lines.map((line) => ({ ...line }))
+  const merge = (next: CartLine) => {
+    const existing = cart.find((line) => line.id === next.id)
+    if (existing) {
+      existing.quantity = Math.min(20, existing.quantity + next.quantity)
+    } else {
+      cart.push(next)
+    }
+  }
+  const buildLine = (
+    menuItemId: string,
+    optionChoiceIds: string[],
+    note: string,
+    quantity: number,
+  ): CartLine => {
+    const options = [...optionChoiceIds].sort()
+    const trimmed = note.trim()
+    return {
+      id: cartLineId(menuItemId, options, trimmed),
+      menuItemId,
+      optionChoiceIds: options,
+      note: trimmed,
+      quantity,
+    }
+  }
+
+  for (const operation of operations) {
+    if (operation.op === 'tambah') {
+      merge(
+        buildLine(
+          operation.menuItemId,
+          operation.optionChoiceIds,
+          operation.note,
+          operation.quantity,
+        ),
+      )
+    } else if (operation.op === 'hapus') {
+      cart = cart.filter((line) => line.id !== operation.lineId)
+    } else {
+      const line = cart.find((candidate) => candidate.id === operation.lineId)
+      if (!line) continue
+      cart = cart.filter((candidate) => candidate !== line)
+      merge(
+        buildLine(
+          line.menuItemId,
+          operation.optionChoiceIds ?? line.optionChoiceIds,
+          operation.note ?? line.note,
+          operation.quantity ?? line.quantity,
+        ),
+      )
+    }
+  }
+
+  const known = (line: CartLine) =>
+    Boolean(findMenuItem(catalog, line.menuItemId))
+  const unknownMenu = cart.some((line) => !known(line))
+  const reconciled = reconcileCart(cart.filter(known), catalog)
+  return {
+    lines: [...reconciled.lines, ...cart.filter((line) => !known(line))],
+    removed: reconciled.removed,
+    unknownMenu,
+  }
 }
 
 export function checkoutAttempt(tableToken: string, payload: CreateOrderInput) {

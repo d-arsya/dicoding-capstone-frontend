@@ -25,6 +25,7 @@ import { Drawer } from '#/components/ui/modal'
 import { QuantityStepper } from '#/components/ui/quantity-stepper'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
+  applyCartOperations,
   checkoutAttempt,
   clearCheckoutAttempt,
   forgetOrder,
@@ -38,6 +39,8 @@ import {
   cartLineId,
 } from './cart'
 import type { CartLine } from './cart'
+import { ChatWidget } from './chat-widget'
+import type { CartOperation } from '#/lib/api/chatbot'
 import {
   createPublicOrder,
   getPublicCatalog,
@@ -66,6 +69,9 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null)
   const [editingLine, setEditingLine] = useState<CartLine | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  // Pemilih opsi dibuka dari kartu menu di chat: kembali ke chat setelah selesai.
+  const [returnToChat, setReturnToChat] = useState(false)
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [customerName, setCustomerName] = useState('')
@@ -229,8 +235,66 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
           : candidate,
       )
     })
+    closeConfigurator()
+  }
+
+  function closeConfigurator() {
     setSelectedItem(null)
     setEditingLine(null)
+    if (returnToChat) {
+      setReturnToChat(false)
+      setChatOpen(true)
+    }
+  }
+
+  function applyChatOperations(operations: CartOperation[]) {
+    const currentCatalog = catalog.data
+    if (!currentCatalog) return
+    // Updater fungsional menerapkan operasi pada keranjang terkini (kontrak 4.1);
+    // pratinjau dari render ini hanya untuk pemberitahuan.
+    setLines(
+      (current) =>
+        applyCartOperations(current, operations, currentCatalog).lines,
+    )
+    const preview = applyCartOperations(lines, operations, currentCatalog)
+    if (preview.removed > 0) {
+      toast.warning(
+        `${preview.removed} item tidak bisa ditambahkan karena menu berubah.`,
+      )
+    }
+    if (preview.unknownMenu) {
+      // Chatbot memakai menu yang belum ada di katalog lokal: muat ulang lalu cocokkan.
+      void catalog.refetch().then(({ data }) => {
+        if (data) setLines((current) => reconcileCart(current, data).lines)
+      })
+    }
+  }
+
+  function addFromChat(item: MenuItem) {
+    if (item.optionGroups.some((group) => group.minSelections > 0)) {
+      setChatOpen(false)
+      setReturnToChat(true)
+      setEditingLine(null)
+      setSelectedItem(item)
+      return
+    }
+    const line: CartLine = {
+      id: cartLineId(item.id, [], ''),
+      menuItemId: item.id,
+      optionChoiceIds: [],
+      note: '',
+      quantity: 1,
+    }
+    setLines((current) =>
+      current.some((candidate) => candidate.id === line.id)
+        ? current.map((candidate) =>
+            candidate.id === line.id
+              ? { ...candidate, quantity: Math.min(20, candidate.quantity + 1) }
+              : candidate,
+          )
+        : [...current, line],
+    )
+    toast.success(`${item.name} ditambahkan ke keranjang.`)
   }
 
   function submitOrder() {
@@ -406,6 +470,21 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
         </div>
       ) : null}
 
+      <ChatWidget
+        tableToken={tableToken}
+        catalog={catalog.data}
+        lines={lines}
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        raised={itemCount > 0}
+        onCartOperations={applyChatOperations}
+        onAddMenuItem={addFromChat}
+        onOpenCart={() => {
+          setChatOpen(false)
+          setCartOpen(true)
+        }}
+      />
+
       <Drawer
         open={cartOpen}
         onOpenChange={setCartOpen}
@@ -418,10 +497,7 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
       <Drawer
         open={Boolean(selectedItem)}
         onOpenChange={(open) => {
-          if (!open) {
-            setSelectedItem(null)
-            setEditingLine(null)
-          }
+          if (!open) closeConfigurator()
         }}
         title={selectedItem?.name ?? 'Pilih menu'}
         description={selectedItem?.description ?? undefined}
