@@ -7,6 +7,7 @@ import {
   Check,
   Leaf,
   LockKeyhole,
+  MessageCircleQuestion,
   Minus,
   Plus,
   QrCode,
@@ -40,7 +41,10 @@ import {
 } from './cart'
 import type { CartLine } from './cart'
 import { ChatWidget } from './chat-widget'
+import { useChatSession } from './use-chat-session'
 import type { CartOperation } from '#/lib/api/chatbot'
+import { useMediaQuery } from '#/lib/use-media-query'
+import { cn } from '#/lib/utils'
 import {
   createPublicOrder,
   getPublicCatalog,
@@ -79,6 +83,10 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'qris'>('cash')
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [todayOrders, setTodayOrders] = useState<PublicOrder[]>([])
+  const chat = useChatSession(tableToken)
+  // Mulai tablet, panel chat menempel di kanan dan menu tetap bisa dipakai.
+  const docked = useMediaQuery('(min-width: 768px)')
+  const chatDocked = docked && chatOpen
 
   const table = useQuery({
     queryKey: publicOrderingKeys.table(tableToken),
@@ -272,8 +280,11 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
 
   function addFromChat(item: MenuItem) {
     if (item.optionGroups.some((group) => group.minSelections > 0)) {
-      setChatOpen(false)
-      setReturnToChat(true)
+      // Di HP pemilih opsi menggantikan panel chat sementara; di layar lebar chat tetap terbuka.
+      if (!docked) {
+        setChatOpen(false)
+        setReturnToChat(true)
+      }
       setEditingLine(null)
       setSelectedItem(item)
       return
@@ -360,104 +371,123 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
 
   return (
     <PublicPage>
-      <BrandHeader
-        restaurantName={catalog.data.restaurantName}
-        table={table.data}
-      />
-      <main className="mx-auto grid w-full max-w-6xl gap-5 px-4 pb-28 pt-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-6 lg:pb-8">
-        <section className="min-w-0">
-          <div className="rounded-[var(--radius-2xl)] bg-primary p-5 text-primary-foreground">
-            <p className="text-[11px] font-bold tracking-[0.14em] text-secondary uppercase">
-              Pesan dari meja
-            </p>
-            <h1 className="mt-2 text-[26px] font-bold">Selamat datang!</h1>
-            <p className="mt-1 text-[13px] leading-5 text-white/75">
-              Pilih menu, kirim pesanan, lalu ikuti petunjuk pembayaran.
-            </p>
-          </div>
-
-          {todayOrders.length > 0 ? (
-            <TodayOrders
-              orders={todayOrders}
-              onOpen={(trackingToken) =>
-                void navigate({
-                  to: '/orders/$orderToken',
-                  params: { orderToken: trackingToken },
-                })
-              }
-            />
-          ) : null}
-
-          <SearchInput
-            className="mt-4 h-12 shadow-[var(--shadow-soft)]"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Cari makanan atau minuman"
-          />
-
-          <div
-            className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1"
-            aria-label="Kategori menu"
-          >
-            {catalog.data.categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                aria-pressed={activeCategory === category.id}
-                className={`h-10 shrink-0 rounded-full border px-5 text-[12px] font-semibold ${
-                  activeCategory === category.id
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card text-foreground'
-                }`}
-                onClick={() => setActiveCategory(category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
-
-          {catalog.data.categories.length === 0 ? (
-            <FeedbackState
-              className="mt-5"
-              title="Menu belum tersedia"
-              description="Restoran belum menerbitkan menu aktif. Silakan minta bantuan staf."
-            />
-          ) : visibleItems.length === 0 ? (
-            <FeedbackState
-              className="mt-5"
-              title="Menu tidak ditemukan"
-              description="Coba kata kunci atau kategori lain."
-            />
-          ) : (
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {visibleItems.map((item) => {
-                const inCart = lines
-                  .filter((line) => line.menuItemId === item.id)
-                  .reduce((total, line) => total + line.quantity, 0)
-                return (
-                  <MenuCard
-                    key={item.id}
-                    item={item}
-                    inCart={inCart}
-                    onSelect={() => {
-                      if (!item.effectiveAvailable) return
-                      setEditingLine(null)
-                      setSelectedItem(item)
-                    }}
-                  />
-                )
-              })}
-            </div>
+      <div className={cn(chatDocked && 'md:pr-(--chat-panel-width)')}>
+        <BrandHeader
+          restaurantName={catalog.data.restaurantName}
+          table={table.data}
+          chatOpen={chatOpen}
+          onToggleChat={
+            chat.availability === 'ready'
+              ? () => setChatOpen((current) => !current)
+              : undefined
+          }
+        />
+        {/* Saat panel chat menempel, kolom checkout diganti bar keranjang (desain layar lebar). */}
+        <main
+          className={cn(
+            'mx-auto grid w-full max-w-6xl gap-5 px-4 pb-28 pt-5 lg:px-6',
+            !chatDocked && 'lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-8',
           )}
-        </section>
+        >
+          <section className="min-w-0">
+            <div className="rounded-(--radius-2xl) bg-primary p-5 text-primary-foreground">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-secondary uppercase">
+                Pesan dari meja
+              </p>
+              <h1 className="mt-2 text-[26px] font-bold">Selamat datang!</h1>
+              <p className="mt-1 text-[13px] leading-5 text-white/75">
+                Pilih menu, kirim pesanan, lalu ikuti petunjuk pembayaran.
+              </p>
+            </div>
 
-        <aside className="hidden lg:block">
-          <div className="sticky top-5">{checkout}</div>
-        </aside>
-      </main>
+            {todayOrders.length > 0 ? (
+              <TodayOrders
+                orders={todayOrders}
+                onOpen={(trackingToken) =>
+                  void navigate({
+                    to: '/orders/$orderToken',
+                    params: { orderToken: trackingToken },
+                  })
+                }
+              />
+            ) : null}
+
+            <SearchInput
+              className="mt-4 h-12 shadow-(--shadow-soft)"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari makanan atau minuman"
+            />
+
+            <div
+              className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1"
+              aria-label="Kategori menu"
+            >
+              {catalog.data.categories.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-pressed={activeCategory === category.id}
+                  className={`h-10 shrink-0 rounded-full border px-5 text-[12px] font-semibold ${
+                    activeCategory === category.id
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-card text-foreground'
+                  }`}
+                  onClick={() => setActiveCategory(category.id)}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+
+            {catalog.data.categories.length === 0 ? (
+              <FeedbackState
+                className="mt-5"
+                title="Menu belum tersedia"
+                description="Restoran belum menerbitkan menu aktif. Silakan minta bantuan staf."
+              />
+            ) : visibleItems.length === 0 ? (
+              <FeedbackState
+                className="mt-5"
+                title="Menu tidak ditemukan"
+                description="Coba kata kunci atau kategori lain."
+              />
+            ) : (
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {visibleItems.map((item) => {
+                  const inCart = lines
+                    .filter((line) => line.menuItemId === item.id)
+                    .reduce((total, line) => total + line.quantity, 0)
+                  return (
+                    <MenuCard
+                      key={item.id}
+                      item={item}
+                      inCart={inCart}
+                      onSelect={() => {
+                        if (!item.effectiveAvailable) return
+                        setEditingLine(null)
+                        setSelectedItem(item)
+                      }}
+                    />
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          <aside className={cn('hidden', !chatDocked && 'lg:block')}>
+            <div className="sticky top-5">{checkout}</div>
+          </aside>
+        </main>
+      </div>
 
       {itemCount > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card p-3 lg:hidden">
+        <div
+          className={cn(
+            'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card p-3',
+            chatDocked ? 'md:right-(--chat-panel-width)' : 'lg:hidden',
+          )}
+        >
           <Button
             className="w-full justify-between px-5"
             onClick={() => setCartOpen(true)}
@@ -471,12 +501,14 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
       ) : null}
 
       <ChatWidget
-        tableToken={tableToken}
+        chat={chat}
         catalog={catalog.data}
         lines={lines}
         open={chatOpen}
         onOpenChange={setChatOpen}
         raised={itemCount > 0}
+        docked={docked}
+        cartSummary={{ itemCount, grandTotal: totals.grandTotal }}
         onCartOperations={applyChatOperations}
         onAddMenuItem={addFromChat}
         onOpenCart={() => {
@@ -575,15 +607,20 @@ function sameRestaurantDay(createdAt: string, timezone: string) {
 function BrandHeader({
   restaurantName,
   table,
+  chatOpen = false,
+  onToggleChat,
 }: {
   restaurantName?: string
   table?: PublicTable
+  chatOpen?: boolean
+  /** Ada hanya bila chatbot tersedia; di HP diganti tombol mengambang. */
+  onToggleChat?: () => void
 }) {
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:px-6">
         <span className="flex size-9 items-center justify-center rounded-full bg-primary text-secondary">
-          <Leaf aria-hidden="true" className="size-[18px]" />
+          <Leaf aria-hidden="true" className="size-4.5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-bold">
@@ -598,6 +635,19 @@ function BrandHeader({
             <LockKeyhole aria-hidden="true" className="size-3.5" />
             {table.name}
           </span>
+        ) : null}
+        {onToggleChat ? (
+          <button
+            type="button"
+            aria-expanded={chatOpen}
+            className="hidden h-10 items-center gap-2 rounded-full bg-primary py-1 pr-4 pl-1 text-[13px] font-semibold text-primary-foreground hover:bg-(--primary-hover) md:inline-flex"
+            onClick={onToggleChat}
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+              <MessageCircleQuestion aria-hidden="true" className="size-4" />
+            </span>
+            Tanya kami
+          </button>
         ) : null}
       </div>
     </header>
@@ -732,7 +782,7 @@ function ItemConfigurator({
 
   return (
     <div>
-      <div className="flex items-center gap-3 rounded-[var(--radius-xl)] bg-primary-soft p-4">
+      <div className="flex items-center gap-3 rounded-xl bg-primary-soft p-4">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-card text-primary">
           <Utensils aria-hidden="true" />
         </span>
@@ -1128,13 +1178,13 @@ function MenuLoading() {
     <PublicPage>
       <BrandHeader />
       <main className="mx-auto max-w-6xl px-4 py-5 lg:px-6">
-        <Skeleton className="h-32 rounded-[var(--radius-2xl)]" />
+        <Skeleton className="h-32 rounded-(--radius-2xl)" />
         <Skeleton className="mt-4 h-12 rounded-full" />
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton
               key={index}
-              className="h-64 rounded-[var(--radius-2xl)]"
+              className="h-64 rounded-(--radius-2xl)"
             />
           ))}
         </div>

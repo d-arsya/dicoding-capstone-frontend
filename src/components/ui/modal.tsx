@@ -100,6 +100,8 @@ interface DrawerProps {
   onOpenChange: (open: boolean) => void
   title: string
   description?: string
+  /** Avatar atau ikon di kiri judul. */
+  icon?: ReactNode
   children: ReactNode
   footer?: ReactNode
   /**
@@ -114,6 +116,7 @@ function Drawer({
   onOpenChange,
   title,
   description,
+  icon,
   children,
   footer,
   side = 'right',
@@ -141,6 +144,7 @@ function Drawer({
             )}
           >
             <header className="flex items-start gap-3">
+              {icon ? <span className="shrink-0">{icon}</span> : null}
               <span className="min-w-0 flex-1">
                 <Dialog.Title className="text-[22px] leading-tight font-bold">
                   {title}

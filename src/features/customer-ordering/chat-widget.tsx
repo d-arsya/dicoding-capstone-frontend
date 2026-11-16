@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { MessageCircle, Plus, RotateCcw, SendHorizontal } from 'lucide-react'
+import {
+  Check,
+  Leaf,
+  MessageCircleQuestion,
+  RotateCcw,
+  Send,
+  ShoppingBag,
+  X,
+} from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { ImageWithFallback } from '#/components/ui/image-with-fallback'
 import { InputField } from '#/components/ui/input'
@@ -20,14 +28,15 @@ import type {
 import type { MenuItem, PublicCatalog } from '#/lib/api/public-ordering'
 import { findMenuItem } from './cart'
 import type { CartLine } from './cart'
-import { useChatSession } from './use-chat-session'
+import type { ChatSessionHandle } from './use-chat-session'
 
 const MAX_MESSAGE_LENGTH = 500
 // Galat layanan berturut-turut sebelum widget disembunyikan (kontrak-chatbot.md 6).
 const MAX_UPSTREAM_FAILURES = 2
 const STARTER_REPLIES: QuickReply[] = [
   { id: 'mulai-rekomendasi', label: 'Rekomendasi hari ini' },
-  { id: 'mulai-minuman', label: 'Ada minuman apa?' },
+  { id: 'mulai-pedas', label: 'Menu yang pedas?' },
+  { id: 'mulai-jam', label: 'Jam buka' },
 ]
 
 const rupiah = new Intl.NumberFormat('id-ID', {
@@ -63,30 +72,36 @@ interface PendingMessage {
 }
 
 interface ChatWidgetProps {
-  tableToken: string
+  /** Sesi chat dari halaman, yang juga memakai ketersediaannya untuk tombol di header. */
+  chat: ChatSessionHandle
   catalog: PublicCatalog
   lines: CartLine[]
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Tombol diangkat agar tidak menutupi bar keranjang di layar kecil. */
   raised: boolean
+  /** Layar lebar: panel menempel di kanan tanpa menutup menu (desain tablet/desktop). */
+  docked: boolean
+  /** Ringkasan keranjang untuk bar di dalam panel chat (dihitung halaman, bukan model). */
+  cartSummary: { itemCount: number; grandTotal: number }
   onCartOperations: (operations: CartOperation[]) => void
   onAddMenuItem: (item: MenuItem) => void
   onOpenCart: () => void
 }
 
 export function ChatWidget({
-  tableToken,
+  chat,
   catalog,
   lines,
   open,
   onOpenChange,
   raised,
+  docked,
+  cartSummary,
   onCartOperations,
   onAddMenuItem,
   onOpenCart,
 }: ChatWidgetProps) {
-  const chat = useChatSession(tableToken)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -290,94 +305,166 @@ export function ChatWidget({
   const last = messages.at(-1)
   const starter = messages.length === 0
 
+  const title = `Asisten ${catalog.restaurantName}`
+  const subtitle = 'AI · menjawab dari menu dan info restoran'
+  const avatar = (
+    <span className="flex size-12 items-center justify-center rounded-full bg-primary text-secondary">
+      <Leaf aria-hidden="true" className="size-5.5" />
+    </span>
+  )
+
+  const body = (
+    <>
+      <div
+        ref={listRef}
+        className="flex-1 space-y-3 overflow-y-auto bg-background px-6 py-5 sm:px-8"
+        aria-live="polite"
+      >
+        {starter ? (
+          <AssistantBubble
+            message={{
+              kind: 'assistant',
+              id: 'sapaan',
+              text: 'Hai! Tanya soal menu, bahan, atau jam buka. Aku juga bisa bantu masukkan pesanan ke keranjang.',
+              cards: [],
+              cartChanges: [],
+              quickReplies: STARTER_REPLIES,
+              streaming: false,
+            }}
+            catalog={catalog}
+            showQuickReplies={!busy}
+            onQuickReply={chooseReply}
+            onAddMenuItem={onAddMenuItem}
+            onRetry={() => undefined}
+          />
+        ) : null}
+        {messages.map((message) =>
+          message.kind === 'user' ? (
+            <p
+              key={message.id}
+              className="ml-auto w-fit max-w-[85%] rounded-(--radius-2xl) bg-primary px-5 py-3 text-[14px] leading-5.5 whitespace-pre-wrap text-primary-foreground"
+            >
+              {message.text}
+            </p>
+          ) : (
+            <AssistantBubble
+              key={message.id}
+              message={message}
+              catalog={catalog}
+              showQuickReplies={!busy && message === last}
+              onQuickReply={chooseReply}
+              onAddMenuItem={onAddMenuItem}
+              onRetry={(pending) => void send(pending)}
+            />
+          ),
+        )}
+      </div>
+
+      <div className="border-t border-border bg-card px-6 pt-4 pb-3 sm:px-8">
+        {/* Layar lebar: bar keranjang halaman tetap terlihat di kiri panel. */}
+        {!docked && cartSummary.itemCount > 0 ? (
+          <div className="mb-3 flex items-center gap-3 rounded-(--radius-2xl) bg-primary py-2 pr-2 pl-5 text-primary-foreground">
+            <ShoppingBag aria-hidden="true" className="size-5 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] text-white/75">
+                {cartSummary.itemCount} item
+              </span>
+              <span className="block text-[15px] font-bold">
+                {rupiah.format(cartSummary.grandTotal)}
+              </span>
+            </span>
+            <Button variant="secondary" size="sm" onClick={onOpenCart}>
+              Lihat keranjang
+            </Button>
+          </div>
+        ) : null}
+        <form className="flex items-center gap-2" onSubmit={submit}>
+          <InputField
+            id="chat-message"
+            aria-label="Tulis pesan"
+            className="h-12 px-5"
+            value={draft}
+            maxLength={MAX_MESSAGE_LENGTH}
+            autoComplete="off"
+            placeholder="Tanya atau pesan menu…"
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <Button
+            type="submit"
+            size="icon"
+            className="size-12 shrink-0 border-none bg-primary text-primary-foreground hover:bg-(--primary-hover)"
+            aria-label="Kirim pesan"
+            disabled={busy || !draft.trim()}
+          >
+            <Send />
+          </Button>
+        </form>
+        <p className="mt-2 text-center text-[11px] text-muted-foreground">
+          AI bisa keliru. Tanyakan alergi serius ke staf.
+        </p>
+      </div>
+    </>
+  )
+
+  if (docked) {
+    // Panel non-modal: menu dan keranjang di kiri tetap bisa dipakai saat chat terbuka.
+    return open ? (
+      <aside
+        aria-label={title}
+        className="fixed inset-y-0 right-0 z-40 flex w-(--chat-panel-width) flex-col border-l border-border bg-card shadow-(--shadow-elevated)"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onOpenChange(false)
+        }}
+      >
+        <header className="flex items-center gap-3 px-6 py-4">
+          {avatar}
+          <span className="min-w-0 flex-1">
+            <h2 className="truncate text-[17px] font-bold">{title}</h2>
+            <p className="truncate text-[12px] text-muted-foreground">
+              {subtitle}
+            </p>
+          </span>
+          <button
+            type="button"
+            aria-label="Tutup asisten"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-border"
+            onClick={() => onOpenChange(false)}
+          >
+            <X aria-hidden="true" className="size-4.5" />
+          </button>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col border-t border-border">
+          {body}
+        </div>
+      </aside>
+    ) : null
+  }
+
   return (
     <>
       <button
         type="button"
-        aria-label="Buka asisten pemesanan"
         className={cn(
-          'fixed right-4 z-30 flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:scale-105 lg:bottom-6',
+          'fixed right-4 z-30 flex h-14 items-center gap-3 rounded-full bg-card py-1.5 pr-6 pl-1.5 text-[15px] font-semibold text-foreground shadow-(--shadow-elevated) transition-transform hover:scale-[1.03]',
           raised ? 'bottom-24' : 'bottom-5',
         )}
         onClick={() => onOpenChange(true)}
       >
-        <MessageCircle aria-hidden="true" className="size-6" />
+        <span className="flex size-11 items-center justify-center rounded-full bg-primary text-secondary">
+          <MessageCircleQuestion aria-hidden="true" className="size-5.5" />
+        </span>
+        Tanya kami
       </button>
 
       <Drawer
         open={open}
         onOpenChange={onOpenChange}
-        title="Asisten pesanan"
-        description="Bantu pilih menu dan isi keranjang. Pesanan tetap Anda kirim sendiri."
+        icon={avatar}
+        title={title}
+        description={subtitle}
       >
-        <div className="flex h-[min(60vh,560px)] flex-col md:h-[calc(100vh-200px)]">
-          <div
-            ref={listRef}
-            className="flex-1 space-y-3 overflow-y-auto pr-1"
-            aria-live="polite"
-          >
-            {starter ? (
-              <AssistantBubble
-                message={{
-                  kind: 'assistant',
-                  id: 'sapaan',
-                  text: 'Hai! Mau pesan apa? Aku bisa kasih rekomendasi atau langsung masukkan menu ke keranjang.',
-                  cards: [],
-                  cartChanges: [],
-                  quickReplies: STARTER_REPLIES,
-                  streaming: false,
-                }}
-                catalog={catalog}
-                showQuickReplies={!busy}
-                onQuickReply={chooseReply}
-                onAddMenuItem={onAddMenuItem}
-                onOpenCart={onOpenCart}
-                onRetry={() => undefined}
-              />
-            ) : null}
-            {messages.map((message) =>
-              message.kind === 'user' ? (
-                <p
-                  key={message.id}
-                  className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[13px] leading-5 whitespace-pre-wrap text-primary-foreground"
-                >
-                  {message.text}
-                </p>
-              ) : (
-                <AssistantBubble
-                  key={message.id}
-                  message={message}
-                  catalog={catalog}
-                  showQuickReplies={!busy && message === last}
-                  onQuickReply={chooseReply}
-                  onAddMenuItem={onAddMenuItem}
-                  onOpenCart={onOpenCart}
-                  onRetry={(pending) => void send(pending)}
-                />
-              ),
-            )}
-          </div>
-
-          <form className="mt-4 flex items-center gap-2" onSubmit={submit}>
-            <InputField
-              id="chat-message"
-              aria-label="Tulis pesan"
-              value={draft}
-              maxLength={MAX_MESSAGE_LENGTH}
-              autoComplete="off"
-              placeholder="Contoh: nasi goreng 2, pedas"
-              onChange={(event) => setDraft(event.target.value)}
-            />
-            <Button
-              type="submit"
-              size="icon"
-              className="size-11 shrink-0 border-none bg-primary text-primary-foreground hover:bg-[var(--primary-hover)]"
-              aria-label="Kirim pesan"
-              disabled={busy || !draft.trim()}
-            >
-              <SendHorizontal />
-            </Button>
-          </form>
+        <div className="-mx-6 -mb-6 flex h-[min(68vh,620px)] flex-col border-t border-border sm:-mx-8 sm:-mb-8">
+          {body}
         </div>
       </Drawer>
     </>
@@ -390,7 +477,6 @@ function AssistantBubble({
   showQuickReplies,
   onQuickReply,
   onAddMenuItem,
-  onOpenCart,
   onRetry,
 }: {
   message: AssistantMessage
@@ -398,14 +484,14 @@ function AssistantBubble({
   showQuickReplies: boolean
   onQuickReply: (reply: QuickReply) => void
   onAddMenuItem: (item: MenuItem) => void
-  onOpenCart: () => void
   onRetry: (pending: PendingMessage) => void
 }) {
   const waiting = message.streaming && !message.text && !message.cards.length
   return (
-    <div className="max-w-[92%] space-y-2">
+    <div className="max-w-[90%] space-y-3">
+      leading-5.5
       {message.text || waiting ? (
-        <p className="rounded-2xl rounded-bl-md bg-primary-soft px-4 py-2.5 text-[13px] leading-5 whitespace-pre-wrap">
+        <p className="w-fit rounded-xl border border-border bg-card px-5 py-3 text-[14px] leading-[22px] whitespace-pre-wrap">
           {/* Teks model dirender sebagai teks biasa, tanpa HTML/Markdown. */}
           {waiting ? (
             <span className="text-muted-foreground">Sedang mengetik…</span>
@@ -414,7 +500,6 @@ function AssistantBubble({
           )}
         </p>
       ) : null}
-
       {message.cards.map((card, index) => (
         <MenuCards
           key={`${card.judul}-${index}`}
@@ -423,22 +508,15 @@ function AssistantBubble({
           onAddMenuItem={onAddMenuItem}
         />
       ))}
-
-      {message.cartChanges.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-border px-3 py-2 text-[12px]">
-          <span className="font-semibold text-success-foreground">
-            {message.cartChanges.join(' · ')}
-          </span>
-          <button
-            type="button"
-            className="font-semibold text-primary underline underline-offset-2"
-            onClick={onOpenCart}
-          >
-            Lihat keranjang
-          </button>
-        </div>
-      ) : null}
-
+      {message.cartChanges.map((change, index) => (
+        <p
+          key={`${change}-${index}`}
+          className="flex w-fit items-center gap-2 rounded-full bg-success-soft px-4 py-2 text-[13px] font-semibold text-success-foreground"
+        >
+          <Check aria-hidden="true" className="size-4 shrink-0" />
+          {change}
+        </p>
+      ))}
       {message.error ? (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-danger-soft px-4 py-2.5 text-[12px] text-danger-foreground">
           <span>{message.error}</span>
@@ -453,14 +531,13 @@ function AssistantBubble({
           ) : null}
         </div>
       ) : null}
-
       {showQuickReplies && message.quickReplies.length > 0 ? (
         <div className="flex flex-wrap gap-2 pt-1">
           {message.quickReplies.map((reply) => (
             <button
               key={reply.id}
               type="button"
-              className="h-9 rounded-full border border-secondary bg-card px-4 text-[12px] font-semibold hover:bg-secondary-soft"
+              className="h-10 rounded-full border border-border bg-card px-5 text-[13px] font-semibold hover:border-[var(--border-strong)] hover:bg-muted"
               onClick={() => onQuickReply(reply)}
             >
               {reply.label}
@@ -487,48 +564,43 @@ function MenuCards({
     .filter((item): item is MenuItem => Boolean(item))
   if (items.length === 0) return null
   return (
-    <section aria-label={card.judul}>
-      <p className="mb-2 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+    <section aria-label={card.judul} className="space-y-2">
+      <p className="text-[11px] font-semibold text-muted-foreground">
         {card.judul}
       </p>
-      <div className="no-scrollbar -mr-1 flex gap-2 overflow-x-auto pb-1">
-        {items.map((item) => (
-          <article
-            key={item.id}
-            className="w-36 shrink-0 overflow-hidden rounded-2xl border border-border bg-card"
-          >
-            <ImageWithFallback
-              src={item.image?.url}
-              alt={item.name}
-              wrapperClassName="aspect-[4/3] w-full rounded-none"
-            />
-            <div className="p-2.5">
-              <h3 className="line-clamp-2 min-h-8 text-[12px] leading-4 font-bold">
-                {item.name}
-              </h3>
-              <div className="mt-2 flex items-center justify-between gap-1">
-                <span className="text-[12px] font-bold">
-                  {rupiah.format(item.price)}
-                </span>
-                {item.effectiveAvailable ? (
-                  <Button
-                    size="icon"
-                    className="size-8"
-                    aria-label={`Tambah ${item.name}`}
-                    onClick={() => onAddMenuItem(item)}
-                  >
-                    <Plus />
-                  </Button>
-                ) : (
-                  <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-bold text-danger-foreground">
-                    Habis
-                  </span>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
+      {items.map((item) => (
+        <article
+          key={item.id}
+          className="flex w-full max-w-[340px] items-center gap-3 rounded-[var(--radius-xl)] bg-card p-3 shadow-(--shadow-soft)"
+        >
+          <ImageWithFallback
+            src={item.image?.url}
+            alt={item.name}
+            wrapperClassName="size-14 shrink-0 rounded-[var(--radius-lg)] bg-primary-soft"
+          />
+          <span className="min-w-0 flex-1">
+            <h3 className="truncate text-[14px] font-bold">{item.name}</h3>
+            <span className="block text-[12px] text-muted-foreground">
+              {rupiah.format(item.price)}
+            </span>
+          </span>
+          {item.effectiveAvailable ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="px-5"
+              aria-label={`Tambah ${item.name}`}
+              onClick={() => onAddMenuItem(item)}
+            >
+              Tambah
+            </Button>
+          ) : (
+            <span className="rounded-full bg-danger-soft px-3 py-1 text-[11px] font-bold text-danger-foreground">
+              Habis
+            </span>
+          )}
+        </article>
+      ))}
     </section>
   )
 }
@@ -548,10 +620,12 @@ function describeOperations(
     )
   return operations.map((operation) => {
     if (operation.op === 'tambah') {
-      return `+${operation.quantity} ${menuName(operation.menuItemId)}`
+      return `${operation.quantity} × ${menuName(operation.menuItemId)} masuk keranjang`
     }
-    if (operation.op === 'hapus') return `${lineName(operation.lineId)} dihapus`
-    return `${lineName(operation.lineId)} diubah`
+    if (operation.op === 'hapus') {
+      return `${lineName(operation.lineId)} dihapus dari keranjang`
+    }
+    return `${lineName(operation.lineId)} diubah di keranjang`
   })
 }
 

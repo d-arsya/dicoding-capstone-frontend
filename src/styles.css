@@ -117,6 +117,7 @@
   --radius-design-full: 999px;
   --shadow-soft: 0 10px 30px var(--shadow);
   --shadow-elevated: 0 18px 50px var(--shadow-strong);
+  --chat-panel-width: 420px;
   --background: var(--bg);
   --foreground: var(--text-primary);
   --card: var(--surface);

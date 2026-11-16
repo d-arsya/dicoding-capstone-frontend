@@ -12,6 +12,7 @@ const UNAVAILABLE_CODES = new Set([
 ])
 
 export type ChatAvailability = 'checking' | 'ready' | 'unavailable'
+export type ChatSessionHandle = ReturnType<typeof useChatSession>
 
 /**
  * Token sesi chat per meja (kontrak-chatbot.md 2 dan 6). Token disimpan di
