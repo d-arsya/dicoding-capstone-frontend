@@ -1,6 +1,6 @@
 # Frontend Release Roadmap
 
-Status: `v0.4.0` telah dirilis dengan Customer QR Ordering dan Cashier payment/fulfillment; target berikutnya adalah `v0.5.0` Inventory & BOM.
+Status: `v0.5.0` telah dirilis dengan Inventory & BOM berbasis API backend `v0.6.2`; target berikutnya adalah Cashier operations setelah backend `v0.7.0`.
 
 Target operasional pertama: `v1.0.0`
 
@@ -10,7 +10,7 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 
 - `0.x.0` menambahkan flow pengguna atau surface utama sebelum frontend siap operasional penuh.
 - `0.x.y` memperbaiki bug, accessibility, kontrak kecil, atau regresi pada milestone yang sudah dirilis.
-- Setiap versi menunjuk satu commit immutable melalui Git tag `vX.Y.Z` dan GitHub pre-release.
+- Setiap versi menunjuk satu commit immutable melalui lightweight Git tag `vX.Y.Z`.
 - Release notes menyebut compatibility backend minimum, flow aktif, known limitation, dan route prototype yang belum terhubung.
 - Perubahan backend tidak otomatis menaikkan versi frontend; frontend naik versi hanya saat consumer behavior atau kontraknya berubah.
 
@@ -44,6 +44,7 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 | `0.2.0`  | `0.6.0`         | Host context, Platform Admin, tenant auth, staff update email, reset credential, dan tenant-aware session diperlukan. |
 | `0.3.0`  | `0.6.1`         | Master data tenant dan generated OpenAPI types memerlukan patch kontrak eksplisit `v0.6.1`.                           |
 | `0.4.0`  | `0.6.2`         | Order snapshot nullable, pagination Cashier, Customer QR Ordering, payment proof, dan fulfillment tersedia stabil.    |
+| `0.5.0`  | `0.6.2`         | Ingredient, purchase, batch, ledger, expiry, recipe/BOM, availability, dan restock view memakai API stabil.           |
 
 ## Di luar roadmap aktif
 

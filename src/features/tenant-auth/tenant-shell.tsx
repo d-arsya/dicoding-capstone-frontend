@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
   ClipboardList,
+  Boxes,
   Home,
   LogOut,
   Menu,
@@ -27,7 +28,12 @@ const roleLabels = {
 
 interface TenantNavItem {
   label: string
-  href: '/app' | '/cashier' | '/staff' | '/settings/restaurant'
+  href:
+    | '/app'
+    | '/cashier'
+    | '/inventory/purchases'
+    | '/staff'
+    | '/settings/restaurant'
   icon: typeof Home
 }
 
@@ -92,6 +98,8 @@ function TenantSidebarContent({
           {items.map((item) => {
             const isActive =
               currentPath === item.href ||
+              (item.href === '/inventory/purchases' &&
+                currentPath.startsWith('/inventory')) ||
               (item.href === '/settings/restaurant' &&
                 currentPath.startsWith('/settings'))
             const Icon = item.icon
@@ -182,6 +190,15 @@ export function TenantShell({
     { href: '/app', label: 'Beranda', icon: Home },
     ...(user.role === 'cashier'
       ? ([{ href: '/cashier', label: 'Pesanan', icon: ClipboardList }] as const)
+      : []),
+    ...(canManageStaff
+      ? ([
+          {
+            href: '/inventory/purchases',
+            label: 'Inventori',
+            icon: Boxes,
+          },
+        ] as const)
       : []),
     ...(canManageStaff
       ? ([{ href: '/staff', label: 'Kelola staf', icon: Users }] as const)

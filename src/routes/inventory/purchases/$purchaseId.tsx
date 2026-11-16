@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { PurchaseDetailPage } from '#/features/inventory/purchases/purchase-detail-page'
+import { PurchaseDetailPage } from '#/features/inventory/api-pages'
 
 interface PurchaseDetailSearch {
   /** Shows the "Purchase saved" toast on arrival. */

@@ -4,7 +4,25 @@ Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versio
 
 ## [Unreleased]
 
-Belum ada perubahan setelah `v0.4.0`.
+Belum ada perubahan setelah `v0.5.0`.
+
+## [0.5.0] - 2026-11-16
+
+### Added
+
+- Inventory tenant pada `/inventory` untuk daftar/detail bahan, stok valid/kedaluwarsa, batch FEFO, dan ledger immutable.
+- Alur pembelian Admin untuk membuat, mengubah, membatalkan, dan menerima draf dengan idempotency key stabil; Owner memperoleh akses baca saja.
+- Editor resep/BOM Admin untuk komponen dasar dan signed option adjustment dengan penanganan revision conflict.
+- Tampilan kedaluwarsa dan restock berbasis data backend; draf restock dan Stock Opname menampilkan state “Belum tersedia”.
+
+### Changed
+
+- Navigasi prototype Inventory kini memakai API tenant-scoped dan tidak lagi memakai fixture/store sebagai runtime aktif.
+- Cashier ditolak dari seluruh route Inventory; route resep disembunyikan serta ditolak untuk Owner.
+
+### Compatibility
+
+- Release ini memakai backend minimum `v0.6.2`; tidak ada endpoint atau aturan bisnis backend baru.
 
 ## [0.4.0] - 2026-11-16
 
@@ -100,6 +118,7 @@ Belum ada perubahan setelah `v0.4.0`.
 
 - Sebagian besar flow pada versi ini masih prototype/fixture dan belum menjadi kontrak bisnis aktif.
 
+[0.5.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.5.0
 [0.4.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.4.0
 [0.3.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.3.0
 [0.2.0]: https://github.com/d-arsya/dicoding-capstone-frontend/releases/tag/v0.2.0
