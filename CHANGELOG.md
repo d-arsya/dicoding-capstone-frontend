@@ -2,9 +2,20 @@
 
 Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versioning sendiri dan tidak mengikuti nomor versi backend.
 
-## [Unreleased]
+## [0.7.0] - 2026-11-17
 
-Belum ada perubahan setelah `v0.6.0`.
+### Added
+
+- Stock Opname API-backed untuk riwayat, penghitungan penuh atau bahan terpilih, snapshot stok per bahan, review selisih, posting adjustment, dan pembatalan.
+- Admin dapat mengubah stok melalui Stock Opname; Owner memperoleh akses baca saja tanpa mutation control.
+
+### Changed
+
+- Route Stock Opname tidak lagi menampilkan placeholder atau memakai fixture store sebagai runtime fallback.
+
+### Known limitations
+
+- Generated OpenAPI types dan acceptance browser Admin/Owner masih harus diselesaikan terhadap backend Stock Opname pada environment deployment.
 
 ## [0.6.0] - 2026-11-16
 

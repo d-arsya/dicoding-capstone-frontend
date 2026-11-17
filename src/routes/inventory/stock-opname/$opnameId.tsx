@@ -1,15 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { UnavailablePage } from '#/features/inventory/api-pages'
+import { StockOpnameDetailPage } from '#/features/inventory/stock-opname-api-pages'
 
 export const Route = createFileRoute('/inventory/stock-opname/$opnameId')({
   component: SheetRoute,
 })
 
 function SheetRoute() {
-  return (
-    <UnavailablePage
-      title="Detail Stock Opname"
-      detail="Sheet dan riwayat stock opname belum tersedia pada backend."
-    />
-  )
+  const { opnameId } = Route.useParams()
+  return <StockOpnameDetailPage id={opnameId} />
 }

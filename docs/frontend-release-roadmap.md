@@ -1,6 +1,6 @@
 # Frontend Release Roadmap
 
-Status: `v0.5.0` telah dirilis dengan Inventory & BOM berbasis API backend `v0.6.2`; target berikutnya adalah Cashier operations setelah backend `v0.7.0`.
+Status: `v0.7.0` Stock Opname telah dirilis; development berikutnya adalah reporting Owner read-only menuju `v0.8.0`.
 
 Target operasional pertama: `v1.0.0`
 
@@ -31,9 +31,10 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 | `0.4.0`      | Customer ordering dan Cashier | QR ordering, tracking, cash/QRIS manual, queue/detail Cashier, proof review, fulfillment, realtime invalidation, dan retry memakai API nyata.      |
 | `0.5.0`      | Inventory dan BOM aktif       | Ingredient, purchase, stock batch, ledger, expiry read-only, BOM, dan availability memakai API tenant-scoped; prototype tidak menjadi fallback.    |
 | `0.6.0`      | Cashier operations            | Shift, void sebelum Paid, order tambahan, dan struk hanya diaktifkan setelah backend `v0.7.0` tersedia.                                            |
-| `0.7.0`      | Stock opname dan reporting    | Adjustment stok dan laporan dasar hanya diaktifkan setelah backend `v0.8.0` tersedia dan istilah laporan disetujui.                                |
-| `0.8.0`      | Customer feedback             | Rating dan komentar order Paid hanya diaktifkan setelah backend `v0.9.0` tersedia.                                                                 |
-| `0.9.0`      | Hardening dan UAT             | Accessibility, responsive state, cache/session isolation, custom-domain smoke, error recovery, performance, dan end-to-end UAT tiga surface lulus. |
+| `0.7.0`      | Stock opname                  | Adjustment stok Admin dan riwayat read-only Owner memakai backend `v0.8.0`; fixture tidak menjadi fallback.                                        |
+| `0.8.0`      | Owner reporting               | Laporan Paid, shift, pembelian, HPP/gross profit, adjustment stok, stok kritis, dan expiry memakai backend `v0.9.0`.                               |
+| `0.9.0`      | Customer feedback             | Rating dan komentar order Paid hanya diaktifkan setelah backend `v0.10.0` tersedia.                                                                |
+| `0.10.0`     | Hardening dan UAT             | Accessibility, responsive state, cache/session isolation, custom-domain smoke, error recovery, performance, dan end-to-end UAT tiga surface lulus. |
 | `1.0.0-rc.N` | Release candidate             | Hanya perbaikan hasil UAT dan compatibility; perubahan flow besar menghasilkan milestone baru.                                                     |
 | `1.0.0`      | Frontend SaaS siap digunakan  | Public QR → order → payment → Cashier → inventory/reporting berjalan end-to-end per tenant tanpa data/cache silang.                                |
 
@@ -45,6 +46,8 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 | `0.3.0`  | `0.6.1`         | Master data tenant dan generated OpenAPI types memerlukan patch kontrak eksplisit `v0.6.1`.                           |
 | `0.4.0`  | `0.6.2`         | Order snapshot nullable, pagination Cashier, Customer QR Ordering, payment proof, dan fulfillment tersedia stabil.    |
 | `0.5.0`  | `0.6.2`         | Ingredient, purchase, batch, ledger, expiry, recipe/BOM, availability, dan restock view memakai API stabil.           |
+| `0.6.0`  | `0.7.0`         | Shared Cashier shift, additional invoice, void, manual QRIS Cashier, dan receipt memakai API stabil.                  |
+| `0.7.0`  | `0.8.0`         | Stock Opname Admin dan riwayat read-only Owner memakai endpoint tenant-scoped backend.                                |
 
 ## Di luar roadmap aktif
 

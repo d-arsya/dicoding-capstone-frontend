@@ -29,6 +29,60 @@ export type StockBatch = components['schemas']['StockBatchResponseDto']
 export type StockLedgerEntry = components['schemas']['StockLedgerResponseDto']
 export type MenuRecipe = components['schemas']['MenuRecipeResponseDto']
 
+export type StockOpnameStatus = 'counting' | 'posted' | 'cancelled'
+export type StockOpnameScope = 'full' | 'selected'
+export type StockOpnameLossReason =
+  'damaged' | 'shrinkage' | 'spilled' | 'expired'
+
+export interface StockOpnameLine {
+  id: string
+  ingredientId: string
+  ingredientName: string
+  baseUnit: 'gram' | 'milliliter' | 'piece'
+  requiresExpiry: boolean
+  initialValidQuantity: number
+  initialExpiredQuantity: number
+  countedAgainstQuantity: number | null
+  countedQuantity: number | null
+  variance: number | null
+  reason: StockOpnameLossReason | 'count_correction' | null
+  note: string | null
+  gainTotalCost: number | null
+  gainExpiresOn: string | null
+  costDelta: number | null
+  countedAt: string | null
+}
+
+export interface StockOpname {
+  id: string
+  status: StockOpnameStatus
+  scope: StockOpnameScope
+  revision: number
+  startedBy: { id: string; displayName: string }
+  postedBy: { id: string; displayName: string } | null
+  cancelledBy: { id: string; displayName: string } | null
+  startedAt: string
+  postedAt: string | null
+  cancelledAt: string | null
+  totals: {
+    ingredientCount: number
+    countedCount: number
+    adjustedCount: number
+    lossCost: number
+    gainCost: number
+    netCostDelta: number
+  }
+  lines: StockOpnameLine[]
+}
+
+export interface StockOpnameListInput {
+  page: number
+  limit: number
+  status?: StockOpnameStatus
+  from?: string
+  to?: string
+}
+
 export type IngredientListInput = Query<operations['listIngredients']>
 export type IngredientInput = JsonRequest<operations['createIngredient']>
 export type IngredientUpdateInput = JsonRequest<operations['updateIngredient']>
@@ -60,6 +114,10 @@ export const inventoryKeys = {
     [...inventoryKeys.all(tenantId), 'ledger', input] as const,
   recipe: (tenantId: string, menuItemId: string) =>
     [...inventoryKeys.all(tenantId), 'recipe', menuItemId] as const,
+  opnames: (tenantId: string, input: StockOpnameListInput) =>
+    [...inventoryKeys.all(tenantId), 'stock-opnames', input] as const,
+  opname: (tenantId: string, id: string) =>
+    [...inventoryKeys.all(tenantId), 'stock-opname', id] as const,
 }
 
 export const listIngredients = (input: IngredientListInput) =>
@@ -127,6 +185,82 @@ export async function getMenuRecipe(menuItemId: string) {
 export const replaceMenuRecipe = (menuItemId: string, input: MenuRecipeInput) =>
   mutate<MenuRecipe>('put', `/api/v1/menu-items/${menuItemId}/recipe`, input)
 
+export const listStockOpnames = (input: StockOpnameListInput) =>
+  list<StockOpname>('/api/v1/stock-opnames', input)
+
+export const getStockOpname = (id: string) =>
+  get<StockOpname>(`/api/v1/stock-opnames/${id}`)
+
+export const createStockOpname = (input: {
+  scope: StockOpnameScope
+  ingredientIds?: string[]
+}) => mutate<StockOpname>('post', '/api/v1/stock-opnames', input)
+
+export const countStockOpnameLine = (
+  id: string,
+  ingredientId: string,
+  input: { expectedRevision: number; countedQuantity: number },
+) =>
+  mutate<StockOpname>(
+    'put',
+    `/api/v1/stock-opnames/${id}/lines/${ingredientId}/count`,
+    input,
+  )
+
+export const updateStockOpnameLine = (
+  id: string,
+  ingredientId: string,
+  input: {
+    expectedRevision: number
+    reason?: StockOpnameLossReason | null
+    note?: string | null
+    gainTotalCost?: number | null
+    gainExpiresOn?: string | null
+  },
+) =>
+  mutate<StockOpname>(
+    'patch',
+    `/api/v1/stock-opnames/${id}/lines/${ingredientId}`,
+    input,
+  )
+
+export const cancelStockOpname = (id: string, expectedRevision: number) =>
+  mutate<StockOpname>('post', `/api/v1/stock-opnames/${id}/cancel`, {
+    expectedRevision,
+  })
+
+export async function postStockOpname(id: string, expectedRevision: number) {
+  const storageKey = `inventory:opname:post:${id}`
+  let parsed: { key: string; revision: number } | null = null
+  try {
+    const saved = sessionStorage.getItem(storageKey)
+    parsed = saved
+      ? (JSON.parse(saved) as { key: string; revision: number })
+      : null
+  } catch {
+    sessionStorage.removeItem(storageKey)
+  }
+  const attempt =
+    parsed?.revision === expectedRevision
+      ? parsed
+      : { key: crypto.randomUUID(), revision: expectedRevision }
+  sessionStorage.setItem(storageKey, JSON.stringify(attempt))
+  const response = await apiMutation((csrf) =>
+    apiClient.post<ApiEnvelope<StockOpname>>(
+      `/api/v1/stock-opnames/${id}/post`,
+      { expectedRevision },
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'Idempotency-Key': attempt.key,
+        },
+      },
+    ),
+  )
+  sessionStorage.removeItem(storageKey)
+  return response.data.data
+}
+
 const localizedErrors: Record<string, string> = {
   INGREDIENT_NAME_EXISTS: 'Nama bahan sudah digunakan.',
   INGREDIENT_IN_USE: 'Bahan masih digunakan dan tidak dapat dinonaktifkan.',
@@ -140,6 +274,19 @@ const localizedErrors: Record<string, string> = {
   BOM_REVISION_CONFLICT:
     'Resep telah berubah. Data terbaru sedang dimuat ulang.',
   BOM_INVALID: 'Komponen resep tidak valid.',
+  STOCK_OPNAME_ACTIVE: 'Masih ada Stock Opname yang sedang dihitung.',
+  STOCK_OPNAME_REVISION_CONFLICT:
+    'Stock Opname telah berubah. Data terbaru sedang dimuat ulang.',
+  STOCK_OPNAME_INCOMPLETE: 'Semua bahan harus dihitung sebelum diposting.',
+  STOCK_OPNAME_REASON_REQUIRED: 'Alasan selisih stok wajib dipilih.',
+  STOCK_OPNAME_GAIN_COST_REQUIRED:
+    'Nilai rupiah untuk tambahan stok wajib diisi.',
+  STOCK_OPNAME_GAIN_EXPIRY_REQUIRED:
+    'Tanggal kedaluwarsa tambahan stok wajib diisi.',
+  STOCK_OPNAME_GAIN_EXPIRY_INVALID:
+    'Tanggal kedaluwarsa tambahan stok sudah lewat.',
+  OPNAME_STOCK_CHANGED:
+    'Stok telah berubah dan bahan terkait harus dihitung ulang.',
 }
 
 export function inventoryApiError(error: unknown, fallback: string) {

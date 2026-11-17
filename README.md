@@ -4,7 +4,9 @@ Frontend React, Vite, dan TanStack Router untuk Tumbass SaaS operasional restora
 
 ## Release aktif
 
-Versi frontend aktif adalah `v0.6.0`: Customer QR Ordering, Cashier Operations, serta Inventory & BOM berbasis API nyata. Baseline minimum-nya backend `v0.7.0`; nomor versi frontend dan backend tetap independen.
+Versi frontend aktif adalah `v0.7.0`: Customer QR Ordering, Cashier Operations, Inventory & BOM, serta Stock Opname berbasis API nyata. Baseline minimum-nya backend `v0.8.0`; nomor versi frontend dan backend tetap independen.
+
+Development berikutnya mengaktifkan reporting Owner read-only berbasis transaksi `Paid`, shift, pembelian, dan adjustment Stock Opname.
 
 Riwayat perubahan tersedia di [Changelog](CHANGELOG.md). Strategi versioning, compatibility, dan milestone berikutnya tersedia di [Frontend Release Roadmap](docs/frontend-release-roadmap.md).
 

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { UnavailablePage } from '#/features/inventory/api-pages'
+import { StockOpnamePage } from '#/features/inventory/stock-opname-api-pages'
 
 export const Route = createFileRoute('/inventory/stock-opname/')({
-  component: () => <UnavailablePage title="Stock Opname" />,
+  component: StockOpnamePage,
 })
