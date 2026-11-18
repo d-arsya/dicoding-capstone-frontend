@@ -1,6 +1,5 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { CalendarClock, Percent } from 'lucide-react'
 import { toast } from 'sonner'
@@ -11,67 +10,42 @@ import { FeedbackState } from '#/components/ui/feedback-state'
 import { InputField } from '#/components/ui/input'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
-  cancelTaxRate,
-  createTaxRate,
-  getRestaurantConfig,
-  listTaxRates,
-  masterDataKeys,
-} from '#/lib/api/master-data'
+  useCancelTaxRate,
+  useCreateTaxRate,
+  useRestaurantConfig,
+  useTaxRates,
+} from '#/hooks/use-restaurant'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { taxRateSchema } from '../store-settings.schema'
+import type { TaxRateFormValues, TaxRateValues } from '../store-settings.schema'
 
 const settingsRoute = getRouteApi('/settings')
 
 export function TaxPage() {
   const { session } = settingsRoute.useRouteContext()
   const tenantId = session.user.tenantId
-  const queryClient = useQueryClient()
-  const [rate, setRate] = useState('11')
-  const [effectiveFrom, setEffectiveFrom] = useState('')
-  const config = useQuery({
-    queryKey: masterDataKeys.restaurant(tenantId),
-    queryFn: getRestaurantConfig,
+  const form = useForm<TaxRateFormValues, unknown, TaxRateValues>({
+    resolver: zodResolver(taxRateSchema),
+    mode: 'onTouched',
+    defaultValues: { rate: '11', effectiveFrom: '' },
   })
-  const history = useQuery({
-    queryKey: masterDataKeys.taxes(tenantId, { page: 1, limit: 50 }),
-    queryFn: () => listTaxRates(1, 50),
-  })
-  const invalidate = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: masterDataKeys.restaurant(tenantId),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: [...masterDataKeys.all(tenantId), 'taxes'],
-      }),
-    ])
-  }
-  const create = useMutation({
-    mutationFn: () =>
-      createTaxRate({
-        rateBps: Math.round(Number(rate) * 100),
-        ...(effectiveFrom
-          ? { effectiveFrom: new Date(effectiveFrom).toISOString() }
-          : {}),
-      }),
-    onSuccess: async () => {
-      await invalidate()
-      setEffectiveFrom('')
-      toast.success('Tarif pajak berhasil dijadwalkan.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Tarif pajak gagal disimpan.')),
-  })
-  const cancel = useMutation({
-    mutationFn: cancelTaxRate,
-    onSuccess: async () => {
-      await invalidate()
-      toast.success('Jadwal tarif dibatalkan.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Tarif tidak dapat dibatalkan.')),
-  })
+  const { errors } = form.formState
+  const config = useRestaurantConfig(tenantId)
+  const history = useTaxRates(tenantId, 1, 50)
+  const create = useCreateTaxRate(tenantId)
+  const cancel = useCancelTaxRate(tenantId)
 
-  if (config.isPending || history.isPending) return <TaxLoading />
+  if (config.isPending || history.isPending) {
+    return (
+      <div className="space-y-5 py-5">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Skeleton className="h-80" />
+          <Skeleton className="h-80" />
+        </div>
+      </div>
+    )
+  }
   if (config.isError || history.isError) {
     const error = config.error ?? history.error
     return (
@@ -93,15 +67,24 @@ export function TaxPage() {
     )
   }
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    const numeric = Number(rate)
-    if (!Number.isFinite(numeric) || numeric < 0 || numeric > 100) {
-      toast.error('Tarif harus berada di antara 0% dan 100%.')
-      return
-    }
-    create.mutate()
-  }
+  const submit = form.handleSubmit(({ rate, effectiveFrom }) =>
+    create.mutate(
+      {
+        rateBps: Math.round(rate * 100),
+        ...(effectiveFrom
+          ? { effectiveFrom: new Date(effectiveFrom).toISOString() }
+          : {}),
+      },
+      {
+        onSuccess: () => {
+          form.resetField('effectiveFrom')
+          toast.success('Tarif pajak berhasil dijadwalkan.')
+        },
+        onError: (error) =>
+          toast.error(apiErrorMessage(error, 'Tarif pajak gagal disimpan.')),
+      },
+    ),
+  )
   const now = Date.now()
 
   return (
@@ -134,7 +117,7 @@ export function TaxPage() {
           </Card>
           <Card>
             <CardContent>
-              <form onSubmit={submit} className="space-y-4">
+              <form noValidate onSubmit={submit} className="space-y-4">
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
                     <Percent className="size-5" />
@@ -146,19 +129,15 @@ export function TaxPage() {
                   label="Tarif persen"
                   type="number"
                   inputMode="decimal"
-                  min={0}
-                  max={100}
                   step="0.01"
-                  required
-                  value={rate}
-                  onChange={(event) => setRate(event.target.value)}
+                  error={errors.rate?.message}
+                  {...form.register('rate')}
                 />
                 <InputField
                   id="tax-effective"
                   label="Mulai berlaku (opsional)"
                   type="datetime-local"
-                  value={effectiveFrom}
-                  onChange={(event) => setEffectiveFrom(event.target.value)}
+                  {...form.register('effectiveFrom')}
                 />
                 <Button
                   type="submit"
@@ -215,7 +194,19 @@ export function TaxPage() {
                           size="sm"
                           variant="outline"
                           loading={cancel.isPending}
-                          onClick={() => cancel.mutate(item.id)}
+                          onClick={() =>
+                            cancel.mutate(item.id, {
+                              onSuccess: () =>
+                                toast.success('Jadwal tarif dibatalkan.'),
+                              onError: (error) =>
+                                toast.error(
+                                  apiErrorMessage(
+                                    error,
+                                    'Tarif tidak dapat dibatalkan.',
+                                  ),
+                                ),
+                            })
+                          }
                         >
                           Batalkan
                         </Button>
@@ -237,16 +228,4 @@ function formatDate(value: string) {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value))
-}
-
-function TaxLoading() {
-  return (
-    <div className="space-y-5 py-5">
-      <Skeleton className="h-10 w-64" />
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
-      </div>
-    </div>
-  )
 }

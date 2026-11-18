@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   changeTenantPassword,
   loginTenant,
+  logoutTenant,
   tenantSessionKeys,
 } from '#/lib/api/tenant'
 
@@ -25,6 +26,14 @@ export function useChangeTenantPassword() {
     mutationFn: (input: { currentPassword: string; newPassword: string }) =>
       changeTenantPassword(input.currentPassword, input.newPassword),
     // The backend ends every session after a password change.
+    onSuccess: () => queryClient.clear(),
+  })
+}
+
+export function useTenantLogout() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: logoutTenant,
     onSuccess: () => queryClient.clear(),
   })
 }

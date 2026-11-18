@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
   BarChart3,
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '#/components/ui/avatar'
-import { logoutTenant } from '#/lib/api/tenant'
+import { useTenantLogout } from '#/hooks/use-tenant-auth'
 import type { TenantUser } from '#/lib/api/tenant'
 import { cn } from '#/lib/utils'
 import { apiErrorMessage } from '#/lib/api/errors'
@@ -40,7 +39,7 @@ interface TenantNavItem {
   icon: typeof Home
 }
 
-interface TenantSidebarContentProps {
+type TenantSidebarContentProps = {
   tenantName: string
   user: TenantUser
   items: readonly TenantNavItem[]
@@ -166,31 +165,17 @@ function TenantSidebarContent({
   )
 }
 
-export function TenantShell({
-  tenantName,
-  user,
-  children,
-}: {
+type TenantShellProps = {
   tenantName: string
   user: TenantUser
   children: ReactNode
-}) {
+}
+
+export function TenantShell({ tenantName, user, children }: TenantShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const queryClient = useQueryClient()
   const location = useLocation()
   const canManageStaff = user.role === 'owner' || user.role === 'admin'
-  const logout = useMutation({
-    mutationFn: logoutTenant,
-    onSuccess: () => {
-      queryClient.clear()
-      window.location.replace('/login')
-    },
-    onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, 'Tidak dapat keluar. Silakan coba lagi.'),
-      )
-    },
-  })
+  const logout = useTenantLogout()
   const items: readonly TenantNavItem[] = [
     ...(user.role === 'owner'
       ? ([{ href: '/dashboard', label: 'Dashboard', icon: BarChart3 }] as const)
@@ -220,7 +205,15 @@ export function TenantShell({
         ] as const)
       : []),
   ]
-  const triggerLogout = () => logout.mutate()
+  const triggerLogout = () =>
+    logout.mutate(undefined, {
+      onSuccess: () => window.location.replace('/login'),
+      onError: (error) => {
+        toast.error(
+          apiErrorMessage(error, 'Tidak dapat keluar. Silakan coba lagi.'),
+        )
+      },
+    })
 
   return (
     <div className="min-h-screen bg-background">

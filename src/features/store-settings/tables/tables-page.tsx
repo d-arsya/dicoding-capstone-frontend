@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { Plus, Printer, Search } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -12,104 +12,100 @@ import { FeedbackState } from '#/components/ui/feedback-state'
 import { InputField } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
 import { Skeleton } from '#/components/ui/skeleton'
+import { TablePagination } from '#/components/ui/table'
 import {
-  createTable,
-  listTables,
-  masterDataKeys,
-  rotateTableToken,
-  updateTable,
-} from '#/lib/api/master-data'
+  useCreateTable,
+  useRotateTableToken,
+  useTables,
+  useUpdateTable,
+} from '#/hooks/use-tables'
 import type { RestaurantTable } from '#/lib/api/master-data'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { searchSchema, tableSchema } from '../store-settings.schema'
+import type {
+  SearchValues,
+  TableFormValues,
+  TableValues,
+} from '../store-settings.schema'
 
 const settingsRoute = getRouteApi('/settings')
 const tablesRoute = getRouteApi('/settings/tables/')
 const PAGE_SIZE = 12
+const tableSearchSchema = searchSchema(120)
+const emptyTable: TableFormValues = {
+  code: '',
+  name: '',
+  sortOrder: '0',
+  isActive: true,
+}
 
 export function TablesPage() {
   const { session } = settingsRoute.useRouteContext()
   const tenantId = session.user.tenantId
   const search = tablesRoute.useSearch()
   const navigate = tablesRoute.useNavigate()
-  const queryClient = useQueryClient()
-  const [searchDraft, setSearchDraft] = useState(search.search)
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<RestaurantTable | null>(null)
-  const [form, setForm] = useState({ code: '', name: '', sortOrder: '0' })
-  const input = {
+  const searchForm = useForm<SearchValues>({
+    resolver: zodResolver(tableSearchSchema),
+    defaultValues: { search: search.search },
+  })
+  const form = useForm<TableFormValues, unknown, TableValues>({
+    resolver: zodResolver(tableSchema),
+    mode: 'onTouched',
+    defaultValues: emptyTable,
+  })
+  const { errors } = form.formState
+  const tables = useTables(tenantId, {
     page: search.page,
     limit: PAGE_SIZE,
     search: search.search || undefined,
-  }
-  const tables = useQuery({
-    queryKey: masterDataKeys.tables(tenantId, input),
-    queryFn: () => listTables(input),
   })
-  const invalidate = () =>
-    queryClient.invalidateQueries({
-      queryKey: [...masterDataKeys.all(tenantId), 'tables'],
-    })
-  const create = useMutation({
-    mutationFn: () =>
-      createTable({
-        code: form.code,
-        name: form.name,
-        sortOrder: Number(form.sortOrder),
-        isActive: true,
-      }),
-    onSuccess: async () => {
-      await invalidate()
-      setOpen(false)
-      setForm({ code: '', name: '', sortOrder: '0' })
-      toast.success('Meja berhasil ditambahkan.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Meja gagal ditambahkan.')),
-  })
-  const update = useMutation({
-    mutationFn: () =>
-      updateTable(selected!.id, {
-        code: form.code,
-        name: form.name,
-        sortOrder: Number(form.sortOrder),
-        isActive: selected!.isActive,
-      }),
-    onSuccess: async () => {
-      await invalidate()
-      setSelected(null)
-      toast.success('Meja berhasil diperbarui.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Meja gagal diperbarui.')),
-  })
-  const rotate = useMutation({
-    mutationFn: rotateTableToken,
-    onSuccess: async (table) => {
-      await invalidate()
-      setSelected(table)
-      toast.success('Token QR berhasil dirotasi.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Token QR gagal dirotasi.')),
-  })
+  const create = useCreateTable(tenantId)
+  const update = useUpdateTable(tenantId)
+  const rotate = useRotateTableToken(tenantId)
   const openTable = (table: RestaurantTable) => {
     setSelected(table)
-    setForm({
+    form.reset({
       code: table.code,
       name: table.name,
       sortOrder: String(table.sortOrder),
+      isActive: table.isActive,
     })
   }
   const openCreate = () => {
-    setForm({ code: '', name: '', sortOrder: '0' })
+    form.reset(emptyTable)
     setOpen(true)
   }
-  const submitSearch = (event: FormEvent) => {
-    event.preventDefault()
+  const submitCreate = form.handleSubmit((values) =>
+    create.mutate(values, {
+      onSuccess: () => {
+        setOpen(false)
+        toast.success('Meja berhasil ditambahkan.')
+      },
+      onError: (error) =>
+        toast.error(apiErrorMessage(error, 'Meja gagal ditambahkan.')),
+    }),
+  )
+  const submitUpdate = form.handleSubmit((values) => {
+    if (!selected) return
+    update.mutate(
+      { id: selected.id, ...values },
+      {
+        onSuccess: () => {
+          setSelected(null)
+          toast.success('Meja berhasil diperbarui.')
+        },
+        onError: (error) =>
+          toast.error(apiErrorMessage(error, 'Meja gagal diperbarui.')),
+      },
+    )
+  })
+  const submitSearch = searchForm.handleSubmit((values) => {
     void navigate({
-      search: { page: 1, search: searchDraft.trim() },
+      search: { page: 1, search: values.search.trim() },
     })
-  }
+  })
 
   return (
     <section className="py-2 sm:py-5">
@@ -131,6 +127,7 @@ export function TablesPage() {
       <Card className="mt-7">
         <CardContent>
           <form
+            noValidate
             onSubmit={submitSearch}
             className="flex flex-col gap-3 sm:flex-row"
           >
@@ -138,8 +135,8 @@ export function TablesPage() {
               aria-label="Cari meja"
               leadingIcon={<Search />}
               placeholder="Cari kode atau nama meja"
-              value={searchDraft}
-              onChange={(event) => setSearchDraft(event.target.value)}
+              error={searchForm.formState.errors.search?.message}
+              {...searchForm.register('search')}
             />
             <Button type="submit" size="sm">
               Cari
@@ -217,35 +214,17 @@ export function TablesPage() {
       </div>
 
       {tables.data && tables.data.meta.total > PAGE_SIZE ? (
-        <div className="mt-5 flex justify-end gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={search.page <= 1}
-            onClick={() =>
-              void navigate({
-                search: (current) => ({
-                  ...current,
-                  page: Math.max(1, current.page - 1),
-                }),
-              })
-            }
-          >
-            Sebelumnya
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={search.page * PAGE_SIZE >= tables.data.meta.total}
-            onClick={() =>
-              void navigate({
-                search: (current) => ({ ...current, page: current.page + 1 }),
-              })
-            }
-          >
-            Berikutnya
-          </Button>
-        </div>
+        <TablePagination
+          className="mt-5 border-t-0 px-0"
+          currentPage={search.page}
+          totalPages={Math.ceil(tables.data.meta.total / PAGE_SIZE)}
+          totalItems={tables.data.meta.total}
+          pageSize={PAGE_SIZE}
+          onPageChange={(page) =>
+            void navigate({ search: (current) => ({ ...current, page }) })
+          }
+          itemLabel="meja"
+        />
       ) : null}
 
       <Modal
@@ -258,49 +237,40 @@ export function TablesPage() {
               Batal
             </Button>
             <Button
-              disabled={!form.code.trim() || !form.name.trim()}
+              type="submit"
+              form="create-table-form"
               loading={create.isPending}
-              onClick={() => create.mutate()}
             >
               Simpan
             </Button>
           </>
         }
       >
-        <div className="space-y-4">
+        <form
+          id="create-table-form"
+          noValidate
+          onSubmit={submitCreate}
+          className="space-y-4"
+        >
           <InputField
             label="Kode meja"
-            required
-            maxLength={40}
             placeholder="M01"
-            value={form.code}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, code: event.target.value }))
-            }
+            error={errors.code?.message}
+            {...form.register('code')}
           />
           <InputField
             label="Nama meja"
-            required
-            maxLength={120}
             placeholder="Meja 01"
-            value={form.name}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, name: event.target.value }))
-            }
+            error={errors.name?.message}
+            {...form.register('name')}
           />
           <InputField
             label="Urutan"
             type="number"
-            min={0}
-            value={form.sortOrder}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                sortOrder: event.target.value,
-              }))
-            }
+            error={errors.sortOrder?.message}
+            {...form.register('sortOrder')}
           />
-        </div>
+        </form>
       </Modal>
 
       <Modal
@@ -313,7 +283,11 @@ export function TablesPage() {
             <Button variant="outline" onClick={() => setSelected(null)}>
               Tutup
             </Button>
-            <Button loading={update.isPending} onClick={() => update.mutate()}>
+            <Button
+              type="submit"
+              form="edit-table-form"
+              loading={update.isPending}
+            >
               Simpan
             </Button>
           </>
@@ -332,56 +306,33 @@ export function TablesPage() {
             <p className="break-all text-center text-[11px] text-muted-foreground">
               {selected.orderingUrl}
             </p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <form
+              id="edit-table-form"
+              noValidate
+              onSubmit={submitUpdate}
+              className="grid gap-4 sm:grid-cols-2"
+            >
               <InputField
                 label="Kode meja"
-                required
-                value={form.code}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    code: event.target.value,
-                  }))
-                }
+                error={errors.code?.message}
+                {...form.register('code')}
               />
               <InputField
                 label="Nama meja"
-                required
-                value={form.name}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    name: event.target.value,
-                  }))
-                }
+                error={errors.name?.message}
+                {...form.register('name')}
               />
               <InputField
                 label="Urutan"
                 type="number"
-                min={0}
-                value={form.sortOrder}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    sortOrder: event.target.value,
-                  }))
-                }
+                error={errors.sortOrder?.message}
+                {...form.register('sortOrder')}
               />
               <label className="flex items-center gap-3 self-end pb-3 text-[13px]">
-                <input
-                  type="checkbox"
-                  checked={selected.isActive}
-                  onChange={(event) =>
-                    setSelected((current) =>
-                      current
-                        ? { ...current, isActive: event.target.checked }
-                        : current,
-                    )
-                  }
-                />
+                <input type="checkbox" {...form.register('isActive')} />
                 Meja aktif
               </label>
-            </div>
+            </form>
             <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
@@ -403,7 +354,19 @@ export function TablesPage() {
                 size="sm"
                 variant="outline"
                 loading={rotate.isPending}
-                onClick={() => rotate.mutate(selected.id)}
+                onClick={() =>
+                  rotate.mutate(selected.id, {
+                    onSuccess: (table) => {
+                      setSelected(table)
+                      form.setValue('isActive', table.isActive)
+                      toast.success('Token QR berhasil dirotasi.')
+                    },
+                    onError: (error) =>
+                      toast.error(
+                        apiErrorMessage(error, 'Token QR gagal dirotasi.'),
+                      ),
+                  })
+                }
               >
                 Rotasi token QR
               </Button>

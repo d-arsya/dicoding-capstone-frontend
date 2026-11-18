@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { ImageUp, Store } from 'lucide-react'
 import { toast } from 'sonner'
@@ -10,88 +9,64 @@ import { FeedbackState } from '#/components/ui/feedback-state'
 import { InputField } from '#/components/ui/input'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
-  getRestaurantConfig,
-  masterDataKeys,
-  removeQrisImage,
-  replaceQrisImage,
-  updateRestaurantConfig,
-} from '#/lib/api/master-data'
+  useRemoveQrisImage,
+  useReplaceQrisImage,
+  useRestaurantConfig,
+  useUpdateRestaurantConfig,
+} from '#/hooks/use-restaurant'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { restaurantConfigSchema } from '../store-settings.schema'
+import type {
+  RestaurantConfigFormValues,
+  RestaurantConfigValues,
+} from '../store-settings.schema'
 
 const settingsRoute = getRouteApi('/settings')
-
-interface ConfigForm {
-  name: string
-  city: string
-  timezone: string
-  qrBaseUrl: string
-  orderExpiryMinutes: string
-}
 
 export function RestaurantSettingsPage() {
   const { session } = settingsRoute.useRouteContext()
   const tenantId = session.user.tenantId
-  const queryClient = useQueryClient()
-  const config = useQuery({
-    queryKey: masterDataKeys.restaurant(tenantId),
-    queryFn: getRestaurantConfig,
-  })
-  const [form, setForm] = useState<ConfigForm>({
-    name: '',
-    city: '',
-    timezone: 'Asia/Jakarta',
-    qrBaseUrl: '',
-    orderExpiryMinutes: '15',
-  })
-
-  useEffect(() => {
-    if (!config.data) return
-    setForm({
-      name: config.data.name,
-      city: config.data.city,
-      timezone: config.data.timezone,
-      qrBaseUrl: config.data.qrBaseUrl,
-      orderExpiryMinutes: String(config.data.orderExpiryMinutes),
-    })
-  }, [config.data])
-
-  const refresh = () =>
-    queryClient.invalidateQueries({
-      queryKey: masterDataKeys.restaurant(tenantId),
-    })
-  const save = useMutation({
-    mutationFn: () =>
-      updateRestaurantConfig({
-        ...form,
-        orderExpiryMinutes: Number(form.orderExpiryMinutes),
-      }),
-    onSuccess: async () => {
-      await refresh()
-      toast.success('Konfigurasi restoran disimpan.')
+  const config = useRestaurantConfig(tenantId)
+  const form = useForm<
+    RestaurantConfigFormValues,
+    unknown,
+    RestaurantConfigValues
+  >({
+    resolver: zodResolver(restaurantConfigSchema),
+    mode: 'onTouched',
+    defaultValues: {
+      name: '',
+      city: '',
+      timezone: 'Asia/Jakarta',
+      qrBaseUrl: '',
+      orderExpiryMinutes: '15',
     },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Konfigurasi gagal disimpan.')),
+    ...(config.data && {
+      values: {
+        name: config.data.name,
+        city: config.data.city,
+        timezone: config.data.timezone,
+        qrBaseUrl: config.data.qrBaseUrl,
+        orderExpiryMinutes: String(config.data.orderExpiryMinutes),
+      },
+    }),
   })
-  const qris = useMutation({
-    mutationFn: replaceQrisImage,
-    onSuccess: async () => {
-      await refresh()
-      toast.success('QRIS berhasil diperbarui.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'QRIS gagal diperbarui.')),
-  })
-  const removeQris = useMutation({
-    mutationFn: removeQrisImage,
-    onSuccess: async () => {
-      await refresh()
-      toast.success('QRIS dinonaktifkan.')
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'QRIS gagal dihapus.')),
-  })
+  const { errors } = form.formState
+  const save = useUpdateRestaurantConfig(tenantId)
+  const qris = useReplaceQrisImage(tenantId)
+  const removeQris = useRemoveQrisImage(tenantId)
 
-  if (config.isPending) return <RestaurantLoading />
+  if (config.isPending) {
+    return (
+      <div className="space-y-5 py-5">
+        <Skeleton className="h-10 w-72" />
+        <div className="grid gap-5 xl:grid-cols-2">
+          <Skeleton className="h-96" />
+          <Skeleton className="h-96" />
+        </div>
+      </div>
+    )
+  }
   if (config.isError) {
     return (
       <FeedbackState
@@ -110,10 +85,13 @@ export function RestaurantSettingsPage() {
     )
   }
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    save.mutate()
-  }
+  const submit = form.handleSubmit((values) =>
+    save.mutate(values, {
+      onSuccess: () => toast.success('Konfigurasi restoran disimpan.'),
+      onError: (error) =>
+        toast.error(apiErrorMessage(error, 'Konfigurasi gagal disimpan.')),
+    }),
+  )
 
   return (
     <section className="py-2 sm:py-5">
@@ -128,74 +106,44 @@ export function RestaurantSettingsPage() {
       <div className="mt-7 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.6fr)]">
         <Card>
           <CardContent>
-            <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
+            <form
+              noValidate
+              onSubmit={submit}
+              className="grid gap-4 md:grid-cols-2"
+            >
               <InputField
                 id="restaurant-name"
                 label="Nama restoran"
-                required
-                maxLength={120}
-                value={form.name}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    name: event.target.value,
-                  }))
-                }
+                error={errors.name?.message}
+                {...form.register('name')}
               />
               <InputField
                 id="restaurant-city"
                 label="Kota"
-                required
-                maxLength={120}
-                value={form.city}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    city: event.target.value,
-                  }))
-                }
+                error={errors.city?.message}
+                {...form.register('city')}
               />
               <InputField
                 id="restaurant-timezone"
                 label="Zona waktu IANA"
-                required
-                value={form.timezone}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    timezone: event.target.value,
-                  }))
-                }
+                error={errors.timezone?.message}
+                {...form.register('timezone')}
               />
               <InputField
                 id="order-expiry"
                 label="Batas pembayaran order (menit)"
                 type="number"
-                min={5}
-                max={120}
-                required
-                value={form.orderExpiryMinutes}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    orderExpiryMinutes: event.target.value,
-                  }))
-                }
+                error={errors.orderExpiryMinutes?.message}
+                {...form.register('orderExpiryMinutes')}
               />
               <div className="md:col-span-2">
                 <InputField
                   id="qr-base-url"
                   label="URL dasar QR meja"
                   type="url"
-                  required
                   helperText="Token meja akan ditambahkan di akhir URL ini."
-                  value={form.qrBaseUrl}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      qrBaseUrl: event.target.value,
-                    }))
-                  }
+                  error={errors.qrBaseUrl?.message}
+                  {...form.register('qrBaseUrl')}
                 />
               </div>
               <div className="md:col-span-2 flex justify-end">
@@ -252,7 +200,14 @@ export function RestaurantSettingsPage() {
                       toast.error('Ukuran gambar QRIS maksimal 5 MB.')
                       return
                     }
-                    qris.mutate(file)
+                    qris.mutate(file, {
+                      onSuccess: () =>
+                        toast.success('QRIS berhasil diperbarui.'),
+                      onError: (error) =>
+                        toast.error(
+                          apiErrorMessage(error, 'QRIS gagal diperbarui.'),
+                        ),
+                    })
                     event.target.value = ''
                   }}
                 />
@@ -262,7 +217,15 @@ export function RestaurantSettingsPage() {
                   size="sm"
                   variant="outline"
                   loading={removeQris.isPending}
-                  onClick={() => removeQris.mutate()}
+                  onClick={() =>
+                    removeQris.mutate(undefined, {
+                      onSuccess: () => toast.success('QRIS dinonaktifkan.'),
+                      onError: (error) =>
+                        toast.error(
+                          apiErrorMessage(error, 'QRIS gagal dihapus.'),
+                        ),
+                    })
+                  }
                 >
                   Hapus QRIS
                 </Button>
@@ -272,17 +235,5 @@ export function RestaurantSettingsPage() {
         </Card>
       </div>
     </section>
-  )
-}
-
-function RestaurantLoading() {
-  return (
-    <div className="space-y-5 py-5">
-      <Skeleton className="h-10 w-72" />
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Skeleton className="h-96" />
-        <Skeleton className="h-96" />
-      </div>
-    </div>
   )
 }

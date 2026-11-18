@@ -62,16 +62,24 @@ export const masterDataKeys = {
   all: (tenantId: string) => ['tenant', tenantId, 'master-data'] as const,
   restaurant: (tenantId: string) =>
     [...masterDataKeys.all(tenantId), 'restaurant'] as const,
+  taxLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'taxes'] as const,
   taxes: (tenantId: string, input: Pick<ListInput, 'page' | 'limit'>) =>
-    [...masterDataKeys.all(tenantId), 'taxes', input] as const,
+    [...masterDataKeys.taxLists(tenantId), input] as const,
+  categoryLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'categories'] as const,
   categories: (tenantId: string, input: ListInput) =>
-    [...masterDataKeys.all(tenantId), 'categories', input] as const,
+    [...masterDataKeys.categoryLists(tenantId), input] as const,
+  menuLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'menus'] as const,
   menus: (tenantId: string, input: MenuListInput) =>
-    [...masterDataKeys.all(tenantId), 'menus', input] as const,
+    [...masterDataKeys.menuLists(tenantId), input] as const,
   menu: (tenantId: string, id: string) =>
     [...masterDataKeys.all(tenantId), 'menu', id] as const,
+  tableLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'tables'] as const,
   tables: (tenantId: string, input: ListInput) =>
-    [...masterDataKeys.all(tenantId), 'tables', input] as const,
+    [...masterDataKeys.tableLists(tenantId), input] as const,
 }
 
 export async function getRestaurantConfig() {
