@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { StockOpnameDetailPage } from '#/features/inventory/stock-opname-api-pages'
+import { StockOpnameSheetPage } from '#/features/inventory/stock-opname-sheet-page'
 
 export const Route = createFileRoute('/inventory/stock-opname/$opnameId')({
   component: SheetRoute,
@@ -7,5 +7,5 @@ export const Route = createFileRoute('/inventory/stock-opname/$opnameId')({
 
 function SheetRoute() {
   const { opnameId } = Route.useParams()
-  return <StockOpnameDetailPage id={opnameId} />
+  return <StockOpnameSheetPage id={opnameId} />
 }

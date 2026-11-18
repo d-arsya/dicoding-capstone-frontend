@@ -7,6 +7,7 @@ interface MoneyInputProps {
   id?: string
   'aria-label'?: string
   invalid?: boolean
+  disabled?: boolean | undefined
   /** `sm` is the 40px height used inside table rows. */
   size?: 'md' | 'sm'
   /** Text before the amount, e.g. `Rp` or `+ Rp`. */
@@ -21,6 +22,7 @@ function MoneyInput({
   id,
   'aria-label': ariaLabel,
   invalid = false,
+  disabled,
   size = 'md',
   prefix = 'Rp',
   className,
@@ -40,6 +42,7 @@ function MoneyInput({
         id={id}
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
+        disabled={disabled}
         inputMode="numeric"
         autoComplete="off"
         placeholder="0"

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
-import { PurchaseDetailPage } from '#/features/inventory/api-pages'
+import { PurchaseDetailPage } from '#/features/inventory/purchase-detail-page'
 
 const purchaseDetailSearchSchema = z.object({
   /** Shows the "Purchase saved" toast on arrival. */

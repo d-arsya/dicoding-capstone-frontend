@@ -89,13 +89,20 @@ export interface ListResult<T> {
 }
 
 export const inventoryKeys = {
-  all: (tenantId: string) => ['tenant', tenantId, 'inventory'] as const,
+  /** Every cached query of the tenant, not only inventory. */
+  tenant: (tenantId: string) => ['tenant', tenantId] as const,
+  all: (tenantId: string) =>
+    [...inventoryKeys.tenant(tenantId), 'inventory'] as const,
+  ingredientLists: (tenantId: string) =>
+    [...inventoryKeys.all(tenantId), 'ingredients'] as const,
   ingredients: (tenantId: string, input: IngredientListInput) =>
-    [...inventoryKeys.all(tenantId), 'ingredients', input] as const,
+    [...inventoryKeys.ingredientLists(tenantId), input] as const,
   ingredient: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'ingredient', id] as const,
+  purchaseLists: (tenantId: string) =>
+    [...inventoryKeys.all(tenantId), 'purchases'] as const,
   purchases: (tenantId: string, input: PurchaseListInput) =>
-    [...inventoryKeys.all(tenantId), 'purchases', input] as const,
+    [...inventoryKeys.purchaseLists(tenantId), input] as const,
   purchase: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'purchase', id] as const,
   batches: (tenantId: string, input: StockBatchListInput) =>
@@ -104,8 +111,10 @@ export const inventoryKeys = {
     [...inventoryKeys.all(tenantId), 'ledger', input] as const,
   recipe: (tenantId: string, menuItemId: string) =>
     [...inventoryKeys.all(tenantId), 'recipe', menuItemId] as const,
+  opnameLists: (tenantId: string) =>
+    [...inventoryKeys.all(tenantId), 'stock-opnames'] as const,
   opnames: (tenantId: string, input: StockOpnameListInput) =>
-    [...inventoryKeys.all(tenantId), 'stock-opnames', input] as const,
+    [...inventoryKeys.opnameLists(tenantId), input] as const,
   opname: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'stock-opname', id] as const,
 }

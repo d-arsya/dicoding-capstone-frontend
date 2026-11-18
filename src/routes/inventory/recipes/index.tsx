@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { RecipesPage } from '#/features/inventory/api-pages'
+import { RecipesPage } from '#/features/inventory/recipes-page'
 import { requireRole } from '#/lib/auth/tenant-route-guards'
 
 export const Route = createFileRoute('/inventory/recipes/')({
