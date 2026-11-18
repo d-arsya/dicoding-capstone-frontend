@@ -38,6 +38,9 @@ export const cashierOrderKeys = {
     [...cashierOrderKeys.all(tenantId), 'list', input] as const,
   detail: (tenantId: string, id: string) =>
     [...cashierOrderKeys.all(tenantId), 'detail', id] as const,
+  /** Outside `all` so queue invalidations do not refetch an open receipt. */
+  receipt: (tenantId: string, orderId: string) =>
+    ['tenant', tenantId, 'cashier-receipt', orderId] as const,
 }
 
 export type AdditionalOrderInput = BodyOf<

@@ -6,6 +6,7 @@ import { cn } from '#/lib/utils'
 interface DropdownOption {
   label: string
   value: string
+  disabled?: boolean
 }
 
 interface DropdownFieldProps {
@@ -93,7 +94,8 @@ function DropdownField({
                 <Select.Item
                   key={option.value}
                   value={option.value}
-                  className="grid cursor-default grid-cols-[20px_1fr] items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-[12px] outline-none data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground"
+                  disabled={option.disabled ?? false}
+                  className="grid cursor-default grid-cols-[20px_1fr] items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-[12px] outline-none data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground"
                 >
                   <Select.ItemIndicator>
                     <Check aria-hidden="true" className="size-4" />

@@ -1,58 +1,27 @@
 import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Banknote,
-  CheckCircle2,
-  Eye,
-  QrCode,
-  RefreshCw,
-  Utensils,
-  XCircle,
-} from 'lucide-react'
+import { Banknote, QrCode, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
-import { TextareaField } from '#/components/ui/input'
 import { Skeleton } from '#/components/ui/skeleton'
-import { CashierShiftPanel } from './cashier-shift-panel'
-import { CashierOrderTools } from './cashier-order-tools'
+import { useCurrentShift } from '#/hooks/use-cashier-operations'
 import {
-  accessPaymentProof,
-  acceptPaymentProof,
-  cashierOrderKeys,
-  confirmCashPayment,
-  getCashierOrder,
-  getStaffRealtimeCredentials,
-  listCashierOrders,
-  rejectPaymentProof,
-  transitionOrder,
-} from '#/lib/api/cashier-orders'
-import {
-  cashierOperationKeys,
-  clearOperationKey,
-  closeShift,
-  getCurrentShift,
-  openShift,
-  stableOperationKey,
-} from '#/lib/api/cashier-operations'
-import type {
-  CashierOrder,
-  CashierOrderDetail,
-  ProofRejectInput,
-  TransitionInput,
-} from '#/lib/api/cashier-orders'
+  useAcceptPaymentProof,
+  useCashierOrder,
+  useCashierOrders,
+  useCashierRealtime,
+  useConfirmCashPayment,
+  useRejectPaymentProof,
+  useTransitionOrder,
+} from '#/hooks/use-cashier-orders'
+import type { CashierOrder } from '#/lib/api/cashier-orders'
 import { apiErrorMessage } from '#/lib/api/errors'
-
-import { useRealtimeInvalidation } from '#/lib/realtime/use-realtime-invalidation'
-
-const rupiah = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  maximumFractionDigits: 0,
-})
+import { formatTime, rupiah } from './cashier-format'
+import { CashierShiftPanel } from './components/cashier-shift-panel'
+import { OrderDetailPanel } from './components/order-detail-panel'
+import { StatusBadge } from './components/status-badge'
 
 const queues = [
   { value: 'payment', label: 'Menunggu pembayaran' },
@@ -62,119 +31,43 @@ const queues = [
 
 type Queue = (typeof queues)[number]['value']
 
+const actionFeedback = {
+  onSuccess: () => toast.success('Perubahan pesanan tersimpan.'),
+  onError: (error: Error) =>
+    toast.error(apiErrorMessage(error, 'Perubahan belum tersimpan.')),
+}
+
+type CashierOrdersPageProps = {
+  tenantId: string
+  tenantName: string
+  displayName: string
+}
+
 export function CashierOrdersPage({
   tenantId,
   tenantName,
   displayName,
-}: {
-  tenantId: string
-  tenantName: string
-  displayName: string
-}) {
-  const queryClient = useQueryClient()
+}: CashierOrdersPageProps) {
   const [queue, setQueue] = useState<Queue>('active')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const shift = useQuery({
-    queryKey: cashierOperationKeys.shift(tenantId),
-    queryFn: getCurrentShift,
-    refetchInterval: 10_000,
-    retry: 1,
-  })
-  const orders = useQuery({
-    queryKey: cashierOrderKeys.list(tenantId, { queue, page: 1, limit: 50 }),
-    queryFn: () => listCashierOrders({ queue, page: 1, limit: 50 }),
-    refetchInterval: 10_000,
-    retry: 1,
-  })
+  const shift = useCurrentShift(tenantId)
+  const orders = useCashierOrders(tenantId, { queue, page: 1, limit: 50 })
   const activeOrderId =
     selectedId && orders.data?.items.some((order) => order.id === selectedId)
       ? selectedId
       : (orders.data?.items[0]?.id ?? null)
-  const selected = useQuery({
-    queryKey: cashierOrderKeys.detail(tenantId, activeOrderId ?? ''),
-    queryFn: () => getCashierOrder(activeOrderId!),
-    enabled: Boolean(activeOrderId),
-    retry: 1,
-  })
-  useRealtimeInvalidation({
-    connectionKey: tenantId,
-    getCredentials: getStaffRealtimeCredentials,
-    queryKeys: [
-      cashierOrderKeys.all(tenantId),
-      cashierOperationKeys.shift(tenantId),
-    ],
-  })
-  const action = useMutation({
-    mutationFn: async (input: CashierAction) => {
-      if (input.type === 'cash') {
-        return confirmCashPayment(input.orderId, input.idempotencyKey)
-      }
-      if (input.type === 'accept') {
-        return acceptPaymentProof(
-          input.orderId,
-          input.attemptId,
-          { externalVerificationConfirmed: true },
-          input.idempotencyKey,
-        )
-      }
-      if (input.type === 'reject') {
-        return rejectPaymentProof(
-          input.orderId,
-          input.attemptId,
-          input.payload,
-          input.idempotencyKey,
-        )
-      }
-      return transitionOrder(
-        input.orderId,
-        { status: input.status },
-        input.idempotencyKey,
-      )
-    },
-    onSuccess: (_data, input) => {
-      clearOperationKey(actionStorageKey(input))
-      toast.success('Perubahan pesanan tersimpan.')
-      void queryClient.invalidateQueries({
-        queryKey: cashierOrderKeys.all(tenantId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: cashierOperationKeys.shift(tenantId),
-      })
-    },
-    onError: (error) => {
-      toast.error(apiErrorMessage(error, 'Perubahan belum tersimpan.'))
-    },
-  })
-  const shiftAction = useMutation({
-    mutationFn: (
-      input:
-        | { type: 'open'; amount: number }
-        | { type: 'close'; amount: number; shiftId: string },
-    ) =>
-      input.type === 'open'
-        ? openShift(
-            input.amount,
-            stableOperationKey(`shift-open:${input.amount}`),
-          )
-        : closeShift(
-            input.shiftId,
-            input.amount,
-            stableOperationKey(`shift-close:${input.shiftId}:${input.amount}`),
-          ),
-    onSuccess: (_data, input) => {
-      clearOperationKey(
-        input.type === 'open'
-          ? `shift-open:${input.amount}`
-          : `shift-close:${input.shiftId}:${input.amount}`,
-      )
-      toast.success(input.type === 'open' ? 'Shift dibuka.' : 'Shift ditutup.')
-      void queryClient.invalidateQueries({
-        queryKey: cashierOperationKeys.shift(tenantId),
-      })
-    },
-    onError: (error) =>
-      toast.error(apiErrorMessage(error, 'Shift belum dapat disimpan.')),
-  })
+  const selected = useCashierOrder(tenantId, activeOrderId)
+  useCashierRealtime(tenantId)
+  // Kept on the page so their toasts survive the detail panel unmounting.
+  const confirmCash = useConfirmCashPayment(tenantId)
+  const acceptProof = useAcceptPaymentProof(tenantId)
+  const rejectProof = useRejectPaymentProof(tenantId)
+  const transition = useTransitionOrder(tenantId)
+  const actionPending =
+    confirmCash.isPending ||
+    acceptProof.isPending ||
+    rejectProof.isPending ||
+    transition.isPending
 
   return (
     <section className="space-y-5 py-2 sm:py-4">
@@ -232,20 +125,11 @@ export function CashierOrdersPage({
       </header>
 
       <CashierShiftPanel
+        tenantId={tenantId}
         shift={shift.data}
         loading={shift.isPending}
         error={shift.isError}
-        mutating={shiftAction.isPending}
         onRetry={() => void shift.refetch()}
-        onOpen={(amount) => shiftAction.mutate({ type: 'open', amount })}
-        onClose={(amount) => {
-          if (shift.data)
-            shiftAction.mutate({
-              type: 'close',
-              amount,
-              shiftId: shift.data.id,
-            })
-        }}
       />
 
       {orders.isPending ? <QueueLoading /> : null}
@@ -297,19 +181,16 @@ export function CashierOrdersPage({
             order={selected.data}
             loading={selected.isPending}
             error={selected.isError ? selected.error : null}
-            actionPending={action.isPending}
+            actionPending={actionPending}
             tenantId={tenantId}
             shiftOpen={!shift.isError && Boolean(shift.data)}
             onRetry={() => void selected.refetch()}
-            onAction={(input) => action.mutate(input)}
-            onChanged={() => {
-              void queryClient.invalidateQueries({
-                queryKey: cashierOrderKeys.all(tenantId),
-              })
-              void queryClient.invalidateQueries({
-                queryKey: cashierOperationKeys.shift(tenantId),
-              })
-            }}
+            onConfirmCash={(orderId) =>
+              confirmCash.mutate(orderId, actionFeedback)
+            }
+            onAcceptProof={(input) => acceptProof.mutate(input, actionFeedback)}
+            onRejectProof={(input) => rejectProof.mutate(input, actionFeedback)}
+            onTransition={(input) => transition.mutate(input, actionFeedback)}
           />
         </div>
       ) : null}
@@ -317,45 +198,13 @@ export function CashierOrdersPage({
   )
 }
 
-type CashierAction =
-  | { type: 'cash'; orderId: string; idempotencyKey: string }
-  | {
-      type: 'accept'
-      orderId: string
-      attemptId: string
-      idempotencyKey: string
-    }
-  | {
-      type: 'reject'
-      orderId: string
-      attemptId: string
-      payload: ProofRejectInput
-      idempotencyKey: string
-    }
-  | {
-      type: 'transition'
-      orderId: string
-      status: TransitionInput['status']
-      idempotencyKey: string
-    }
-
-function actionStorageKey(input: CashierAction) {
-  if (input.type === 'accept')
-    return `proof-accept:${input.orderId}:${input.attemptId}`
-  if (input.type === 'reject')
-    return `proof-reject:${input.orderId}:${input.attemptId}`
-  return `${input.type}:${input.orderId}`
-}
-
-function QueueCard({
-  order,
-  selected,
-  onSelect,
-}: {
+type QueueCardProps = {
   order: CashierOrder
   selected: boolean
   onSelect: () => void
-}) {
+}
+
+function QueueCard({ order, selected, onSelect }: QueueCardProps) {
   return (
     <button
       type="button"
@@ -401,424 +250,6 @@ function QueueCard({
   )
 }
 
-function OrderDetailPanel({
-  order,
-  loading,
-  error,
-  actionPending,
-  tenantId,
-  shiftOpen,
-  onRetry,
-  onAction,
-  onChanged,
-}: {
-  order: CashierOrderDetail | undefined
-  loading: boolean
-  error: unknown
-  actionPending: boolean
-  tenantId: string
-  shiftOpen: boolean
-  onRetry: () => void
-  onAction: (input: CashierAction) => void
-  onChanged: () => void
-}) {
-  const [rejectionCode, setRejectionCode] =
-    useState<ProofRejectInput['rejectionCode']>('unreadable')
-  const [rejectionNote, setRejectionNote] = useState('')
-
-  if (loading) return <DetailLoading />
-  if (error) {
-    return (
-      <FeedbackState
-        variant="error"
-        title="Detail pesanan belum dapat dimuat"
-        description={apiErrorMessage(error, 'Coba muat ulang detail pesanan.')}
-        action={
-          <Button variant="outline" onClick={onRetry}>
-            Coba lagi
-          </Button>
-        }
-      />
-    )
-  }
-  if (!order) {
-    return (
-      <Card className="flex min-h-64 items-center justify-center p-6 text-center shadow-none">
-        <div>
-          <Utensils className="mx-auto size-7 text-muted-foreground" />
-          <p className="mt-3 text-[13px] font-semibold">Pilih pesanan</p>
-          <p className="mt-1 text-[12px] text-muted-foreground">
-            Detail dan aksi kasir akan tampil di sini.
-          </p>
-        </div>
-      </Card>
-    )
-  }
-
-  const pendingProof = order.proofAttempts.find(
-    (attempt) => attempt.status === 'pending_verification',
-  )
-  const canTransition =
-    order.status === 'paid' ||
-    order.status === 'processing' ||
-    order.status === 'ready'
-  const nextStatus: TransitionInput['status'] =
-    order.status === 'paid'
-      ? 'processing'
-      : order.status === 'processing'
-        ? 'ready'
-        : 'delivered'
-
-  return (
-    <Card className="h-fit overflow-hidden shadow-[var(--shadow-soft)] lg:sticky lg:top-5">
-      <div className="border-b border-border bg-primary-soft p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold tracking-[0.12em] text-primary uppercase">
-              Detail pesanan
-            </p>
-            <h2 className="mt-1 text-xl font-bold">{order.invoiceNumber}</h2>
-            <p className="mt-1 text-[12px] text-muted-foreground">
-              {order.tableName} · {order.tableCode}
-            </p>
-          </div>
-          <StatusBadge
-            status={order.status}
-            paymentStatus={order.paymentStatus}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-5 p-5">
-        <div className="grid grid-cols-2 gap-3">
-          <Fact label="Pelanggan" value={order.customerName || 'Tanpa nama'} />
-          <Fact label="Telepon" value={order.customerPhone} />
-          <Fact
-            label="Pembayaran"
-            value={order.paymentMethod === 'qris' ? 'QRIS' : 'Tunai'}
-          />
-          <Fact label="Total" value={rupiah.format(order.grandTotal)} />
-        </div>
-
-        <div className="divide-y divide-border rounded-2xl border border-border">
-          {order.items.map((item) => (
-            <div key={item.id} className="p-3">
-              <div className="flex justify-between gap-3 text-[13px]">
-                <span className="font-semibold">
-                  {item.quantity}× {item.menuName}
-                </span>
-                <span className="font-bold">
-                  {rupiah.format(item.lineTotal)}
-                </span>
-              </div>
-              {item.options.length > 0 ? (
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {item.options.map((option) => option.choiceName).join(' · ')}
-                </p>
-              ) : null}
-              {item.note ? (
-                <p className="mt-1 text-[11px] text-warning-foreground">
-                  Catatan: {item.note}
-                </p>
-              ) : null}
-            </div>
-          ))}
-        </div>
-
-        {order.paymentMethod === 'qris' && pendingProof ? (
-          <PaymentProofReview
-            order={order}
-            attemptId={pendingProof.id}
-            rejectionCode={rejectionCode}
-            rejectionNote={rejectionNote}
-            disabled={actionPending}
-            settlementDisabled={!shiftOpen}
-            onRejectionCodeChange={setRejectionCode}
-            onRejectionNoteChange={setRejectionNote}
-            onAction={onAction}
-          />
-        ) : null}
-
-        {order.paymentMethod === 'cash' &&
-        order.paymentStatus === 'pending_payment' ? (
-          <ActionPanel
-            title="Pembayaran tunai"
-            description="Pastikan customer sudah membayar ke kasir sebelum mengonfirmasi."
-          >
-            <Button
-              className="w-full"
-              loading={actionPending}
-              disabled={!shiftOpen}
-              onClick={() =>
-                onAction({
-                  type: 'cash',
-                  orderId: order.id,
-                  idempotencyKey: stableOperationKey(`cash:${order.id}`),
-                })
-              }
-            >
-              <CheckCircle2 /> Konfirmasi pembayaran tunai
-            </Button>
-          </ActionPanel>
-        ) : null}
-
-        <CashierOrderTools
-          tenantId={tenantId}
-          order={order}
-          shiftOpen={shiftOpen}
-          onChanged={onChanged}
-        />
-
-        {canTransition ? (
-          <ActionPanel
-            title="Proses pesanan"
-            description={`Aksi berikutnya: ${statusLabel(nextStatus)}.`}
-          >
-            <Button
-              className="w-full"
-              loading={actionPending}
-              onClick={() =>
-                onAction({
-                  type: 'transition',
-                  orderId: order.id,
-                  status: nextStatus,
-                  idempotencyKey: crypto.randomUUID(),
-                })
-              }
-            >
-              <Utensils /> Tandai {statusLabel(nextStatus)}
-            </Button>
-          </ActionPanel>
-        ) : null}
-      </div>
-    </Card>
-  )
-}
-
-function PaymentProofReview({
-  order,
-  attemptId,
-  rejectionCode,
-  rejectionNote,
-  disabled,
-  settlementDisabled,
-  onRejectionCodeChange,
-  onRejectionNoteChange,
-  onAction,
-}: {
-  order: CashierOrderDetail
-  attemptId: string
-  rejectionCode: ProofRejectInput['rejectionCode']
-  rejectionNote: string
-  disabled: boolean
-  settlementDisabled: boolean
-  onRejectionCodeChange: (value: ProofRejectInput['rejectionCode']) => void
-  onRejectionNoteChange: (value: string) => void
-  onAction: (input: CashierAction) => void
-}) {
-  const [proofUrl, setProofUrl] = useState<string | null>(null)
-  const [loadingProof, setLoadingProof] = useState(false)
-  const viewProof = async () => {
-    setLoadingProof(true)
-    try {
-      const result = await accessPaymentProof(order.id, attemptId)
-      setProofUrl(result.url)
-    } catch (error) {
-      toast.error(
-        apiErrorMessage(error, 'Bukti pembayaran belum dapat dibuka.'),
-      )
-    } finally {
-      setLoadingProof(false)
-    }
-  }
-  return (
-    <ActionPanel
-      title="Review bukti QRIS"
-      description="Periksa nominal dan penerima sebelum menerima bukti."
-    >
-      <Button
-        variant="outline"
-        className="w-full"
-        loading={loadingProof}
-        onClick={() => void viewProof()}
-      >
-        <Eye />{' '}
-        {proofUrl ? 'Buka ulang bukti pembayaran' : 'Buka bukti pembayaran'}
-      </Button>
-      {proofUrl ? (
-        <a
-          href={proofUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="block overflow-hidden rounded-xl border border-border bg-muted"
-        >
-          <img
-            src={proofUrl}
-            alt="Bukti pembayaran QRIS"
-            className="max-h-64 w-full object-contain"
-          />
-        </a>
-      ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Button
-          loading={disabled}
-          disabled={settlementDisabled}
-          onClick={() =>
-            onAction({
-              type: 'accept',
-              orderId: order.id,
-              attemptId,
-              idempotencyKey: stableOperationKey(
-                `proof-accept:${order.id}:${attemptId}`,
-              ),
-            })
-          }
-        >
-          <CheckCircle2 /> Terima bukti
-        </Button>
-        <Button
-          variant="outline"
-          loading={disabled}
-          onClick={() =>
-            onAction({
-              type: 'reject',
-              orderId: order.id,
-              attemptId,
-              payload: {
-                rejectionCode,
-                rejectionNote: rejectionNote || undefined,
-              },
-              idempotencyKey: stableOperationKey(
-                `proof-reject:${order.id}:${attemptId}`,
-              ),
-            })
-          }
-        >
-          <XCircle /> Tolak bukti
-        </Button>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-[12px] font-semibold">
-          Alasan penolakan
-          <select
-            className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-[12px] font-normal"
-            value={rejectionCode}
-            onChange={(event) =>
-              onRejectionCodeChange(
-                event.target.value as ProofRejectInput['rejectionCode'],
-              )
-            }
-          >
-            <option value="unreadable">Tidak terbaca</option>
-            <option value="amount_mismatch">Nominal tidak sesuai</option>
-            <option value="wrong_recipient">Penerima salah</option>
-            <option value="duplicate">Bukti duplikat</option>
-            <option value="other">Lainnya</option>
-          </select>
-        </label>
-        <TextareaField
-          label="Catatan (opsional)"
-          value={rejectionNote}
-          onChange={(event) => onRejectionNoteChange(event.target.value)}
-          placeholder="Jelaskan jika memilih alasan lainnya"
-          maxLength={200}
-        />
-      </div>
-    </ActionPanel>
-  )
-}
-
-function ActionPanel({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4">
-      <div>
-        <h3 className="text-[13px] font-bold">{title}</h3>
-        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-          {description}
-        </p>
-      </div>
-      {children}
-    </div>
-  )
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[10px] text-muted-foreground">{label}</p>
-      <p className="mt-1 truncate text-[12px] font-semibold">{value}</p>
-    </div>
-  )
-}
-
-function StatusBadge({
-  status,
-  paymentStatus,
-}: {
-  status: CashierOrder['status']
-  paymentStatus: CashierOrder['paymentStatus']
-}) {
-  const waiting =
-    paymentStatus === 'pending_verification' || status === 'pending_payment'
-  return (
-    <Badge
-      variant={
-        status === 'voided' || status === 'expired'
-          ? 'danger'
-          : waiting
-            ? 'warning'
-            : status === 'delivered'
-              ? 'success'
-              : 'info'
-      }
-    >
-      {waiting ? paymentLabel(paymentStatus) : statusLabel(status)}
-    </Badge>
-  )
-}
-
-function statusLabel(status: string) {
-  return (
-    {
-      paid: 'diproses',
-      processing: 'siap disajikan',
-      ready: 'selesai',
-      delivered: 'selesai',
-      expired: 'Kedaluwarsa',
-      voided: 'Dibatalkan',
-    }[status] ?? status
-  )
-}
-
-function paymentLabel(status: string) {
-  return (
-    {
-      pending_payment: 'Menunggu pembayaran',
-      pending_proof: 'Menunggu bukti',
-      pending_verification: 'Review QRIS',
-      rejected: 'Bukti ditolak',
-      paid: 'Lunas',
-      expired: 'Kedaluwarsa',
-      voided: 'Dibatalkan',
-    }[status] ?? status
-  )
-}
-
-function formatTime(value: string) {
-  return new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
-}
-
 function QueueLoading() {
   return (
     <div className="grid gap-3">
@@ -830,15 +261,5 @@ function QueueLoading() {
         </Card>
       ))}
     </div>
-  )
-}
-
-function DetailLoading() {
-  return (
-    <Card className="space-y-5 p-5 shadow-none">
-      <Skeleton className="h-6 w-36" />
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-40 w-full" />
-    </Card>
   )
 }

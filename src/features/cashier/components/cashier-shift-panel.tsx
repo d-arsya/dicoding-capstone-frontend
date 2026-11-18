@@ -1,42 +1,61 @@
 import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Banknote, Clock3, LockKeyhole } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { Modal } from '#/components/ui/modal'
 import { MoneyInput } from '#/components/ui/money-input'
+import { useCloseShift, useOpenShift } from '#/hooks/use-cashier-operations'
 import type { CashierShift } from '#/lib/api/cashier-operations'
+import { apiErrorMessage } from '#/lib/api/errors'
+import { rupiah } from '../cashier-format'
+import { shiftCashSchema } from '../cashier.schema'
+import type { ShiftCashValues } from '../cashier.schema'
 
-const rupiah = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  maximumFractionDigits: 0,
-})
-
-export function CashierShiftPanel({
-  shift,
-  loading,
-  error,
-  mutating,
-  onOpen,
-  onClose,
-  onRetry,
-}: {
+type CashierShiftPanelProps = {
+  tenantId: string
   shift: CashierShift | null | undefined
   loading: boolean
   error: boolean
-  mutating: boolean
-  onOpen: (openingCash: number) => void
-  onClose: (countedCash: number) => void
   onRetry: () => void
-}) {
+}
+
+export function CashierShiftPanel({
+  tenantId,
+  shift,
+  loading,
+  error,
+  onRetry,
+}: CashierShiftPanelProps) {
   const [mode, setMode] = useState<'open' | 'close' | null>(null)
-  const [amount, setAmount] = useState(0)
-  const submit = () => {
-    if (mode === 'open') onOpen(amount)
-    if (mode === 'close') onClose(amount)
-  }
+  const openShift = useOpenShift(tenantId)
+  const closeShift = useCloseShift(tenantId)
+  const form = useForm<ShiftCashValues>({
+    resolver: zodResolver(shiftCashSchema),
+    mode: 'onTouched',
+    defaultValues: { amount: 0 },
+  })
+  const amount = form.watch('amount')
+  const feedback = (message: string) => ({
+    onSuccess: () => toast.success(message),
+    onError: (mutationError: Error) =>
+      toast.error(
+        apiErrorMessage(mutationError, 'Shift belum dapat disimpan.'),
+      ),
+  })
+  const submit = form.handleSubmit((values) => {
+    if (mode === 'open')
+      openShift.mutate(values.amount, feedback('Shift dibuka.'))
+    if (mode === 'close' && shift)
+      closeShift.mutate(
+        { shiftId: shift.id, countedCash: values.amount },
+        feedback('Shift ditutup.'),
+      )
+  })
   const openModal = (next: 'open' | 'close') => {
-    setAmount(next === 'close' ? (shift?.expectedCash ?? 0) : 0)
+    form.reset({ amount: next === 'close' ? (shift?.expectedCash ?? 0) : 0 })
     setMode(next)
   }
   if (error) {
@@ -97,22 +116,47 @@ export function CashierShiftPanel({
             : 'Masukkan kas awal di laci, termasuk nol jika tidak ada modal awal.'
         }
         footer={
-          <Button loading={mutating} onClick={submit}>
+          <Button
+            type="submit"
+            form="cashier-shift-form"
+            loading={openShift.isPending || closeShift.isPending}
+          >
             {mode === 'close' ? 'Simpan hitungan dan tutup' : 'Mulai shift'}
           </Button>
         }
       >
-        <div>
-          <p className="mb-2 text-[11px] font-semibold text-muted-foreground">
+        <form id="cashier-shift-form" noValidate onSubmit={submit}>
+          <label
+            htmlFor="cashier-shift-amount"
+            className="mb-2 block text-[11px] font-semibold text-muted-foreground"
+          >
             {mode === 'close' ? 'Kas terhitung' : 'Kas awal'}
-          </p>
-          <MoneyInput value={amount} onChange={setAmount} />
+          </label>
+          <Controller
+            control={form.control}
+            name="amount"
+            render={({ field, fieldState }) => (
+              <>
+                <MoneyInput
+                  id="cashier-shift-amount"
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={Boolean(fieldState.error)}
+                />
+                {fieldState.error ? (
+                  <p className="mt-1.5 text-[11px] font-medium text-destructive">
+                    {fieldState.error.message}
+                  </p>
+                ) : null}
+              </>
+            )}
+          />
           {mode === 'close' ? (
             <p className="mt-3 text-[12px] text-muted-foreground">
               Selisih: {rupiah.format(amount - (shift?.expectedCash ?? 0))}
             </p>
           ) : null}
-        </div>
+        </form>
       </Modal>
     </>
   )
