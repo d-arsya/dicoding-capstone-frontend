@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Banknote,
   CheckCircle2,
   Clock3,
   Leaf,
-  LoaderCircle,
   QrCode,
   RefreshCw,
-  Upload,
   Utensils,
   Wifi,
   WifiOff,
@@ -19,45 +16,25 @@ import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
 import { Skeleton } from '#/components/ui/skeleton'
-import { clearPendingProof, loadPendingProof, savePendingProof } from './cart'
 import {
-  getPublicOrder,
-  getRealtimeCredentials,
-  publicOrderingKeys,
-  submitPaymentProof,
-} from '#/lib/api/public-ordering'
+  isOrderActive,
+  usePublicOrder,
+  usePublicOrderRealtime,
+  useSubmitPaymentProof,
+} from '#/hooks/use-public-ordering'
 import type { PublicOrder } from '#/lib/api/public-ordering'
 import { apiErrorMessage } from '#/lib/api/errors'
-import { useRealtimeInvalidation } from '#/lib/realtime/use-realtime-invalidation'
+import { QrisPayment } from './components/qris-payment'
+import { rupiah } from './customer-format'
 
-const rupiah = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  maximumFractionDigits: 0,
-})
+type OrderTrackingPageProps = { orderToken: string }
 
-const terminalStatuses = new Set<PublicOrder['status']>([
-  'delivered',
-  'expired',
-])
-
-export function OrderTrackingPage({ orderToken }: { orderToken: string }) {
+export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
   const [polling, setPolling] = useState(true)
   const [secondsLeft, setSecondsLeft] = useState(0)
   const expiryRefetched = useRef<string | null>(null)
-  const order = useQuery({
-    queryKey: publicOrderingKeys.order(orderToken),
-    queryFn: () => getPublicOrder(orderToken),
-    retry: 1,
-    refetchOnWindowFocus: true,
-    refetchInterval: (query) => {
-      const value = query.state.data
-      return polling && value && !terminalStatuses.has(value.status)
-        ? 10_000
-        : false
-    },
-  })
-  const active = Boolean(order.data && !terminalStatuses.has(order.data.status))
+  const order = usePublicOrder(orderToken, polling)
+  const active = isOrderActive(order.data)
 
   useEffect(() => {
     if (!order.data) return
@@ -81,26 +58,9 @@ export function OrderTrackingPage({ orderToken }: { orderToken: string }) {
   useEffect(() => {
     if (!active) setPolling(false)
   }, [active])
-  useRealtimeInvalidation({
-    connectionKey: orderToken,
-    enabled: active,
-    getCredentials: () => getRealtimeCredentials(orderToken),
-    queryKeys: [publicOrderingKeys.order(orderToken)],
-    onLiveChange: (live) => setPolling(!live),
-  })
+  usePublicOrderRealtime(orderToken, active, (live) => setPolling(!live))
 
-  const proof = useMutation({
-    mutationFn: async (file: File) => {
-      const pending = loadPendingProof(orderToken, file)
-      return submitPaymentProof(orderToken, file, pending, (attempt) =>
-        savePendingProof(orderToken, file, attempt),
-      )
-    },
-    onSuccess: () => {
-      clearPendingProof(orderToken)
-      void order.refetch()
-    },
-  })
+  const proof = useSubmitPaymentProof(orderToken)
 
   if (order.isPending) return <TrackingLoading />
   if (order.isError) {
@@ -276,131 +236,6 @@ export function OrderTrackingPage({ orderToken }: { orderToken: string }) {
   )
 }
 
-function QrisPayment({
-  order,
-  latestProof,
-  uploading,
-  error,
-  onFile,
-}: {
-  order: PublicOrder
-  latestProof: PublicOrder['proofAttempts'][number] | undefined
-  uploading: boolean
-  error: string | null
-  onFile: (file: File) => void
-}) {
-  const [fileError, setFileError] = useState<string | null>(null)
-  const canUpload =
-    order.paymentStatus === 'pending_proof' || order.canResubmitPaymentProof
-  return (
-    <Card className="p-5 shadow-none">
-      <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-          <QrCode aria-hidden="true" />
-        </span>
-        <span>
-          <h2 className="text-[15px] font-bold">Pembayaran QRIS</h2>
-          <p className="text-[11px] text-muted-foreground">
-            Bayar tepat {rupiah.format(order.grandTotal)}
-          </p>
-        </span>
-      </div>
-
-      {order.qris && canUpload ? (
-        <div className="mt-5 grid gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
-          <img
-            src={order.qris.qrisUrl}
-            alt="QRIS restoran"
-            className="mx-auto aspect-square w-44 rounded-2xl border border-border bg-white p-2"
-          />
-          <div>
-            <ol className="space-y-2 text-[12px] leading-5 text-muted-foreground">
-              <li>1. Scan QR dengan aplikasi pembayaran.</li>
-              <li>2. Masukkan total sesuai pesanan.</li>
-              <li>3. Simpan lalu unggah bukti pembayaran.</li>
-            </ol>
-            <label className="mt-4 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-foreground">
-              {uploading ? (
-                <LoaderCircle
-                  aria-hidden="true"
-                  className="size-4 animate-spin"
-                />
-              ) : (
-                <Upload aria-hidden="true" className="size-4" />
-              )}
-              {uploading ? 'Mengirim bukti…' : 'Pilih bukti pembayaran'}
-              <input
-                type="file"
-                className="sr-only"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={uploading}
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  event.target.value = ''
-                  if (!file) return
-                  if (
-                    !['image/jpeg', 'image/png', 'image/webp'].includes(
-                      file.type,
-                    ) ||
-                    file.size <= 0 ||
-                    file.size > 5 * 1024 * 1024
-                  ) {
-                    setFileError(
-                      'Gunakan berkas JPEG, PNG, atau WebP maksimal 5 MB.',
-                    )
-                    return
-                  }
-                  setFileError(null)
-                  onFile(file)
-                }}
-              />
-            </label>
-          </div>
-        </div>
-      ) : null}
-
-      {latestProof?.status === 'pending_verification' ? (
-        <Alert className="mt-4" variant="warning">
-          <Clock3 />
-          <AlertTitle>Bukti sedang diperiksa</AlertTitle>
-          <AlertDescription>
-            Kasir akan memverifikasi bukti sebelum pesanan diproses.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {latestProof?.status === 'accepted' ? (
-        <Alert className="mt-4" variant="success">
-          <CheckCircle2 />
-          <AlertTitle>Pembayaran diterima</AlertTitle>
-          <AlertDescription>
-            Pesanan sudah masuk ke proses restoran.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {latestProof?.status === 'rejected' ? (
-        <Alert className="mt-4" variant="danger">
-          <QrCode />
-          <AlertTitle>Bukti pembayaran ditolak</AlertTitle>
-          <AlertDescription>
-            {latestProof.rejectionNote ||
-              rejectionCopy(latestProof.rejectionCode)}
-            {order.canResubmitPaymentProof
-              ? ' Silakan unggah bukti yang benar.'
-              : ''}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {error || fileError ? (
-        <Alert className="mt-4" variant="danger">
-          <Upload />
-          <AlertTitle>Bukti belum terkirim</AlertTitle>
-          <AlertDescription>{error ?? fileError}</AlertDescription>
-        </Alert>
-      ) : null}
-    </Card>
-  )
-}
-
 function statusCopy(order: PublicOrder) {
   if (order.status === 'expired') {
     return {
@@ -499,15 +334,9 @@ function Fact({ label, value }: { label: string; value: string }) {
   )
 }
 
-function MoneyRow({
-  label,
-  value,
-  strong = false,
-}: {
-  label: string
-  value: number
-  strong?: boolean
-}) {
+type MoneyRowProps = { label: string; value: number; strong?: boolean }
+
+function MoneyRow({ label, value, strong = false }: MoneyRowProps) {
   return (
     <div
       className={`flex justify-between gap-3 ${strong ? 'text-[14px] font-bold' : ''}`}
@@ -526,19 +355,6 @@ function formatCountdown(seconds: number) {
   const minutes = Math.floor(seconds / 60)
   const remainder = seconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
-}
-
-function rejectionCopy(code: string | null) {
-  const labels: Record<string, string> = {
-    unreadable: 'Bukti tidak dapat dibaca.',
-    amount_mismatch: 'Nominal pada bukti tidak sesuai.',
-    wrong_recipient: 'Tujuan pembayaran tidak sesuai.',
-    duplicate: 'Bukti ini sudah pernah digunakan.',
-    other: 'Bukti belum dapat diterima.',
-  }
-  return code
-    ? (labels[code] ?? 'Bukti belum dapat diterima.')
-    : 'Bukti belum dapat diterima.'
 }
 
 function PublicTrackingPage({ children }: { children: ReactNode }) {

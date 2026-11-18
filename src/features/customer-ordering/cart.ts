@@ -100,6 +100,18 @@ export function lineTotal(item: MenuItem, line: CartLine) {
   return (item.price + optionTotal) * line.quantity
 }
 
+export type CartTotals = ReturnType<typeof calculateTotals>
+
+export function calculateTotals(lines: CartLine[], catalog: PublicCatalog) {
+  const subtotal = lines.reduce((total, line) => {
+    const item = findMenuItem(catalog, line.menuItemId)
+    return total + (item ? lineTotal(item, line) : 0)
+  }, 0)
+  const taxRateBps = catalog.taxRate.rateBps
+  const taxAmount = Math.floor((subtotal * taxRateBps + 5_000) / 10_000)
+  return { subtotal, taxRateBps, taxAmount, grandTotal: subtotal + taxAmount }
+}
+
 export function cartLineId(
   menuItemId: string,
   optionChoiceIds: string[],
