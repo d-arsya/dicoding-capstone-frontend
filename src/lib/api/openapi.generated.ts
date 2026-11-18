@@ -1473,7 +1473,7 @@ export interface components {
             meta: components["schemas"]["ApiMetaDto"] | null;
             /**
              * @example {
-             *       "message": "Service unavailable"
+             *       "message": "Layanan tidak tersedia"
              *     }
              */
             error: ({
