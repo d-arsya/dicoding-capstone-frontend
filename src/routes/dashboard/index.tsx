@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ReportingDashboardPage } from '#/features/owner-dashboard/reporting-pages'
-import { parseReportSearch } from '#/features/owner-dashboard/reporting-search'
+import { reportSearchSchema } from '#/features/owner-dashboard/reporting-search'
 
 export const Route = createFileRoute('/dashboard/')({
-  validateSearch: parseReportSearch,
+  validateSearch: reportSearchSchema,
   component: DashboardRouteComponent,
 })
 

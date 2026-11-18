@@ -1,42 +1,18 @@
-export interface ReportSearch {
-  period?: '7d' | '30d' | 'custom' | undefined
-  from?: string | undefined
-  to?: string | undefined
-}
+import { z } from 'zod'
 
-export interface ShiftReportSearch extends ReportSearch {
-  page: number
-}
+// Invalid URL values fall back instead of failing the route.
+export const reportSearchSchema = z.object({
+  period: z.enum(['7d', '30d', 'custom']).optional().catch(undefined),
+  from: z.string().optional().catch(undefined),
+  to: z.string().optional().catch(undefined),
+})
 
-export function parseReportSearch(
-  search: Record<string, unknown>,
-): ReportSearch {
-  const period =
-    search.period === '7d' ||
-    search.period === '30d' ||
-    search.period === 'custom'
-      ? search.period
-      : undefined
-  return {
-    period,
-    from: typeof search.from === 'string' ? search.from : undefined,
-    to: typeof search.to === 'string' ? search.to : undefined,
-  }
-}
+export const shiftReportSearchSchema = reportSearchSchema.extend({
+  page: z.number().int().positive().default(1).catch(1),
+})
 
-export function parseShiftReportSearch(
-  search: Record<string, unknown>,
-): ShiftReportSearch {
-  return {
-    ...parseReportSearch(search),
-    page:
-      typeof search.page === 'number' &&
-      Number.isInteger(search.page) &&
-      search.page > 0
-        ? search.page
-        : 1,
-  }
-}
+export type ReportSearch = z.infer<typeof reportSearchSchema>
+export type ShiftReportSearch = z.infer<typeof shiftReportSearchSchema>
 
 export function resolveReportRange(search: ReportSearch, timezone: string) {
   const today = localDate(new Date(), timezone)

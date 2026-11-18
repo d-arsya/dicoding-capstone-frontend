@@ -1,4 +1,4 @@
-import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
 import { TenantShell } from '#/features/tenant-auth/tenant-shell'
 import { requireTenantSession } from '#/lib/auth/tenant-route-guards'
 
@@ -7,8 +7,8 @@ export const Route = createFileRoute('/inventory')({
     const result = await requireTenantSession(
       context.queryClient,
       location.href,
+      { roles: ['owner', 'admin'] },
     )
-    if (result.session.user.role === 'cashier') throw redirect({ to: '/app' })
     return result
   },
   component: InventoryLayout,

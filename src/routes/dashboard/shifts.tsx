@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ReportingShiftPage } from '#/features/owner-dashboard/reporting-pages'
-import { parseShiftReportSearch } from '#/features/owner-dashboard/reporting-search'
+import { shiftReportSearchSchema } from '#/features/owner-dashboard/reporting-search'
 
 export const Route = createFileRoute('/dashboard/shifts')({
-  validateSearch: parseShiftReportSearch,
+  validateSearch: shiftReportSearchSchema,
   component: ShiftsRouteComponent,
 })
 

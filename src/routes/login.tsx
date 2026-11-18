@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { z } from 'zod'
 import { TenantLoginPage } from '#/features/tenant-auth/tenant-login-page'
 import { tenantSessionQueryOptions } from '#/lib/api/tenant'
 import {
@@ -6,16 +7,17 @@ import {
   sanitizeTenantRedirect,
 } from '#/lib/auth/tenant-route-guards'
 
-interface LoginSearch {
-  redirect: string
-  changed?: boolean | undefined
-}
+const loginSearchSchema = z.object({
+  redirect: z.unknown().transform(sanitizeTenantRedirect),
+  changed: z
+    .union([z.literal(true), z.literal('true')])
+    .transform(() => true as const)
+    .optional()
+    .catch(undefined),
+})
 
 export const Route = createFileRoute('/login')({
-  validateSearch: (search: Record<string, unknown>): LoginSearch => ({
-    redirect: sanitizeTenantRedirect(search.redirect),
-    changed: search.changed === true || search.changed === 'true' || undefined,
-  }),
+  validateSearch: loginSearchSchema,
   beforeLoad: async ({ context, search }) => {
     const { hostname } = await getTenantRouteContext(context.queryClient)
     const session = await context.queryClient.ensureQueryData(

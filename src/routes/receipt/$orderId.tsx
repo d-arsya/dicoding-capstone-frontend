@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { Printer } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { FeedbackState } from '#/components/ui/feedback-state'
@@ -18,10 +18,8 @@ export const Route = createFileRoute('/receipt/$orderId')({
     const result = await requireTenantSession(
       context.queryClient,
       location.href,
+      { roles: ['cashier'] },
     )
-    if (result.session.user.role !== 'cashier') {
-      throw redirect({ to: '/app' })
-    }
     return result
   },
   component: ReceiptRoute,
