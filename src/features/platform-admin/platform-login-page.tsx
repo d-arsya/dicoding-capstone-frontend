@@ -1,30 +1,26 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Store } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
-import { loginPlatform } from '#/lib/api/platform'
+import { usePlatformLogin } from '#/hooks/use-platform'
+import { platformLoginSchema } from './platform-admin.schema'
+import type { PlatformLoginValues } from './platform-admin.schema'
 
-export function PlatformLogin() {
-  const queryClient = useQueryClient()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const mutation = useMutation({
-    mutationFn: () => loginPlatform(email, password),
-    onSuccess: (operator) => {
-      queryClient.setQueryData(['platform-session'], operator)
-    },
+export function PlatformLoginPage() {
+  const mutation = usePlatformLogin()
+  const form = useForm<PlatformLoginValues>({
+    resolver: zodResolver(platformLoginSchema),
+    mode: 'onTouched',
+    defaultValues: { email: '', password: '' },
   })
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    mutation.mutate()
-  }
+  const { errors } = form.formState
+  const submit = form.handleSubmit((values) => mutation.mutate(values))
 
   return (
     <main className="grid min-h-screen place-items-center bg-background p-5">
       <form
+        noValidate
         onSubmit={submit}
         className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
       >
@@ -50,18 +46,16 @@ export function PlatformLogin() {
             label="Email"
             type="email"
             autoComplete="username"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            error={errors.email?.message}
+            {...form.register('email')}
           />
           <InputField
             id="platform-password"
             label="Kata sandi"
             type="password"
             autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            error={errors.password?.message}
+            {...form.register('password')}
           />
         </div>
         {mutation.isError && (

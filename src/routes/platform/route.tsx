@@ -1,19 +1,14 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router'
 import { PlatformAdminShell } from '#/components/layout/platform-admin-shell'
-import { PlatformLogin } from '#/features/platform-admin/platform-login'
-import { useQuery } from '@tanstack/react-query'
-import { getPlatformSession } from '#/lib/api/platform'
+import { PlatformLoginPage } from '#/features/platform-admin/platform-login-page'
+import { usePlatformSession } from '#/hooks/use-platform'
 
 export const Route = createFileRoute('/platform')({
   component: PlatformLayout,
 })
 
 function PlatformLayout() {
-  const session = useQuery({
-    queryKey: ['platform-session'],
-    queryFn: getPlatformSession,
-    retry: false,
-  })
+  const session = usePlatformSession()
 
   if (session.isPending) {
     return (
@@ -22,7 +17,7 @@ function PlatformLayout() {
       </main>
     )
   }
-  if (!session.data) return <PlatformLogin />
+  if (!session.data) return <PlatformLoginPage />
 
   return (
     <PlatformAdminShell operator={session.data}>

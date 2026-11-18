@@ -5,9 +5,8 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { Info, LogOut, Menu, Store, X } from 'lucide-react'
 import { Avatar } from '#/components/ui/avatar'
 import { cn } from '#/lib/utils'
+import { usePlatformLogout } from '#/hooks/use-platform'
 import type { PlatformOperator } from '#/lib/api/platform'
-import { logoutPlatform } from '#/lib/api/platform'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 interface PlatformAdminShellProps {
   children: ReactNode
@@ -169,14 +168,11 @@ export function PlatformAdminShell({
 }: PlatformAdminShellProps) {
   const location = useLocation()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const queryClient = useQueryClient()
-  const logout = useMutation({
-    mutationFn: logoutPlatform,
-    onSuccess: () => {
-      queryClient.clear()
-      window.location.replace('/platform')
-    },
-  })
+  const logout = usePlatformLogout()
+  const signOut = () =>
+    logout.mutate(undefined, {
+      onSuccess: () => window.location.replace('/platform'),
+    })
 
   return (
     <div className="min-h-screen bg-background">
@@ -224,7 +220,7 @@ export function PlatformAdminShell({
               <SidebarNavContent
                 currentPath={location.pathname}
                 operator={operator}
-                onLogout={() => logout.mutate()}
+                onLogout={signOut}
                 loggingOut={logout.isPending}
                 onNavigate={() => setMobileNavOpen(false)}
                 showCloseButton={true}
@@ -242,7 +238,7 @@ export function PlatformAdminShell({
           <SidebarNavContent
             currentPath={location.pathname}
             operator={operator}
-            onLogout={() => logout.mutate()}
+            onLogout={signOut}
             loggingOut={logout.isPending}
           />
         </aside>

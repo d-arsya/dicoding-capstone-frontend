@@ -106,6 +106,10 @@ export interface ResetTenantOwnerCredentialsInput {
   pin: string
 }
 
+export const platformSessionKeys = {
+  current: () => ['platform-session'] as const,
+}
+
 export const platformTenantKeys = {
   all: ['platform-tenants'] as const,
   lists: () => [...platformTenantKeys.all, 'list'] as const,

@@ -1,0 +1,142 @@
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import {
+  createPlatformTenant,
+  getPlatformSession,
+  getPlatformTenant,
+  getPlatformTenantActivity,
+  getPlatformTenantSummary,
+  listPlatformTenants,
+  loginPlatform,
+  logoutPlatform,
+  platformSessionKeys,
+  platformTenantKeys,
+  resetPlatformTenantOwnerCredentials,
+  setPlatformTenantStatus,
+  updatePlatformTenant,
+  updatePlatformTenantOwner,
+} from '#/lib/api/platform'
+import type {
+  ListPlatformTenantsInput,
+  ResetTenantOwnerCredentialsInput,
+  UpdateTenantInput,
+  UpdateTenantOwnerInput,
+} from '#/lib/api/platform'
+
+export function usePlatformSession() {
+  return useQuery({
+    queryKey: platformSessionKeys.current(),
+    queryFn: getPlatformSession,
+    retry: false,
+  })
+}
+
+export function usePlatformLogin() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { email: string; password: string }) =>
+      loginPlatform(input.email, input.password),
+    onSuccess: (operator) => {
+      queryClient.setQueryData(platformSessionKeys.current(), operator)
+    },
+  })
+}
+
+export function usePlatformLogout() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: logoutPlatform,
+    onSuccess: () => queryClient.clear(),
+  })
+}
+
+export function usePlatformTenantSummary() {
+  return useQuery({
+    queryKey: platformTenantKeys.summary(),
+    queryFn: getPlatformTenantSummary,
+  })
+}
+
+export function usePlatformTenants(input: ListPlatformTenantsInput) {
+  return useQuery({
+    queryKey: platformTenantKeys.list(input),
+    queryFn: () => listPlatformTenants(input),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function usePlatformTenant(id: string) {
+  return useQuery({
+    queryKey: platformTenantKeys.detail(id),
+    queryFn: () => getPlatformTenant(id),
+  })
+}
+
+export function usePlatformTenantActivity(
+  id: string,
+  page: number,
+  limit: number,
+) {
+  return useQuery({
+    queryKey: platformTenantKeys.activity(id, page, limit),
+    queryFn: () => getPlatformTenantActivity(id, page, limit),
+  })
+}
+
+/** Not awaited, so dialogs close without waiting for the refetch. */
+function useInvalidatePlatformTenants() {
+  const queryClient = useQueryClient()
+  return () =>
+    void queryClient.invalidateQueries({ queryKey: platformTenantKeys.all })
+}
+
+export function useCreatePlatformTenant() {
+  const invalidate = useInvalidatePlatformTenants()
+  return useMutation({
+    mutationFn: createPlatformTenant,
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdatePlatformTenant() {
+  const invalidate = useInvalidatePlatformTenants()
+  return useMutation({
+    mutationFn: ({ id, ...input }: UpdateTenantInput & { id: string }) =>
+      updatePlatformTenant(id, input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdatePlatformTenantOwner() {
+  const invalidate = useInvalidatePlatformTenants()
+  return useMutation({
+    mutationFn: ({ id, ...input }: UpdateTenantOwnerInput & { id: string }) =>
+      updatePlatformTenantOwner(id, input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useResetPlatformTenantOwnerCredentials() {
+  const invalidate = useInvalidatePlatformTenants()
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...input
+    }: ResetTenantOwnerCredentialsInput & { id: string }) =>
+      resetPlatformTenantOwnerCredentials(id, input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useSetPlatformTenantStatus() {
+  const invalidate = useInvalidatePlatformTenants()
+  return useMutation({
+    mutationFn: (input: { id: string; status: 'active' | 'inactive' }) =>
+      setPlatformTenantStatus(input.id, input.status),
+    onSuccess: invalidate,
+  })
+}
