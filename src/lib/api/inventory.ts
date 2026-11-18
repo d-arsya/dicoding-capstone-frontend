@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { apiClient, apiMutation } from './client'
+import type { BodyOf, QueryOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
@@ -12,16 +13,6 @@ export interface ApiMeta {
   limit: number
   total: number
 }
-
-type JsonRequest<T> = T extends {
-  requestBody: { content: { 'application/json': infer Body } }
-}
-  ? Body
-  : never
-
-type Query<T> = T extends { parameters: { query?: infer Params } }
-  ? NonNullable<Params>
-  : never
 
 export type Ingredient = components['schemas']['IngredientResponseDto']
 export type Purchase = components['schemas']['PurchaseResponseDto']
@@ -83,15 +74,15 @@ export interface StockOpnameListInput {
   to?: string
 }
 
-export type IngredientListInput = Query<operations['listIngredients']>
-export type IngredientInput = JsonRequest<operations['createIngredient']>
-export type IngredientUpdateInput = JsonRequest<operations['updateIngredient']>
-export type PurchaseListInput = Query<operations['listPurchases']>
-export type PurchaseInput = JsonRequest<operations['createPurchase']>
-export type PurchaseUpdateInput = JsonRequest<operations['updatePurchase']>
-export type StockBatchListInput = Query<operations['listStockBatches']>
-export type StockLedgerListInput = Query<operations['listStockLedger']>
-export type MenuRecipeInput = JsonRequest<operations['replaceMenuRecipe']>
+export type IngredientListInput = QueryOf<operations['listIngredients']>
+export type IngredientInput = BodyOf<operations['createIngredient']>
+export type IngredientUpdateInput = BodyOf<operations['updateIngredient']>
+export type PurchaseListInput = QueryOf<operations['listPurchases']>
+export type PurchaseInput = BodyOf<operations['createPurchase']>
+export type PurchaseUpdateInput = BodyOf<operations['updatePurchase']>
+export type StockBatchListInput = QueryOf<operations['listStockBatches']>
+export type StockLedgerListInput = QueryOf<operations['listStockLedger']>
+export type MenuRecipeInput = BodyOf<operations['replaceMenuRecipe']>
 
 export interface ListResult<T> {
   items: T[]
@@ -193,7 +184,7 @@ export const getStockOpname = (id: string) =>
 
 export const createStockOpname = (input: {
   scope: StockOpnameScope
-  ingredientIds?: string[]
+  ingredientIds?: string[] | undefined
 }) => mutate<StockOpname>('post', '/api/v1/stock-opnames', input)
 
 export const countStockOpnameLine = (
@@ -212,10 +203,10 @@ export const updateStockOpnameLine = (
   ingredientId: string,
   input: {
     expectedRevision: number
-    reason?: StockOpnameLossReason | null
-    note?: string | null
-    gainTotalCost?: number | null
-    gainExpiresOn?: string | null
+    reason?: StockOpnameLossReason | null | undefined
+    note?: string | null | undefined
+    gainTotalCost?: number | null | undefined
+    gainExpiresOn?: string | null | undefined
   },
 ) =>
   mutate<StockOpname>(

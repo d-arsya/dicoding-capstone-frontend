@@ -88,7 +88,7 @@ export function CashierOrderTools({
         items: draft.map((line) => ({
           menuItemId: line.menu.id,
           quantity: line.quantity,
-          note: line.note || undefined,
+          ...(line.note ? { note: line.note } : {}),
           optionChoiceIds: line.optionChoiceIds,
         })),
       }

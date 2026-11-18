@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { apiClient } from './client'
+import type { QueryOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
@@ -13,15 +14,11 @@ export interface ApiMeta {
   total: number
 }
 
-type Query<T> = T extends { parameters: { query?: infer Params } }
-  ? NonNullable<Params>
-  : never
-
 export type ReportingOverview =
   components['schemas']['ReportingOverviewResponseDto']
 export type ReportingShift = components['schemas']['ReportingShiftDto']
-export type ReportingOverviewInput = Query<operations['getReportingOverview']>
-export type ReportingShiftListInput = Query<operations['listReportingShifts']>
+export type ReportingOverviewInput = QueryOf<operations['getReportingOverview']>
+export type ReportingShiftListInput = QueryOf<operations['listReportingShifts']>
 
 export const reportingKeys = {
   all: (tenantId: string) => ['tenant', tenantId, 'reporting'] as const,

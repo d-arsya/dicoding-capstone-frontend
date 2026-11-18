@@ -719,7 +719,7 @@ function ValueRow({
   note?: string
   value: string
   strong?: boolean
-  tone?: 'warning' | 'danger'
+  tone?: 'warning' | 'danger' | undefined
 }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border/70 pb-3 last:border-0 last:pb-0">
@@ -784,7 +784,7 @@ function ReportLink({
   return (
     <Link
       to={to}
-      search={search}
+      search={search ?? {}}
       className="text-sm font-semibold text-primary hover:underline"
     >
       {children}

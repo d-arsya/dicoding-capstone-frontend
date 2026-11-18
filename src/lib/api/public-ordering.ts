@@ -1,16 +1,11 @@
 import axios from 'axios'
 import { apiClient } from './client'
+import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
   data: T
 }
-
-type JsonRequest<T> = T extends {
-  requestBody: { content: { 'application/json': infer Body } }
-}
-  ? Body
-  : never
 
 type GeneratedCatalog = components['schemas']['PublicCatalogResponseDto']
 type GeneratedRealtime = components['schemas']['RealtimeCredentialsResponseDto']
@@ -19,7 +14,7 @@ export type PublicTable = components['schemas']['PublicTableResponseDto']
 export type PublicOrder = components['schemas']['OrderResponseDto']
 export type PaymentProof = components['schemas']['PaymentProofResponseDto']
 export type MenuItem = components['schemas']['MenuItemResponseDto']
-export type CreateOrderInput = JsonRequest<operations['createPublicOrder']>
+export type CreateOrderInput = BodyOf<operations['createPublicOrder']>
 
 export interface PublicCatalog extends Omit<
   GeneratedCatalog,

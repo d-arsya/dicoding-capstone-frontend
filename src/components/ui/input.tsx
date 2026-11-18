@@ -7,7 +7,7 @@ type FieldState = 'default' | 'focus' | 'error' | 'success'
 interface InputFieldProps extends ComponentProps<'input'> {
   label?: string
   helperText?: string
-  error?: string
+  error?: string | undefined
   state?: FieldState
   leadingIcon?: ReactNode
   trailingIcon?: ReactNode

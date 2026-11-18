@@ -28,7 +28,7 @@ export interface TenantUser {
 
 export interface TenantSession {
   user: TenantUser
-  expiresAt?: string
+  expiresAt?: string | undefined
 }
 
 export interface StaffAccount {

@@ -410,7 +410,7 @@ function SummaryCard({
   tone,
 }: {
   label: string
-  value?: number
+  value?: number | undefined
   icon: ReactNode
   tone: 'primary' | 'success' | 'warning' | 'danger'
 }) {

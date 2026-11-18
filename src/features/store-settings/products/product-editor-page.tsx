@@ -40,8 +40,8 @@ interface ProductForm {
 }
 
 type OptionDialog =
-  | { kind: 'group'; group?: MenuOptionGroup }
-  | { kind: 'choice'; groupId: string; choice?: MenuOptionChoice }
+  | { kind: 'group'; group?: MenuOptionGroup | undefined }
+  | { kind: 'choice'; groupId: string; choice?: MenuOptionChoice | undefined }
   | null
 
 interface OptionForm {

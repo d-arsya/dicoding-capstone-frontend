@@ -3,7 +3,7 @@ import { PurchaseDetailPage } from '#/features/inventory/api-pages'
 
 interface PurchaseDetailSearch {
   /** Shows the "Purchase saved" toast on arrival. */
-  saved?: true
+  saved?: true | undefined
 }
 
 export const Route = createFileRoute('/inventory/purchases/$purchaseId')({

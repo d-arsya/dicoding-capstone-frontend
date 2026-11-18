@@ -1,5 +1,22 @@
 import axios from 'axios'
 
+// Optional keys also accept `undefined`: axios params and JSON bodies drop undefined keys.
+type Loose<T> = {
+  [K in keyof T]: {} extends Pick<T, K> ? T[K] | undefined : T[K]
+}
+
+export type QueryOf<TOperation> = TOperation extends {
+  parameters: { query?: infer Params }
+}
+  ? Loose<NonNullable<Params>>
+  : never
+
+export type BodyOf<TOperation> = TOperation extends {
+  requestBody: { content: { 'application/json': infer Body } }
+}
+  ? Loose<Body>
+  : never
+
 export const apiBaseUrl = ''
 
 export const apiClient = axios.create({

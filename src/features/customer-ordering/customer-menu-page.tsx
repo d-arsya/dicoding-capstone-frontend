@@ -250,7 +250,7 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
       items: lines.map((line) => ({
         menuItemId: line.menuItemId,
         quantity: line.quantity,
-        note: line.note || undefined,
+        ...(line.note ? { note: line.note } : {}),
         optionChoiceIds: line.optionChoiceIds,
       })),
     })

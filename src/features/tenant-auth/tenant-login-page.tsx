@@ -17,7 +17,7 @@ export function TenantLoginPage({
   changed = false,
 }: {
   redirectTo: string
-  changed?: boolean
+  changed?: boolean | undefined
 }) {
   const host = useHostContext()
   const queryClient = useQueryClient()

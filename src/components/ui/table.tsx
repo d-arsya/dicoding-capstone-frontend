@@ -104,7 +104,7 @@ function TableCard({ className, ...props }: ComponentProps<'div'>) {
 interface TableEmptyProps {
   icon?: ReactNode
   title: string
-  description?: string
+  description?: string | undefined
   className?: string
 }
 

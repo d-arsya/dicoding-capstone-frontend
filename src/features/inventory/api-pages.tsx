@@ -983,7 +983,7 @@ export function PurchaseDetailPage({
   purchaseId,
 }: {
   purchaseId: string
-  saved?: true
+  saved?: true | undefined
 }) {
   const { tenantId, isAdmin } = useInventorySession()
   const queryClient = useQueryClient()

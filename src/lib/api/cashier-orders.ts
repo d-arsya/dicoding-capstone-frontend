@@ -1,17 +1,12 @@
 import axios from 'axios'
 import { apiClient, apiMutation } from './client'
+import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
   data: T
   meta?: { page: number; limit: number; total: number } | null
 }
-
-type JsonRequest<T> = T extends {
-  requestBody: { content: { 'application/json': infer Body } }
-}
-  ? Body
-  : never
 
 export type CashierOrder = components['schemas']['OrderQueueResponseDto']
 export type CashierOrderDetail =
@@ -27,9 +22,9 @@ export type PaymentProofAccess =
 export type CashierListInput = NonNullable<
   operations['listCashierOrders']['parameters']['query']
 >
-export type ProofAcceptInput = JsonRequest<operations['acceptPaymentProof']>
-export type ProofRejectInput = JsonRequest<operations['rejectPaymentProof']>
-export type TransitionInput = JsonRequest<operations['transitionOrderStatus']>
+export type ProofAcceptInput = BodyOf<operations['acceptPaymentProof']>
+export type ProofRejectInput = BodyOf<operations['rejectPaymentProof']>
+export type TransitionInput = BodyOf<operations['transitionOrderStatus']>
 
 export interface StaffRealtimeCredentials {
   url: string
@@ -46,7 +41,7 @@ export const cashierOrderKeys = {
     [...cashierOrderKeys.all(tenantId), 'detail', id] as const,
 }
 
-export type AdditionalOrderInput = JsonRequest<
+export type AdditionalOrderInput = BodyOf<
   operations['createAdditionalCashierOrder']
 >
 export type ReceiptData = components['schemas']['ReceiptResponseDto']

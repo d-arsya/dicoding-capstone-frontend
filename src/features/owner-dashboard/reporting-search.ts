@@ -1,7 +1,7 @@
 export interface ReportSearch {
-  period?: '7d' | '30d' | 'custom'
-  from?: string
-  to?: string
+  period?: '7d' | '30d' | 'custom' | undefined
+  from?: string | undefined
+  to?: string | undefined
 }
 
 export interface ShiftReportSearch extends ReportSearch {

@@ -8,7 +8,7 @@ import {
 
 interface LoginSearch {
   redirect: string
-  changed?: boolean
+  changed?: boolean | undefined
 }
 
 export const Route = createFileRoute('/login')({
