@@ -4,6 +4,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
+  BarChart3,
   ClipboardList,
   Boxes,
   Home,
@@ -30,6 +31,7 @@ interface TenantNavItem {
   label: string
   href:
     | '/app'
+    | '/dashboard'
     | '/cashier'
     | '/inventory/purchases'
     | '/staff'
@@ -98,6 +100,8 @@ function TenantSidebarContent({
           {items.map((item) => {
             const isActive =
               currentPath === item.href ||
+              (item.href === '/dashboard' &&
+                currentPath.startsWith('/dashboard')) ||
               (item.href === '/inventory/purchases' &&
                 currentPath.startsWith('/inventory')) ||
               (item.href === '/settings/restaurant' &&
@@ -187,7 +191,9 @@ export function TenantShell({
     },
   })
   const items: readonly TenantNavItem[] = [
-    { href: '/app', label: 'Beranda', icon: Home },
+    ...(user.role === 'owner'
+      ? ([{ href: '/dashboard', label: 'Dashboard', icon: BarChart3 }] as const)
+      : ([{ href: '/app', label: 'Beranda', icon: Home }] as const)),
     ...(user.role === 'cashier'
       ? ([{ href: '/cashier', label: 'Pesanan', icon: ClipboardList }] as const)
       : []),

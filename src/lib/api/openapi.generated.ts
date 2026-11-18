@@ -836,6 +836,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock-opnames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List stock opname history */
+        get: operations["listStockOpnames"];
+        put?: never;
+        /** Start a stock count */
+        post: operations["createStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get stock opname detail */
+        get: operations["getStockOpname"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/lines/{ingredientId}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a physical count */
+        put: operations["countStockOpnameLine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/lines/{ingredientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update adjustment metadata */
+        patch: operations["updateStockOpnameLine"];
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post stock adjustments */
+        post: operations["postStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a stock count */
+        post: operations["cancelStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/menu-items/{id}/recipe": {
         parameters: {
             query?: never;
@@ -1263,6 +1366,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get tenant Owner reporting overview */
+        get: operations["getReportingOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List closed tenant cashier shifts */
+        get: operations["listReportingShifts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1644,6 +1781,62 @@ export interface components {
             effectiveAt: string;
             recordedAt: string;
         };
+        StockOpnameActorDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        StockOpnameTotalsDto: {
+            ingredientCount: number;
+            countedCount: number;
+            adjustedCount: number;
+            lossCost: number;
+            gainCost: number;
+            netCostDelta: number;
+        };
+        StockOpnameLineResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            /** @enum {string} */
+            baseUnit: "gram" | "milliliter" | "piece";
+            requiresExpiry: boolean;
+            initialValidQuantity: number;
+            initialExpiredQuantity: number;
+            countedAgainstQuantity: number | null;
+            countedQuantity: number | null;
+            variance: number | null;
+            reason: string | null;
+            note: string | null;
+            gainTotalCost: number | null;
+            /** Format: date */
+            gainExpiresOn: string | null;
+            costDelta: number | null;
+            /** Format: date-time */
+            countedAt: string | null;
+        };
+        StockOpnameResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "counting" | "posted" | "cancelled";
+            /** @enum {string} */
+            scope: "full" | "selected";
+            revision: number;
+            startedBy: components["schemas"]["StockOpnameActorDto"];
+            postedBy: components["schemas"]["StockOpnameActorDto"] | null;
+            cancelledBy: components["schemas"]["StockOpnameActorDto"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            postedAt: string | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            totals: components["schemas"]["StockOpnameTotalsDto"];
+            lines: components["schemas"]["StockOpnameLineResponseDto"][];
+        };
         RecipeComponentResponseDto: {
             /** Format: uuid */
             ingredientId: string;
@@ -1967,6 +2160,146 @@ export interface components {
         };
         CurrentCashierShiftResponseDto: {
             shift: components["schemas"]["CashierShiftResponseDto"] | null;
+        };
+        ReportingPeriodDto: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @example Asia/Jakarta */
+            timezone: string;
+            /** Format: date-time */
+            generatedAt: string;
+        };
+        ReportingPaymentBreakdownDto: {
+            /** @enum {string} */
+            method: "cash" | "qris";
+            orderCount: number;
+            amount: number;
+        };
+        ReportingDailySaleDto: {
+            /** Format: date */
+            date: string;
+            paidOrderCount: number;
+            salesBeforeTax: number;
+        };
+        ReportingTaxRateDto: {
+            rateBps: number;
+            orderCount: number;
+            subtotal: number;
+            taxAmount: number;
+        };
+        ReportingHppDto: {
+            completeOrderCount: number;
+            incompleteOrderCount: number;
+            coveredSalesBeforeTax: number;
+            actualHpp: number;
+            estimatedGrossProfit: number;
+            orderCoverageBps: number;
+            salesCoverageBps: number;
+        };
+        ReportingFinanceDto: {
+            paidOrderCount: number;
+            salesBeforeTax: number;
+            taxCollected: number;
+            totalCollected: number;
+            paymentBreakdown: components["schemas"]["ReportingPaymentBreakdownDto"][];
+            dailySales: components["schemas"]["ReportingDailySaleDto"][];
+            taxRecap: components["schemas"]["ReportingTaxRateDto"][];
+            hpp: components["schemas"]["ReportingHppDto"];
+        };
+        ReportingTopItemDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            menuName: string;
+            quantity: number;
+            salesBeforeTax: number;
+        };
+        ReportingShiftSummaryDto: {
+            closedCount: number;
+            cashSales: number;
+            qrisSales: number;
+            transactionCount: number;
+            totalVariance: number;
+        };
+        ReportingPurchaseSummaryDto: {
+            receivedCount: number;
+            totalCost: number;
+        };
+        ReportingOpnameSummaryDto: {
+            postedCount: number;
+            gainCost: number;
+            lossCost: number;
+            netCostDelta: number;
+        };
+        ReportingCriticalIngredientDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            baseUnit: "gram" | "milliliter" | "piece";
+            validQuantity: number;
+            lowStockThreshold: number;
+            /** @enum {string} */
+            status: "out_of_stock" | "low_stock";
+        };
+        ReportingExpiryBatchDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            baseUnit: string;
+            /** Format: date */
+            expiresOn: string;
+            remainingQuantity: number;
+            remainingCost: number;
+        };
+        ReportingExpirySummaryDto: {
+            batchCount: number;
+            ingredientCount: number;
+            remainingCost: number;
+            batches: components["schemas"]["ReportingExpiryBatchDto"][];
+        };
+        ReportingInventoryDto: {
+            /** Format: date-time */
+            asOf: string;
+            criticalCount: number;
+            criticalIngredients: components["schemas"]["ReportingCriticalIngredientDto"][];
+            expired: components["schemas"]["ReportingExpirySummaryDto"];
+            expiringSoon: components["schemas"]["ReportingExpirySummaryDto"];
+        };
+        ReportingOverviewResponseDto: {
+            period: components["schemas"]["ReportingPeriodDto"];
+            finance: components["schemas"]["ReportingFinanceDto"];
+            topItems: components["schemas"]["ReportingTopItemDto"][];
+            shifts: components["schemas"]["ReportingShiftSummaryDto"];
+            purchases: components["schemas"]["ReportingPurchaseSummaryDto"];
+            stockOpname: components["schemas"]["ReportingOpnameSummaryDto"];
+            inventory: components["schemas"]["ReportingInventoryDto"];
+        };
+        ReportingShiftActorDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        ReportingShiftDto: {
+            /** Format: uuid */
+            id: string;
+            openedBy: components["schemas"]["ReportingShiftActorDto"];
+            closedBy: components["schemas"]["ReportingShiftActorDto"];
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: string;
+            openingCash: number;
+            cashSales: number;
+            qrisSales: number;
+            totalSales: number;
+            transactionCount: number;
+            expectedCash: number;
+            countedCash: number;
+            variance: number;
         };
         IntegrationHealthDto: {
             /**
@@ -4326,6 +4659,288 @@ export interface operations {
             };
         };
     };
+    listStockOpnames: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "counting" | "posted" | "cancelled";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createStockOpname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "full" | "selected";
+                    ingredientIds?: string[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getStockOpname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    countStockOpnameLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    countedQuantity: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    updateStockOpnameLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    /** @enum {string|null} */
+                    reason?: "damaged" | "shrinkage" | "spilled" | "expired" | null;
+                    note?: string | null;
+                    gainTotalCost?: number | null;
+                    /** Format: date */
+                    gainExpiresOn?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    postStockOpname: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    cancelStockOpname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     getMenuRecipe: {
         parameters: {
             query?: never;
@@ -5397,6 +6012,77 @@ export interface operations {
                         data: components["schemas"]["CashierShiftResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getReportingOverview: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReportingOverviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listReportingShifts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReportingShiftDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
                         /** @example null */
                         error: ({
                             [key: string]: unknown;

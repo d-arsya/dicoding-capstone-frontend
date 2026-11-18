@@ -21,6 +21,7 @@ import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardFinanceRouteImport } from './routes/dashboard/finance'
+import { Route as DashboardShiftsRouteImport } from './routes/dashboard/shifts'
 import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
 import { Route as MenuTableTokenRouteImport } from './routes/menu/$tableToken'
 import { Route as OrdersOrderTokenRouteImport } from './routes/orders/$orderToken'
@@ -109,6 +110,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const DashboardFinanceRoute = DashboardFinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardShiftsRoute = DashboardShiftsRouteImport.update({
+  id: '/shifts',
+  path: '/shifts',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const InventoryIndexRoute = InventoryIndexRouteImport.update({
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/shifts': typeof DashboardShiftsRoute
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/shifts': typeof DashboardShiftsRoute
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/shifts': typeof DashboardShiftsRoute
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/dashboard/shifts'
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/dashboard/shifts'
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
@@ -485,6 +496,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/dashboard/shifts'
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
@@ -617,6 +629,13 @@ declare module '@tanstack/react-router' {
       path: '/finance'
       fullPath: '/dashboard/finance'
       preLoaderRoute: typeof DashboardFinanceRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/shifts': {
+      id: '/dashboard/shifts'
+      path: '/shifts'
+      fullPath: '/dashboard/shifts'
+      preLoaderRoute: typeof DashboardShiftsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/inventory/': {
@@ -827,11 +846,13 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteRouteChildren {
   DashboardFinanceRoute: typeof DashboardFinanceRoute
+  DashboardShiftsRoute: typeof DashboardShiftsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardFinanceRoute: DashboardFinanceRoute,
+  DashboardShiftsRoute: DashboardShiftsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 

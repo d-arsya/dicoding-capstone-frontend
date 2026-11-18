@@ -1,6 +1,6 @@
 # Frontend Release Roadmap
 
-Status: `v0.7.0` Stock Opname telah dirilis; development berikutnya adalah reporting Owner read-only menuju `v0.8.0`.
+Status: `v0.8.0` Owner reporting telah dirilis; development berikutnya adalah customer feedback menuju `v0.9.0`.
 
 Target operasional pertama: `v1.0.0`
 
@@ -48,6 +48,7 @@ Frontend mengikuti Semantic Versioning secara independen dari backend.
 | `0.5.0`  | `0.6.2`         | Ingredient, purchase, batch, ledger, expiry, recipe/BOM, availability, dan restock view memakai API stabil.           |
 | `0.6.0`  | `0.7.0`         | Shared Cashier shift, additional invoice, void, manual QRIS Cashier, dan receipt memakai API stabil.                  |
 | `0.7.0`  | `0.8.0`         | Stock Opname Admin dan riwayat read-only Owner memakai endpoint tenant-scoped backend.                                |
+| `0.8.0`  | `0.9.0`         | Dashboard, rincian keuangan, dan riwayat shift Owner memakai endpoint reporting tenant-scoped backend.                |
 
 ## Di luar roadmap aktif
 

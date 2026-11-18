@@ -2,6 +2,25 @@
 
 Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versioning sendiri dan tidak mengikuti nomor versi backend.
 
+## [0.8.0] - 2026-11-18
+
+### Added
+
+- Dashboard Owner API-backed dengan preset tanggal, rincian keuangan, HPP tercakup, top menu, shift, pembelian, Stock Opname, stok kritis, dan kedaluwarsa.
+- Riwayat shift ditutup dengan pagination serta route Owner-only untuk dashboard dan rincian keuangan.
+
+### Changed
+
+- Owner kini diarahkan dari `/app` ke `/dashboard`; fixture dashboard dan shell prototype yang tidak terpakai telah dihapus.
+
+### Compatibility
+
+- Versi ini memerlukan backend minimum `v0.9.0`; generated OpenAPI types berasal dari kontrak backend tersebut.
+
+### Known limitations
+
+- Acceptance browser Owner untuk dashboard, rincian keuangan, dan riwayat shift masih harus diselesaikan pada environment deployment.
+
 ## [0.7.0] - 2026-11-17
 
 ### Added
