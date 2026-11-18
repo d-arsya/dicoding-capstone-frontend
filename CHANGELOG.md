@@ -2,6 +2,27 @@
 
 Semua perubahan penting frontend dicatat di dokumen ini. Frontend memakai versioning sendiri dan tidak mengikuti nomor versi backend.
 
+## [Unreleased]
+
+### Changed
+
+- Seluruh feature membaca dan menulis data melalui hook `src/hooks/use-<domain>.ts`; form memakai React Hook Form + Zod dengan error inline; dropdown native diganti `DropdownField` dan input rupiah memakai `MoneyInput`.
+- Halaman besar dipecah menjadi satu page per file; grafik penjualan harian memakai Recharts; teks pagination berbahasa Indonesia.
+- Sesi tenant yang kedaluwarsa di-refresh otomatis sekali saat request mendapat 401; jika gagal, pengguna diarahkan ke login.
+- Standar kode diperketat: TypeScript `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, larangan `any`, Vitest, dan CI (lint, format, typecheck, test, build).
+
+### Fixed
+
+- Pilihan QRIS terverifikasi, PIN void, dan draf pesanan tambahan di kasir tidak lagi terbawa ke pesanan lain saat kasir berpindah pesanan.
+
+### Removed
+
+- 167 file prototipe dan aset yang tidak terpakai, i18n yang tidak aktif, `bun.lock`, serta dependensi i18next, zustand, date-fns, dan react-day-picker.
+
+### Known limitations
+
+- Acceptance browser untuk seluruh layar hasil refactor belum dilakukan.
+
 ## [0.8.0] - 2026-11-18
 
 ### Added

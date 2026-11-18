@@ -8,25 +8,27 @@ Gunakan pragmatic feature-first. Folder feature dibuat on-demand; jangan membuat
 
 ```text
 frontend/src/
-├── app/
-│   ├── layouts/
-│   ├── providers/
-│   └── i18n/
-├── routes/
-├── features/
+├── app/                      # host context (surface dari hostname)
+├── routes/                   # file route tipis: guard, validateSearch, render page
+├── features/<feature>/
+│   ├── <name>-page.tsx       # satu page component per file
+│   ├── components/           # bagian yang dipakai beberapa page feature ini
+│   ├── <feature>.schema.ts   # schema Zod form + test-nya
+│   └── <feature>-format.ts   # label/formatter khusus feature
+├── hooks/use-<domain>.ts     # query/mutation hook per modul API
 ├── components/
-│   ├── ui/
+│   ├── ui/                   # primitive
 │   └── layout/
 ├── lib/
-│   ├── api/
+│   ├── api/                  # client, errors, satu modul per domain, openapi.generated.ts
+│   ├── auth/                 # route guard tenant
 │   ├── query/
-│   ├── realtime/
-│   └── utils/
-├── locales/
+│   ├── realtime/             # useRealtimeInvalidation
+│   └── format.ts, utils.ts
 └── mocks/
 ```
 
-Feature dapat memiliki `components/`, `hooks/`, `queries/`, `schemas/`, `store/`, `locales/`, dan `types.ts` sesuai kebutuhan.
+Folder feature dibuat on-demand. Tidak ada `i18n/`, `locales/`, atau Zustand store; copy produk ditulis langsung dalam Bahasa Indonesia.
 
 `components/ui/` hanya berisi primitive. `components/layout/` berisi layout lintas feature. Feature tidak boleh mengimpor internal feature lain; promote pola ke boundary bersama hanya setelah pemakaian ulang nyata.
 
@@ -66,15 +68,16 @@ DNS, wildcard/custom hostname, certificate, dan pemasangan domain pada hosting d
 
 - File menggunakan `kebab-case`.
 - Component dan type utama menggunakan `PascalCase`.
+- Component adalah `export function Name()` dengan named export; tidak ada default export atau arrow-const component.
+- Props ditulis `type NameProps = { ... }`. Prop opsional yang bisa menerima `undefined` dari pemanggil ditulis `?: T | undefined`.
 - Hook memakai prefix `use`.
-- Store memakai suffix `.store.ts`.
-- Schema memakai suffix `.schema.ts`.
-- Query dan mutation dikelompokkan per domain.
-- Gunakan `import type` untuk type-only imports.
+- Schema memakai suffix `.schema.ts` dan memiliki test Vitest untuk aturan yang tidak trivial.
+- Query dan mutation dikelompokkan per domain di `src/hooks/use-<domain>.ts`.
+- Gunakan `import type` untuk type-only imports (ESLint `consistent-type-imports`).
 - Gunakan alias `#/`; hindari relative import panjang.
 - Pertahankan Prettier: single quote, tanpa semicolon, trailing comma.
-- Pertahankan TypeScript strict, `noUnusedLocals`, `noUnusedParameters`, dan `noUncheckedSideEffectImports`.
-- Jangan menambah `any`; gunakan type, generic, `unknown`, dan type narrowing.
+- Pertahankan TypeScript strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, dan `noUncheckedSideEffectImports`.
+- `any` dilarang (ESLint error); gunakan type, generic, `unknown`, dan type narrowing. Variable yang sengaja tidak dipakai diawali `_`.
 - Jangan mengedit `routeTree.gen.ts` atau `openapi.generated.ts` secara manual.
 - Barrel `index.ts` hanya dipakai sebagai public boundary feature bila diperlukan; jangan membuat barrel di setiap subfolder.
 
@@ -99,12 +102,15 @@ ESLint saat ini menggunakan `@tanstack/eslint-config`. Aturan import ordering te
 ```text
 local useState/useReducer → temporary UI state
 URL search params         → filter, tab, pagination yang shareable
-TanStack Query            → server state/cache/mutation
-Zustand                   → client state lintas-route
+TanStack Query            → server state/cache/mutation (melalui src/hooks)
 Backend                   → business truth
 ```
 
-- Semua API request berada di `src/lib/api/`.
+- Semua API request berada di `src/lib/api/`. Input/body memakai `QueryOf`/`BodyOf` dari `client.ts` di atas `openapi.generated.ts`.
+- Component tidak memanggil `useQuery`/`useMutation` langsung dan tidak menyusun query key manual; gunakan hook `src/hooks/use-<domain>.ts` dan key factory modul API.
+- Hook mutation memegang efek cache (invalidate/setQueryData/clear). Navigasi, toast, dan penutupan dialog diberikan component lewat `mutate(input, { onSuccess, onError })`.
+- Pesan error API selalu melalui `apiErrorMessage(error, fallback)` dari `src/lib/api/errors.ts`. Tidak ada toast error global; setiap mutation menentukan apakah error tampil sebagai toast atau inline.
+- Request tenant yang gagal 401 di-refresh sekali oleh interceptor di `lib/api/tenant.ts`; path auth, public, dan platform dikecualikan.
 - Browser production memakai relative `/api`; rewrite pada setiap frontend hostname meneruskannya ke canonical API. Absolute API origin tidak dipakai untuk authentication request pada custom domain.
 - Query hook tidak memanggil Axios langsung.
 - Query key stabil dan dikelompokkan per domain.
@@ -112,17 +118,19 @@ Backend                   → business truth
 - Query key staff tenant-owned wajib memuat identitas tenant aktif yang berasal dari response/session backend. Query guest memakai table/order token sebagai namespace karena tenant ID tidak perlu diekspos. Cache tenant lama dibersihkan saat logout, session berubah, atau tenant context berganti.
 - `/auth/me` menjadi sumber ringkasan tenant untuk authenticated cache namespace. Login baseline tetap email/password dengan satu akun pada satu tenant; frontend tidak mengirim tenant selector sampai kontrak membership/resolver tersedia.
 - Mutation menginvalidasi query terkait setelah sukses.
-- Zustand persist hanya menyimpan draft atau preference dengan `partialize`, `version`, dan `migrate`.
-- Jangan menyimpan access token, tenant authorization, final price, final total, stock, payment status, atau transition result di Zustand.
-- Centrifuge hanya diakses melalui adapter di `src/lib/realtime/`.
+- Zustand tidak dipakai. Tambahkan hanya untuk client state lintas-route yang nyata, dengan persist `partialize`/`version`/`migrate`; jangan pernah menyimpan token, otorisasi tenant, harga/total final, stok, status pembayaran, atau hasil transisi di client store.
+- Centrifuge hanya diakses melalui `useRealtimeInvalidation` di `src/lib/realtime/`.
+- Search params divalidasi dengan schema Zod pada `validateSearch`, memakai `.catch()` agar nilai URL yang salah jatuh ke default. Guard role memakai opsi `roles` pada `requireTenantSession` atau `requireRole`.
 - Event realtime menginvalidasi atau memperbarui Query cache; event client bukan sumber kebenaran bisnis.
 
 ## Form, table, chart, QR, dan notification
 
-- Form kompleks memakai React Hook Form + Zod.
-- Frontend validation hanya untuk UX; backend tetap memvalidasi invariant final.
+- Semua form memakai React Hook Form + `zodResolver` dengan `mode: 'onTouched'` dan `<form noValidate>`. Error tampil inline di bawah field (`error` pada `InputField`/`TextareaField`/`DropdownField`), bukan dengan menonaktifkan tombol submit.
+- Frontend validation hanya untuk UX dan tidak boleh lebih ketat dari schema backend; backend tetap memvalidasi invariant final.
 - Server field errors dipetakan ke form tanpa mengubah business rule.
-- TanStack Table dipakai untuk tabel sorting, filtering, pagination, selection, atau editing.
+- Dropdown selalu `DropdownField` (Base UI); `<select>` native dilarang. Input rupiah selalu `MoneyInput`.
+- List yang dipaginasi server memakai `Table`/`TableCard` + `TablePagination`; `DataTable` (TanStack Table) hanya untuk tabel yang dipaginasi di client. Grid kartu tetap kartu; layar < `md` boleh memakai kartu.
+- Loading, empty, dan error memakai `Skeleton` dan `FeedbackState`.
 - TanStack Virtual hanya ditambahkan setelah jumlah row membuktikan kebutuhan.
 - Recharts hanya dipakai pada dashboard; jangan menambah chart library kedua.
 - `qrcode.react` dan print CSS dipakai untuk QR/print sederhana.
