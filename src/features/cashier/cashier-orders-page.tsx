@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Centrifuge } from 'centrifuge'
 import {
   Banknote,
   CheckCircle2,
@@ -46,6 +45,8 @@ import type {
   TransitionInput,
 } from '#/lib/api/cashier-orders'
 import { apiErrorMessage } from '#/lib/api/errors'
+
+import { useRealtimeInvalidation } from '#/lib/realtime/use-realtime-invalidation'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -95,50 +96,14 @@ export function CashierOrdersPage({
     enabled: Boolean(activeOrderId),
     retry: 1,
   })
-  useEffect(() => {
-    let disposed = false
-    let client: Centrifuge | null = null
-    async function connect() {
-      try {
-        const credentials = await getStaffRealtimeCredentials()
-        const subscription = credentials.subscriptions.at(0)
-        if (!subscription || disposed) return
-        client = new Centrifuge(credentials.url, {
-          token: credentials.connectionToken,
-          getToken: async () =>
-            (await getStaffRealtimeCredentials()).connectionToken,
-        })
-        const channel = client.newSubscription(subscription.channel, {
-          token: subscription.token,
-          getToken: async () => {
-            const fresh = await getStaffRealtimeCredentials()
-            return (
-              fresh.subscriptions.find(
-                (candidate) => candidate.channel === subscription.channel,
-              )?.token ?? ''
-            )
-          },
-        })
-        channel.on('publication', () => {
-          void queryClient.invalidateQueries({
-            queryKey: cashierOrderKeys.all(tenantId),
-          })
-          void queryClient.invalidateQueries({
-            queryKey: cashierOperationKeys.shift(tenantId),
-          })
-        })
-        channel.subscribe()
-        client.connect()
-      } catch {
-        // Polling remains the fallback when realtime is unavailable.
-      }
-    }
-    void connect()
-    return () => {
-      disposed = true
-      client?.disconnect()
-    }
-  }, [queryClient, tenantId])
+  useRealtimeInvalidation({
+    connectionKey: tenantId,
+    getCredentials: getStaffRealtimeCredentials,
+    queryKeys: [
+      cashierOrderKeys.all(tenantId),
+      cashierOperationKeys.shift(tenantId),
+    ],
+  })
   const action = useMutation({
     mutationFn: async (input: CashierAction) => {
       if (input.type === 'cash') {

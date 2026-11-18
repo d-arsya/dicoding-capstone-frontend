@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Centrifuge } from 'centrifuge'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Banknote,
   CheckCircle2,
@@ -29,6 +28,7 @@ import {
 } from '#/lib/api/public-ordering'
 import type { PublicOrder } from '#/lib/api/public-ordering'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { useRealtimeInvalidation } from '#/lib/realtime/use-realtime-invalidation'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -42,7 +42,6 @@ const terminalStatuses = new Set<PublicOrder['status']>([
 ])
 
 export function OrderTrackingPage({ orderToken }: { orderToken: string }) {
-  const queryClient = useQueryClient()
   const [polling, setPolling] = useState(true)
   const [secondsLeft, setSecondsLeft] = useState(0)
   const expiryRefetched = useRef<string | null>(null)
@@ -80,62 +79,15 @@ export function OrderTrackingPage({ orderToken }: { orderToken: string }) {
   }, [active, order.data?.expiresAt])
 
   useEffect(() => {
-    if (!active) {
-      setPolling(false)
-      return
-    }
-    let disposed = false
-    let client: Centrifuge | null = null
-
-    async function connect() {
-      try {
-        const credentials = await getRealtimeCredentials(orderToken)
-        const subscription = credentials.subscriptions.at(0)
-        if (!subscription || disposed) throw new Error('REALTIME_UNAVAILABLE')
-
-        client = new Centrifuge(credentials.url, {
-          token: credentials.connectionToken,
-          getToken: async () =>
-            (await getRealtimeCredentials(orderToken)).connectionToken,
-        })
-        client.on('connected', () => setPolling(false))
-        client.on('connecting', () => setPolling(true))
-        client.on('disconnected', () => setPolling(true))
-        client.on('error', () => setPolling(true))
-
-        const channel = client.newSubscription(subscription.channel, {
-          token: subscription.token,
-          getToken: async () => {
-            const fresh = await getRealtimeCredentials(orderToken)
-            return (
-              fresh.subscriptions.find(
-                (candidate) => candidate.channel === subscription.channel,
-              )?.token ?? ''
-            )
-          },
-        })
-        channel.on('publication', () => {
-          void queryClient.invalidateQueries({
-            queryKey: publicOrderingKeys.order(orderToken),
-          })
-        })
-        channel.on('subscribed', () => setPolling(false))
-        channel.on('subscribing', () => setPolling(true))
-        channel.on('unsubscribed', () => setPolling(true))
-        channel.on('error', () => setPolling(true))
-        channel.subscribe()
-        client.connect()
-      } catch {
-        if (!disposed) setPolling(true)
-      }
-    }
-
-    void connect()
-    return () => {
-      disposed = true
-      client?.disconnect()
-    }
-  }, [active, orderToken, queryClient])
+    if (!active) setPolling(false)
+  }, [active])
+  useRealtimeInvalidation({
+    connectionKey: orderToken,
+    enabled: active,
+    getCredentials: () => getRealtimeCredentials(orderToken),
+    queryKeys: [publicOrderingKeys.order(orderToken)],
+    onLiveChange: (live) => setPolling(!live),
+  })
 
   const proof = useMutation({
     mutationFn: async (file: File) => {
