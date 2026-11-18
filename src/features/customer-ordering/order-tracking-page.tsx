@@ -24,11 +24,11 @@ import { clearPendingProof, loadPendingProof, savePendingProof } from './cart'
 import {
   getPublicOrder,
   getRealtimeCredentials,
-  publicOrderingError,
   publicOrderingKeys,
   submitPaymentProof,
 } from '#/lib/api/public-ordering'
 import type { PublicOrder } from '#/lib/api/public-ordering'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -233,7 +233,7 @@ export function OrderTrackingPage({ orderToken }: { orderToken: string }) {
               uploading={proof.isPending}
               error={
                 proof.isError
-                  ? publicOrderingError(
+                  ? apiErrorMessage(
                       proof.error,
                       'Bukti pembayaran belum dapat dikirim.',
                     )

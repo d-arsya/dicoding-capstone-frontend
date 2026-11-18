@@ -6,7 +6,6 @@ import { Button } from '#/components/ui/button'
 import { InputField, SelectField, TextareaField } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
 import {
-  cashierOrderError,
   confirmManualQris,
   createAdditionalOrder,
   voidCashierOrder,
@@ -22,6 +21,7 @@ import {
   stableOperationKey,
 } from '#/lib/api/cashier-operations'
 import type { MenuItem } from '#/lib/api/public-ordering'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 interface DraftItem {
   menu: MenuItem
@@ -106,9 +106,7 @@ export function CashierOrderTools({
       onChanged()
     },
     onError: (error) =>
-      toast.error(
-        cashierOrderError(error, 'Pesanan tambahan belum tersimpan.'),
-      ),
+      toast.error(apiErrorMessage(error, 'Pesanan tambahan belum tersimpan.')),
   })
   const voidOrder = useMutation({
     mutationFn: () =>
@@ -127,7 +125,7 @@ export function CashierOrderTools({
       onChanged()
     },
     onError: (error) =>
-      toast.error(cashierOrderError(error, 'Pesanan belum dapat dibatalkan.')),
+      toast.error(apiErrorMessage(error, 'Pesanan belum dapat dibatalkan.')),
   })
   const qris = useMutation({
     mutationFn: () =>
@@ -143,7 +141,7 @@ export function CashierOrderTools({
       onChanged()
     },
     onError: (error) =>
-      toast.error(cashierOrderError(error, 'QRIS belum dapat dikonfirmasi.')),
+      toast.error(apiErrorMessage(error, 'QRIS belum dapat dikonfirmasi.')),
   })
   const canPrint = ['paid', 'processing', 'ready', 'delivered'].includes(
     order.status,

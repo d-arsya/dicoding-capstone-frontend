@@ -15,8 +15,6 @@ import {
   countStockOpnameLine,
   createStockOpname,
   getStockOpname,
-  inventoryApiError,
-  inventoryApiErrorCode,
   inventoryKeys,
   listIngredients,
   listStockOpnames,
@@ -30,6 +28,7 @@ import type {
   StockOpnameScope,
   StockOpnameStatus,
 } from '#/lib/api/inventory'
+import { apiErrorCode, apiErrorMessage } from '#/lib/api/errors'
 
 const inventoryRoute = getRouteApi('/inventory')
 const PAGE_SIZE = 20
@@ -141,7 +140,7 @@ export function StockOpnamePage() {
       })
     },
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Stock Opname gagal dimulai.')),
+      toast.error(apiErrorMessage(error, 'Stock Opname gagal dimulai.')),
   })
   const active = query.data?.items.find((item) => item.status === 'counting')
   const lastPage = Math.max(
@@ -369,7 +368,7 @@ export function StockOpnameDetailPage({ id }: { id: string }) {
       update(value)
     },
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Stock Opname gagal dibatalkan.')),
+      toast.error(apiErrorMessage(error, 'Stock Opname gagal dibatalkan.')),
   })
   const post = useMutation({
     mutationFn: (revision: number) => postStockOpname(id, revision),
@@ -381,11 +380,11 @@ export function StockOpnameDetailPage({ id }: { id: string }) {
     },
     onError: (error) => {
       if (
-        inventoryApiErrorCode(error) === 'STOCK_OPNAME_REVISION_CONFLICT' ||
-        inventoryApiErrorCode(error) === 'OPNAME_STOCK_CHANGED'
+        apiErrorCode(error) === 'STOCK_OPNAME_REVISION_CONFLICT' ||
+        apiErrorCode(error) === 'OPNAME_STOCK_CHANGED'
       )
         void query.refetch()
-      toast.error(inventoryApiError(error, 'Stock Opname gagal diposting.'))
+      toast.error(apiErrorMessage(error, 'Stock Opname gagal diposting.'))
     },
   })
 
@@ -572,11 +571,11 @@ function LineCard({
       }),
     onSuccess: onUpdate,
     onError: (error) => {
-      if (inventoryApiErrorCode(error) === 'STOCK_OPNAME_REVISION_CONFLICT')
+      if (apiErrorCode(error) === 'STOCK_OPNAME_REVISION_CONFLICT')
         void queryClient.invalidateQueries({
           queryKey: inventoryKeys.opname(tenantId, sheet.id),
         })
-      toast.error(inventoryApiError(error, 'Hitungan gagal disimpan.'))
+      toast.error(apiErrorMessage(error, 'Hitungan gagal disimpan.'))
     },
   })
   const saveDetails = useMutation({
@@ -599,7 +598,7 @@ function LineCard({
       }),
     onSuccess: onUpdate,
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Rincian selisih gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Rincian selisih gagal disimpan.')),
   })
   const totalInitial = line.initialValidQuantity + line.initialExpiredQuantity
   const needsDetails = line.variance !== null && line.variance !== 0

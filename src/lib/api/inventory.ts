@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { apiClient, apiMutation } from './client'
 import type { BodyOf, QueryOf } from './client'
 import type { components, operations } from './openapi.generated'
@@ -250,56 +249,6 @@ export async function postStockOpname(id: string, expectedRevision: number) {
   )
   sessionStorage.removeItem(storageKey)
   return response.data.data
-}
-
-const localizedErrors: Record<string, string> = {
-  INGREDIENT_NAME_EXISTS: 'Nama bahan sudah digunakan.',
-  INGREDIENT_IN_USE: 'Bahan masih digunakan dan tidak dapat dinonaktifkan.',
-  EXPIRY_POLICY_CONFLICT:
-    'Aturan kedaluwarsa bertentangan dengan stok yang ada.',
-  EXPIRY_REQUIRED: 'Tanggal kedaluwarsa wajib diisi untuk bahan ini.',
-  EXPIRY_INVALID: 'Tanggal kedaluwarsa tidak valid.',
-  PURCHASE_DATE_INVALID: 'Tanggal pembelian tidak valid.',
-  PURCHASE_NOT_EDITABLE: 'Pembelian ini tidak lagi dapat diubah.',
-  PURCHASE_ALREADY_RECEIVED: 'Pembelian sudah pernah diterima.',
-  BOM_REVISION_CONFLICT:
-    'Resep telah berubah. Data terbaru sedang dimuat ulang.',
-  BOM_INVALID: 'Komponen resep tidak valid.',
-  STOCK_OPNAME_ACTIVE: 'Masih ada Stock Opname yang sedang dihitung.',
-  STOCK_OPNAME_REVISION_CONFLICT:
-    'Stock Opname telah berubah. Data terbaru sedang dimuat ulang.',
-  STOCK_OPNAME_INCOMPLETE: 'Semua bahan harus dihitung sebelum diposting.',
-  STOCK_OPNAME_REASON_REQUIRED: 'Alasan selisih stok wajib dipilih.',
-  STOCK_OPNAME_GAIN_COST_REQUIRED:
-    'Nilai rupiah untuk tambahan stok wajib diisi.',
-  STOCK_OPNAME_GAIN_EXPIRY_REQUIRED:
-    'Tanggal kedaluwarsa tambahan stok wajib diisi.',
-  STOCK_OPNAME_GAIN_EXPIRY_INVALID:
-    'Tanggal kedaluwarsa tambahan stok sudah lewat.',
-  OPNAME_STOCK_CHANGED:
-    'Stok telah berubah dan bahan terkait harus dihitung ulang.',
-}
-
-export function inventoryApiError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const body = error.response?.data as
-    | { error?: { code?: string; message?: string }; message?: string }
-    | undefined
-  const code = body?.error?.code
-  return (
-    (code && localizedErrors[code]) ||
-    body?.error?.message ||
-    body?.message ||
-    fallback
-  )
-}
-
-export function inventoryApiErrorCode(error: unknown) {
-  if (!axios.isAxiosError(error)) return undefined
-  const body = error.response?.data as { error?: { code?: string } } | undefined
-  return body?.error?.code
 }
 
 async function get<T>(url: string) {

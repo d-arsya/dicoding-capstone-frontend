@@ -23,7 +23,6 @@ import { CashierOrderTools } from './cashier-order-tools'
 import {
   accessPaymentProof,
   acceptPaymentProof,
-  cashierOrderError,
   cashierOrderKeys,
   confirmCashPayment,
   getCashierOrder,
@@ -46,6 +45,7 @@ import type {
   ProofRejectInput,
   TransitionInput,
 } from '#/lib/api/cashier-orders'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -177,7 +177,7 @@ export function CashierOrdersPage({
       })
     },
     onError: (error) => {
-      toast.error(cashierOrderError(error, 'Perubahan belum tersimpan.'))
+      toast.error(apiErrorMessage(error, 'Perubahan belum tersimpan.'))
     },
   })
   const shiftAction = useMutation({
@@ -208,7 +208,7 @@ export function CashierOrdersPage({
       })
     },
     onError: (error) =>
-      toast.error(cashierOrderError(error, 'Shift belum dapat disimpan.')),
+      toast.error(apiErrorMessage(error, 'Shift belum dapat disimpan.')),
   })
 
   return (
@@ -288,7 +288,7 @@ export function CashierOrdersPage({
         <FeedbackState
           variant="error"
           title="Antrean belum dapat dimuat"
-          description={cashierOrderError(
+          description={apiErrorMessage(
             orders.error,
             'Periksa koneksi lalu coba lagi.',
           )}
@@ -467,10 +467,7 @@ function OrderDetailPanel({
       <FeedbackState
         variant="error"
         title="Detail pesanan belum dapat dimuat"
-        description={cashierOrderError(
-          error,
-          'Coba muat ulang detail pesanan.',
-        )}
+        description={apiErrorMessage(error, 'Coba muat ulang detail pesanan.')}
         action={
           <Button variant="outline" onClick={onRetry}>
             Coba lagi
@@ -663,7 +660,7 @@ function PaymentProofReview({
       setProofUrl(result.url)
     } catch (error) {
       toast.error(
-        cashierOrderError(error, 'Bukti pembayaran belum dapat dibuka.'),
+        apiErrorMessage(error, 'Bukti pembayaran belum dapat dibuka.'),
       )
     } finally {
       setLoadingProof(false)

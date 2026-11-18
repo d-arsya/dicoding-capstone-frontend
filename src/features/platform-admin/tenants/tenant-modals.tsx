@@ -16,7 +16,6 @@ import { InputField } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
 import {
   createPlatformTenant,
-  platformApiErrorMessage,
   platformTenantKeys,
   resetPlatformTenantOwnerCredentials,
   setPlatformTenantStatus,
@@ -30,6 +29,7 @@ import type {
   UpdateTenantInput,
   UpdateTenantOwnerInput,
 } from '#/lib/api/platform'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const initialCreateForm: CreateTenantInput = {
   name: '',
@@ -587,7 +587,7 @@ function MutationError({
       className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger"
     >
       <CircleAlert className="mt-0.5 size-4 shrink-0" />
-      {platformApiErrorMessage(error, fallback)}
+      {apiErrorMessage(error, fallback)}
     </p>
   )
 }

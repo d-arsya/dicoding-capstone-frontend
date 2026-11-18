@@ -11,12 +11,12 @@ import { InputField } from '#/components/ui/input'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
   getRestaurantConfig,
-  masterDataApiError,
   masterDataKeys,
   removeQrisImage,
   replaceQrisImage,
   updateRestaurantConfig,
 } from '#/lib/api/master-data'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const settingsRoute = getRouteApi('/settings')
 
@@ -70,7 +70,7 @@ export function RestaurantSettingsPage() {
       toast.success('Konfigurasi restoran disimpan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Konfigurasi gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Konfigurasi gagal disimpan.')),
   })
   const qris = useMutation({
     mutationFn: replaceQrisImage,
@@ -79,7 +79,7 @@ export function RestaurantSettingsPage() {
       toast.success('QRIS berhasil diperbarui.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'QRIS gagal diperbarui.')),
+      toast.error(apiErrorMessage(error, 'QRIS gagal diperbarui.')),
   })
   const removeQris = useMutation({
     mutationFn: removeQrisImage,
@@ -88,7 +88,7 @@ export function RestaurantSettingsPage() {
       toast.success('QRIS dinonaktifkan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'QRIS gagal dihapus.')),
+      toast.error(apiErrorMessage(error, 'QRIS gagal dihapus.')),
   })
 
   if (config.isPending) return <RestaurantLoading />
@@ -97,7 +97,7 @@ export function RestaurantSettingsPage() {
       <FeedbackState
         variant="error"
         title="Konfigurasi tidak dapat dimuat"
-        description={masterDataApiError(
+        description={apiErrorMessage(
           config.error,
           'Periksa koneksi lalu coba lagi.',
         )}

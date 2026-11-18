@@ -42,7 +42,6 @@ import {
   createPublicOrder,
   getPublicCatalog,
   getPublicOrder,
-  publicOrderingError,
   publicOrderingKeys,
   resolvePublicTable,
 } from '#/lib/api/public-ordering'
@@ -53,6 +52,7 @@ import type {
   PublicCatalog,
   PublicTable,
 } from '#/lib/api/public-ordering'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -162,7 +162,7 @@ export function CustomerMenuPage({ tableToken }: { tableToken: string }) {
     },
     onError: (error) => {
       setCheckoutError(
-        publicOrderingError(error, 'Pesanan belum dapat dibuat. Coba lagi.'),
+        apiErrorMessage(error, 'Pesanan belum dapat dibuat. Coba lagi.'),
       )
     },
   })

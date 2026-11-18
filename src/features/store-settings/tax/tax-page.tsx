@@ -15,9 +15,9 @@ import {
   createTaxRate,
   getRestaurantConfig,
   listTaxRates,
-  masterDataApiError,
   masterDataKeys,
 } from '#/lib/api/master-data'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const settingsRoute = getRouteApi('/settings')
 
@@ -59,7 +59,7 @@ export function TaxPage() {
       toast.success('Tarif pajak berhasil dijadwalkan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Tarif pajak gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Tarif pajak gagal disimpan.')),
   })
   const cancel = useMutation({
     mutationFn: cancelTaxRate,
@@ -68,7 +68,7 @@ export function TaxPage() {
       toast.success('Jadwal tarif dibatalkan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Tarif tidak dapat dibatalkan.')),
+      toast.error(apiErrorMessage(error, 'Tarif tidak dapat dibatalkan.')),
   })
 
   if (config.isPending || history.isPending) return <TaxLoading />
@@ -78,10 +78,7 @@ export function TaxPage() {
       <FeedbackState
         variant="error"
         title="Riwayat pajak tidak dapat dimuat"
-        description={masterDataApiError(
-          error,
-          'Periksa koneksi lalu coba lagi.',
-        )}
+        description={apiErrorMessage(error, 'Periksa koneksi lalu coba lagi.')}
         action={
           <Button
             size="sm"

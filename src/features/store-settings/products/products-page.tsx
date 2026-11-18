@@ -15,12 +15,12 @@ import {
   createCategory,
   listCategories,
   listMenuItems,
-  masterDataApiError,
   masterDataKeys,
   updateCategory,
   updateMenuItem,
 } from '#/lib/api/master-data'
 import type { Category } from '#/lib/api/master-data'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const settingsRoute = getRouteApi('/settings')
 const productsRoute = getRouteApi('/settings/products/')
@@ -92,14 +92,14 @@ export function ProductsPage() {
       toast.success('Kategori berhasil disimpan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Kategori gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Kategori gagal disimpan.')),
   })
   const toggleMenu = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       updateMenuItem(id, { isActive }),
     onSuccess: invalidate,
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Status menu gagal diubah.')),
+      toast.error(apiErrorMessage(error, 'Status menu gagal diubah.')),
   })
 
   const openCategory = (category: Category | 'new') => {
@@ -218,7 +218,7 @@ export function ProductsPage() {
           <FeedbackState
             variant="error"
             title="Menu tidak dapat dimuat"
-            description={masterDataApiError(
+            description={apiErrorMessage(
               menus.error ?? categories.error,
               'Periksa koneksi lalu coba lagi.',
             )}

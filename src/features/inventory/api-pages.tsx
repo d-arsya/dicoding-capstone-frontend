@@ -18,8 +18,6 @@ import {
   getIngredient,
   getMenuRecipe,
   getPurchase,
-  inventoryApiError,
-  inventoryApiErrorCode,
   inventoryKeys,
   listIngredients,
   listPurchases,
@@ -36,6 +34,7 @@ import type {
   PurchaseInput,
 } from '#/lib/api/inventory'
 import { listMenuItems, masterDataKeys } from '#/lib/api/master-data'
+import { apiErrorCode, apiErrorMessage } from '#/lib/api/errors'
 
 const inventoryRoute = getRouteApi('/inventory')
 const PAGE_SIZE = 20
@@ -401,7 +400,7 @@ function IngredientDialog({
       toast.success(ingredient ? 'Bahan diperbarui.' : 'Bahan ditambahkan.')
     },
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Bahan gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Bahan gagal disimpan.')),
   })
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -805,7 +804,7 @@ function PurchaseEditor({
         })
     },
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Pembelian gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Pembelian gagal disimpan.')),
   })
   const updateLine = (index: number, patch: Partial<PurchaseLine>) =>
     setLines((current) =>
@@ -1010,7 +1009,7 @@ export function PurchaseDetailPage({
       toast.success('Pembelian dibatalkan.')
     },
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Pembelian gagal dibatalkan.')),
+      toast.error(apiErrorMessage(error, 'Pembelian gagal dibatalkan.')),
   })
   const receive = useMutation({
     mutationFn: () => receivePurchase(purchaseId, receivedAt),
@@ -1027,7 +1026,7 @@ export function PurchaseDetailPage({
       toast.success('Pembelian diterima dan stok diperbarui.')
     },
     onError: (error) =>
-      toast.error(inventoryApiError(error, 'Pembelian gagal diterima.')),
+      toast.error(apiErrorMessage(error, 'Pembelian gagal diterima.')),
   })
   if (purchase.isPending) return <LoadingCards />
   if (purchase.isError)
@@ -1597,8 +1596,8 @@ function RecipeForm({
       toast.success(lines.length === 0 ? 'BOM dihapus.' : 'Resep disimpan.')
     },
     onError: (error) => {
-      if (inventoryApiErrorCode(error) === 'BOM_REVISION_CONFLICT') onConflict()
-      toast.error(inventoryApiError(error, 'Resep gagal disimpan.'))
+      if (apiErrorCode(error) === 'BOM_REVISION_CONFLICT') onConflict()
+      toast.error(apiErrorMessage(error, 'Resep gagal disimpan.'))
     },
   })
   const submit = (event: FormEvent) => {

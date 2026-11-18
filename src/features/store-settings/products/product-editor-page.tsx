@@ -17,7 +17,6 @@ import {
   createMenuOptionGroup,
   getMenuItem,
   listCategories,
-  masterDataApiError,
   masterDataKeys,
   removeMenuImage,
   replaceMenuImage,
@@ -26,6 +25,7 @@ import {
   updateMenuOptionGroup,
 } from '#/lib/api/master-data'
 import type { MenuOptionChoice, MenuOptionGroup } from '#/lib/api/master-data'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const settingsRoute = getRouteApi('/settings')
 
@@ -142,7 +142,7 @@ export function ProductEditorPage({ productId }: { productId: string }) {
       }
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Produk gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Produk gagal disimpan.')),
   })
   const image = useMutation({
     mutationFn: (file: File) => replaceMenuImage(productId, file),
@@ -151,7 +151,7 @@ export function ProductEditorPage({ productId }: { productId: string }) {
       toast.success('Gambar produk diperbarui.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Gambar gagal diproses.')),
+      toast.error(apiErrorMessage(error, 'Gambar gagal diproses.')),
   })
   const removeImage = useMutation({
     mutationFn: () => removeMenuImage(productId),
@@ -160,7 +160,7 @@ export function ProductEditorPage({ productId }: { productId: string }) {
       toast.success('Gambar produk dihapus.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Gambar gagal dihapus.')),
+      toast.error(apiErrorMessage(error, 'Gambar gagal dihapus.')),
   })
   const saveOption = useMutation({
     mutationFn: async () => {
@@ -194,7 +194,7 @@ export function ProductEditorPage({ productId }: { productId: string }) {
       toast.success('Opsi produk berhasil disimpan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Opsi produk gagal disimpan.')),
+      toast.error(apiErrorMessage(error, 'Opsi produk gagal disimpan.')),
   })
 
   const openGroup = (group?: MenuOptionGroup) => {
@@ -236,7 +236,7 @@ export function ProductEditorPage({ productId }: { productId: string }) {
       <FeedbackState
         variant="error"
         title="Produk tidak dapat dimuat"
-        description={masterDataApiError(
+        description={apiErrorMessage(
           categories.error ?? product.error,
           'Periksa koneksi lalu coba lagi.',
         )}

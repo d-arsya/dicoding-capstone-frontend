@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { apiClient, apiMutation } from './client'
 import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
@@ -247,20 +246,6 @@ export const updateTable = (id: string, input: TableUpdateInput) =>
 
 export const rotateTableToken = (id: string) =>
   mutate<RestaurantTable>('post', `/api/v1/tables/${id}/rotate-token`, {})
-
-export function masterDataApiError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const response = error.response?.data as
-    { error?: { message?: string } | string; message?: string } | undefined
-  if (typeof response?.error === 'object' && response.error.message) {
-    return response.error.message
-  }
-  return typeof response?.error === 'string'
-    ? response.error
-    : (response?.message ?? fallback)
-}
 
 async function list<T>(url: string, params: object): Promise<ListResult<T>> {
   const response = await apiClient.get<ApiEnvelope<T[]>>(url, { params })

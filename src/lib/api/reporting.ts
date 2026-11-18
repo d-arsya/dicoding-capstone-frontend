@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { apiClient } from './client'
 import type { QueryOf } from './client'
 import type { components, operations } from './openapi.generated'
@@ -45,12 +44,4 @@ export async function listReportingShifts(input: ReportingShiftListInput) {
     items: response.data.data,
     meta: response.data.meta ?? { page: 1, limit: 20, total: 0 },
   }
-}
-
-export function reportingApiError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error))
-    return error instanceof Error ? error.message : fallback
-  const body = error.response?.data as
-    { error?: { message?: string }; message?: string } | undefined
-  return body?.error?.message || body?.message || fallback
 }

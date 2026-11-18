@@ -6,11 +6,8 @@ import { LockKeyhole, Store } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
 import { useHostContext } from '#/app/host-context'
-import {
-  loginTenant,
-  tenantApiErrorMessage,
-  tenantSessionKeys,
-} from '#/lib/api/tenant'
+import { loginTenant, tenantSessionKeys } from '#/lib/api/tenant'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 export function TenantLoginPage({
   redirectTo,
@@ -126,7 +123,7 @@ export function TenantLoginPage({
               role="alert"
               className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-[12px] leading-5 text-danger-foreground"
             >
-              {tenantApiErrorMessage(
+              {apiErrorMessage(
                 mutation.error,
                 'Login gagal. Periksa kembali email dan kata sandi.',
               )}

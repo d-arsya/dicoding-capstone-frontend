@@ -15,12 +15,12 @@ import { Skeleton } from '#/components/ui/skeleton'
 import {
   createTable,
   listTables,
-  masterDataApiError,
   masterDataKeys,
   rotateTableToken,
   updateTable,
 } from '#/lib/api/master-data'
 import type { RestaurantTable } from '#/lib/api/master-data'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const settingsRoute = getRouteApi('/settings')
 const tablesRoute = getRouteApi('/settings/tables/')
@@ -64,7 +64,7 @@ export function TablesPage() {
       toast.success('Meja berhasil ditambahkan.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Meja gagal ditambahkan.')),
+      toast.error(apiErrorMessage(error, 'Meja gagal ditambahkan.')),
   })
   const update = useMutation({
     mutationFn: () =>
@@ -80,7 +80,7 @@ export function TablesPage() {
       toast.success('Meja berhasil diperbarui.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Meja gagal diperbarui.')),
+      toast.error(apiErrorMessage(error, 'Meja gagal diperbarui.')),
   })
   const rotate = useMutation({
     mutationFn: rotateTableToken,
@@ -90,7 +90,7 @@ export function TablesPage() {
       toast.success('Token QR berhasil dirotasi.')
     },
     onError: (error) =>
-      toast.error(masterDataApiError(error, 'Token QR gagal dirotasi.')),
+      toast.error(apiErrorMessage(error, 'Token QR gagal dirotasi.')),
   })
   const openTable = (table: RestaurantTable) => {
     setSelected(table)
@@ -159,7 +159,7 @@ export function TablesPage() {
           <FeedbackState
             variant="error"
             title="Daftar meja tidak dapat dimuat"
-            description={masterDataApiError(
+            description={apiErrorMessage(
               tables.error,
               'Periksa koneksi lalu coba lagi.',
             )}

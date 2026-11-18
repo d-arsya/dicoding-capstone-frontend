@@ -16,13 +16,13 @@ import {
   listTenantStaff,
   resetTenantStaffPassword,
   resetTenantStaffPin,
-  tenantApiErrorMessage,
   tenantSessionQueryOptions,
   tenantStaffKeys,
   updateTenantStaff,
 } from '#/lib/api/tenant'
 import type { StaffAccount, TenantRole, TenantSession } from '#/lib/api/tenant'
 import { TenantShell } from '#/features/tenant-auth/tenant-shell'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const PAGE_SIZE = 8
 
@@ -94,7 +94,7 @@ export function StaffManagementPage() {
             <FeedbackState
               variant="error"
               title="Daftar staf tidak dapat dimuat"
-              description={tenantApiErrorMessage(
+              description={apiErrorMessage(
                 staff.error,
                 'Periksa koneksi lalu coba lagi.',
               )}
@@ -719,7 +719,7 @@ function MutationError({
       role="alert"
       className="rounded-xl bg-danger-soft px-4 py-3 text-[12px] leading-5 text-danger-foreground"
     >
-      {tenantApiErrorMessage(
+      {apiErrorMessage(
         mutation.error,
         'Perubahan tidak dapat disimpan. Silakan coba lagi.',
       )}

@@ -19,7 +19,6 @@ import { InputField } from '#/components/ui/input'
 import {
   getReportingOverview,
   listReportingShifts,
-  reportingApiError,
   reportingKeys,
 } from '#/lib/api/reporting'
 import type { ReportingOverview, ReportingShift } from '#/lib/api/reporting'
@@ -31,6 +30,7 @@ import {
   validDate,
 } from './reporting-search'
 import type { ReportSearch, ShiftReportSearch } from './reporting-search'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const PAGE_SIZE = 20
 const rupiah = new Intl.NumberFormat('id-ID', {
@@ -70,7 +70,7 @@ export function ReportingDashboardPage(props: SharedPageProps) {
         <ReportLoading />
       ) : query.isError ? (
         <ReportError
-          message={reportingApiError(
+          message={apiErrorMessage(
             query.error,
             'Dashboard belum dapat dimuat.',
           )}
@@ -300,10 +300,7 @@ export function ReportingFinancePage(props: SharedPageProps) {
         <ReportLoading />
       ) : query.isError ? (
         <ReportError
-          message={reportingApiError(
-            query.error,
-            'Laporan belum dapat dimuat.',
-          )}
+          message={apiErrorMessage(query.error, 'Laporan belum dapat dimuat.')}
           retry={() => void query.refetch()}
         />
       ) : (
@@ -448,7 +445,7 @@ export function ReportingShiftPage({
         <ReportLoading />
       ) : query.isError ? (
         <ReportError
-          message={reportingApiError(
+          message={apiErrorMessage(
             query.error,
             'Riwayat shift belum dapat dimuat.',
           )}

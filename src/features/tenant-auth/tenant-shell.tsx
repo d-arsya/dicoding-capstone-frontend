@@ -17,9 +17,10 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '#/components/ui/avatar'
-import { logoutTenant, tenantApiErrorMessage } from '#/lib/api/tenant'
+import { logoutTenant } from '#/lib/api/tenant'
 import type { TenantUser } from '#/lib/api/tenant'
 import { cn } from '#/lib/utils'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const roleLabels = {
   owner: 'Owner',
@@ -186,7 +187,7 @@ export function TenantShell({
     },
     onError: (error) => {
       toast.error(
-        tenantApiErrorMessage(error, 'Tidak dapat keluar. Silakan coba lagi.'),
+        apiErrorMessage(error, 'Tidak dapat keluar. Silakan coba lagi.'),
       )
     },
   })

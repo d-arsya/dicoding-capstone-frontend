@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { apiClient, apiMutation } from './client'
 import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
@@ -237,13 +236,4 @@ export async function getStaffRealtimeCredentials() {
     '/api/v1/realtime/credentials',
   )
   return response.data.data
-}
-
-export function cashierOrderError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const response = error.response?.data as
-    { error?: { message?: string }; message?: string } | undefined
-  return response?.error?.message ?? response?.message ?? fallback
 }

@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { apiClient } from './client'
 import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
@@ -122,21 +121,4 @@ export async function submitPaymentProof(
     { headers: { 'Idempotency-Key': attempt.idempotencyKey } },
   )
   return confirmResponse.data.data
-}
-
-export function publicOrderingError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const response = error.response?.data as
-    | {
-        error?: {
-          code?: string
-          message?: string
-          fields?: Record<string, string[] | string>
-        }
-        message?: string
-      }
-    | undefined
-  return response?.error?.message ?? response?.message ?? fallback
 }

@@ -3,8 +3,9 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Printer } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { FeedbackState } from '#/components/ui/feedback-state'
-import { cashierOrderError, getCashierReceipt } from '#/lib/api/cashier-orders'
+import { getCashierReceipt } from '#/lib/api/cashier-orders'
 import { requireTenantSession } from '#/lib/auth/tenant-route-guards'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -44,7 +45,7 @@ function ReceiptRoute() {
         <FeedbackState
           variant="error"
           title="Struk belum dapat dibuka"
-          description={cashierOrderError(
+          description={apiErrorMessage(
             receipt.error,
             'Pastikan pesanan sudah dibayar lalu coba lagi.',
           )}

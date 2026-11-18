@@ -225,35 +225,6 @@ export async function resetTenantStaffPin(id: string, pin: string) {
   )
 }
 
-export function tenantApiErrorMessage(
-  error: unknown,
-  fallback: string,
-): string {
-  if (!axios.isAxiosError(error)) return fallback
-  const body = error.response?.data as
-    | {
-        error?: { code?: string; message?: string } | string
-        message?: string
-      }
-    | undefined
-  const code = typeof body?.error === 'object' ? body.error.code : undefined
-  const localized: Record<string, string> = {
-    INVALID_CREDENTIALS: 'Email atau kata sandi tidak valid.',
-    CURRENT_PASSWORD_INVALID: 'Kata sandi saat ini tidak valid.',
-    EMAIL_ALREADY_EXISTS: 'Email sudah digunakan oleh akun lain.',
-    STAFF_SCOPE_FORBIDDEN:
-      'Anda tidak memiliki akses untuk mengelola akun ini.',
-    SESSION_REVOKED: 'Sesi sudah tidak aktif. Silakan masuk kembali.',
-    PASSWORD_CHANGE_REQUIRED: 'Ganti kata sandi sementara sebelum melanjutkan.',
-  }
-  if (code && localized[code]) return localized[code]
-  if (typeof body?.error === 'object' && body.error.message) {
-    return body.error.message
-  }
-  if (typeof body?.error === 'string') return body.error
-  return body?.message ?? fallback
-}
-
 function isUnauthorized(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 401
 }

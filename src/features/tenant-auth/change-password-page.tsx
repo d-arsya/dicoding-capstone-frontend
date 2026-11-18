@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { KeyRound } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
-import { changeTenantPassword, tenantApiErrorMessage } from '#/lib/api/tenant'
+import { changeTenantPassword } from '#/lib/api/tenant'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 export function ChangePasswordPage() {
   const queryClient = useQueryClient()
@@ -78,7 +79,7 @@ export function ChangePasswordPage() {
             role="alert"
             className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-[12px] text-danger-foreground"
           >
-            {tenantApiErrorMessage(
+            {apiErrorMessage(
               mutation.error,
               'Kata sandi tidak dapat diubah. Periksa kembali input Anda.',
             )}
