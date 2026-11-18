@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { InternalAxiosRequestConfig } from 'axios'
 import { queryOptions } from '@tanstack/react-query'
 import { apiClient, apiMutation, clearApiSessionState } from './client'
 
@@ -227,6 +228,45 @@ export async function resetTenantStaffPin(id: string, pin: string) {
 
 function isUnauthorized(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 401
+}
+
+// Auth, public and platform calls manage their own sessions; never refresh for them.
+const refreshExemptPath = /^\/api\/v1\/(auth|public|platform)\//
+let pendingRefresh: Promise<TenantSession> | null = null
+
+/**
+ * When a tenant request fails with 401, refresh the session once (shared by
+ * concurrent requests) and retry it; if refresh fails, go to the login page.
+ */
+export function installTenantSessionRefresh() {
+  apiClient.interceptors.response.use(undefined, async (error: unknown) => {
+    if (!isUnauthorized(error) || !axios.isAxiosError(error)) throw error
+    const config = error.config as
+      (InternalAxiosRequestConfig & { sessionRetried?: boolean }) | undefined
+    if (
+      !config ||
+      config.sessionRetried ||
+      refreshExemptPath.test(config.url ?? '')
+    ) {
+      throw error
+    }
+    config.sessionRetried = true
+    try {
+      pendingRefresh ??= refreshTenantSession().finally(() => {
+        pendingRefresh = null
+      })
+      await pendingRefresh
+    } catch {
+      const { pathname, search } = window.location
+      if (pathname !== '/login') {
+        window.location.assign(
+          `/login?redirect=${encodeURIComponent(pathname + search)}`,
+        )
+      }
+      throw error
+    }
+    return apiClient.request(config)
+  })
 }
 
 function isForbidden(error: unknown) {
