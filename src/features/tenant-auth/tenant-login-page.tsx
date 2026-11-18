@@ -1,13 +1,14 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { LockKeyhole, Store } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
 import { useHostContext } from '#/app/host-context'
-import { loginTenant, tenantSessionKeys } from '#/lib/api/tenant'
+import { useTenantLogin } from '#/hooks/use-tenant-auth'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { loginSchema } from './tenant-auth.schema'
+import type { LoginValues } from './tenant-auth.schema'
 
 export function TenantLoginPage({
   redirectTo,
@@ -17,28 +18,24 @@ export function TenantLoginPage({
   changed?: boolean | undefined
 }) {
   const host = useHostContext()
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const mutation = useMutation({
-    mutationFn: () => loginTenant(email, password),
-    onSuccess: (session) => {
-      queryClient.setQueryData(
-        tenantSessionKeys.current(window.location.hostname),
-        session,
-      )
-      void navigate({
-        to: session.user.mustChangePassword ? '/change-password' : redirectTo,
-        replace: true,
-      })
-    },
+  const mutation = useTenantLogin()
+  const form = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    mode: 'onTouched',
+    defaultValues: { email: '', password: '' },
   })
+  const { errors } = form.formState
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    mutation.mutate()
-  }
+  const submit = form.handleSubmit((values) =>
+    mutation.mutate(values, {
+      onSuccess: (session) =>
+        void navigate({
+          to: session.user.mustChangePassword ? '/change-password' : redirectTo,
+          replace: true,
+        }),
+    }),
+  )
 
   return (
     <main className="grid min-h-screen bg-background lg:grid-cols-[1.05fr_0.95fr]">
@@ -71,6 +68,7 @@ export function TenantLoginPage({
 
       <section className="flex min-h-screen items-center justify-center p-5 sm:p-10">
         <form
+          noValidate
           onSubmit={submit}
           className="w-full max-w-md rounded-[var(--radius-3xl)] border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-9"
         >
@@ -93,19 +91,16 @@ export function TenantLoginPage({
               label="Email"
               type="email"
               autoComplete="username"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              error={errors.email?.message}
+              {...form.register('email')}
             />
             <InputField
               id="tenant-password"
               label="Kata sandi"
               type="password"
               autoComplete="current-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              error={errors.password?.message}
+              {...form.register('password')}
             />
           </div>
 

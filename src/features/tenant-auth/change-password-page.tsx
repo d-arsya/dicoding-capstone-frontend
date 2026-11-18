@@ -1,35 +1,33 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { KeyRound } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
-import { changeTenantPassword } from '#/lib/api/tenant'
+import { useChangeTenantPassword } from '#/hooks/use-tenant-auth'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { changePasswordSchema } from './tenant-auth.schema'
+import type { ChangePasswordValues } from './tenant-auth.schema'
 
 export function ChangePasswordPage() {
-  const queryClient = useQueryClient()
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmation, setConfirmation] = useState('')
-  const mismatch = confirmation.length > 0 && confirmation !== newPassword
-  const mutation = useMutation({
-    mutationFn: () => changeTenantPassword(currentPassword, newPassword),
-    onSuccess: () => {
-      queryClient.clear()
-      window.location.replace('/login?changed=true')
-    },
+  const changePassword = useChangeTenantPassword()
+  const form = useForm<ChangePasswordValues>({
+    resolver: zodResolver(changePasswordSchema),
+    mode: 'onTouched',
+    defaultValues: { currentPassword: '', newPassword: '', confirmation: '' },
   })
+  const { errors } = form.formState
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    if (mismatch || newPassword.length < 8) return
-    mutation.mutate()
-  }
+  const submit = form.handleSubmit(({ currentPassword, newPassword }) =>
+    changePassword.mutate(
+      { currentPassword, newPassword },
+      { onSuccess: () => window.location.replace('/login?changed=true') },
+    ),
+  )
 
   return (
     <main className="grid min-h-screen place-items-center bg-background p-5">
       <form
+        noValidate
         onSubmit={submit}
         className="w-full max-w-lg rounded-[var(--radius-3xl)] border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-9"
       >
@@ -46,49 +44,41 @@ export function ChangePasswordPage() {
             label="Kata sandi saat ini"
             type="password"
             autoComplete="current-password"
-            required
-            minLength={8}
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
+            error={errors.currentPassword?.message}
+            {...form.register('currentPassword')}
           />
           <InputField
             id="new-password"
             label="Kata sandi baru"
             type="password"
             autoComplete="new-password"
-            required
-            minLength={8}
             helperText="Minimal 8 karakter dan berbeda dari kata sandi sebelumnya."
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
+            error={errors.newPassword?.message}
+            {...form.register('newPassword')}
           />
           <InputField
             id="confirm-password"
             label="Ulangi kata sandi baru"
             type="password"
             autoComplete="new-password"
-            required
-            minLength={8}
-            error={mismatch ? 'Konfirmasi kata sandi tidak sama.' : undefined}
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
+            error={errors.confirmation?.message}
+            {...form.register('confirmation')}
           />
         </div>
-        {mutation.isError ? (
+        {changePassword.isError ? (
           <p
             role="alert"
             className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-[12px] text-danger-foreground"
           >
             {apiErrorMessage(
-              mutation.error,
+              changePassword.error,
               'Kata sandi tidak dapat diubah. Periksa kembali input Anda.',
             )}
           </p>
         ) : null}
         <Button
           type="submit"
-          loading={mutation.isPending}
-          disabled={mismatch || newPassword.length < 8}
+          loading={changePassword.isPending}
           className="mt-6 w-full"
         >
           Simpan dan login kembali

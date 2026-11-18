@@ -19,6 +19,7 @@ interface DropdownFieldProps {
   placeholder?: string
   disabled?: boolean
   helperText?: string
+  error?: string | undefined
   leadingIcon?: ReactNode
   className?: string
 }
@@ -34,6 +35,7 @@ function DropdownField({
   placeholder = 'Pilih opsi',
   disabled,
   helperText,
+  error,
   leadingIcon,
   className,
 }: DropdownFieldProps) {
@@ -56,7 +58,8 @@ function DropdownField({
         ) : null}
         <Select.Trigger
           aria-label={ariaLabel}
-          className="flex h-11 w-full items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-[13px] outline-none transition-colors hover:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[popup-open]:border-primary"
+          aria-invalid={error ? true : undefined}
+          className="flex h-11 w-full items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-[13px] outline-none transition-colors hover:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--text-disabled)] data-[popup-open]:border-primary aria-invalid:border-[1.5px] aria-invalid:border-destructive"
         >
           {leadingIcon && (
             <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
@@ -71,9 +74,14 @@ function DropdownField({
             <ChevronDown aria-hidden="true" className="size-4" />
           </Select.Icon>
         </Select.Trigger>
-        {helperText ? (
-          <span className="text-[11px] text-muted-foreground">
-            {helperText}
+        {error || helperText ? (
+          <span
+            className={cn(
+              'text-[11px]',
+              error ? 'text-destructive' : 'text-muted-foreground',
+            )}
+          >
+            {error || helperText}
           </span>
         ) : null}
       </div>

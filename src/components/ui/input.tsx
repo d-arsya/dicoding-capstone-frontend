@@ -156,12 +156,14 @@ function SelectField({
 interface TextareaFieldProps extends ComponentProps<'textarea'> {
   label?: string
   helperText?: string
+  error?: string | undefined
 }
 
 function TextareaField({
   id,
   label,
   helperText,
+  error,
   className,
   ...props
 }: TextareaFieldProps) {
@@ -174,14 +176,23 @@ function TextareaField({
       ) : null}
       <textarea
         id={id}
+        aria-invalid={error ? true : undefined}
         className={cn(
           'min-h-24 resize-y rounded-[var(--radius-lg)] border border-border bg-card px-4 py-3 text-[13px] text-foreground outline-none placeholder:text-[var(--text-disabled)] focus:border-primary',
+          error && 'border-[1.5px] border-destructive',
           className,
         )}
         {...props}
       />
-      {helperText ? (
-        <span className="text-[11px] text-muted-foreground">{helperText}</span>
+      {error || helperText ? (
+        <span
+          className={cn(
+            'text-[11px]',
+            error ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
+          {error || helperText}
+        </span>
       ) : null}
     </label>
   )
