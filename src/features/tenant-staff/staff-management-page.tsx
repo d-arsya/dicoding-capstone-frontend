@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { FormEventHandler, ReactNode } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { getRouteApi } from '@tanstack/react-router'
 import { KeyRound, Pencil, Plus, RefreshCcw, ShieldX } from 'lucide-react'
 import { toast } from 'sonner'
-import { useHostContext } from '#/app/host-context'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
@@ -12,19 +13,40 @@ import { InputField } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
-  createTenantStaff,
-  listTenantStaff,
-  resetTenantStaffPassword,
-  resetTenantStaffPin,
-  tenantApiErrorMessage,
-  tenantSessionQueryOptions,
-  tenantStaffKeys,
-  updateTenantStaff,
-} from '#/lib/api/tenant'
-import type { StaffAccount, TenantRole, TenantSession } from '#/lib/api/tenant'
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TablePagination,
+  TableRow,
+} from '#/components/ui/table'
+import {
+  useCreateStaffAccount,
+  useResetStaffPassword,
+  useResetStaffPin,
+  useStaffAccounts,
+  useUpdateStaffAccount,
+} from '#/hooks/use-staff'
+import type { StaffAccount, TenantRole } from '#/lib/api/tenant'
 import { TenantShell } from '#/features/tenant-auth/tenant-shell'
+import { apiErrorMessage } from '#/lib/api/errors'
+import {
+  createStaffSchema,
+  editStaffSchema,
+  resetPasswordSchema,
+  resetPinSchema,
+} from './tenant-staff.schema'
+import type {
+  CreateStaffValues,
+  EditStaffValues,
+  ResetPasswordValues,
+  ResetPinValues,
+} from './tenant-staff.schema'
 
 const PAGE_SIZE = 8
+const staffRoute = getRouteApi('/staff')
 
 type DialogState =
   | { kind: 'create' }
@@ -36,33 +58,21 @@ type DialogState =
 
 const roleLabels = { admin: 'Admin', cashier: 'Kasir' } as const
 
+const digitsOnly = (value: string) => value.replace(/\D/g, '')
+
 export function StaffManagementPage() {
-  const host = useHostContext()
-  const queryClient = useQueryClient()
+  const { host, session } = staffRoute.useRouteContext()
   const [page, setPage] = useState(1)
   const [dialog, setDialog] = useState<DialogState>(null)
-  const sessionQuery = useQuery(
-    tenantSessionQueryOptions(window.location.hostname),
-  )
-  const session = sessionQuery.data as TenantSession
   const tenantId = session.user.tenantId
-  const listInput = { page, limit: PAGE_SIZE }
-  const staff = useQuery({
-    queryKey: tenantStaffKeys.list(tenantId, listInput),
-    queryFn: () => listTenantStaff(listInput),
-  })
+  const staff = useStaffAccounts(tenantId, { page, limit: PAGE_SIZE })
   const targetRole: Exclude<TenantRole, 'owner'> =
     session.user.role === 'owner' ? 'admin' : 'cashier'
   const totalPages = Math.max(
     1,
     Math.ceil((staff.data?.meta.total ?? 0) / PAGE_SIZE),
   )
-
-  const invalidate = async () => {
-    await queryClient.invalidateQueries({
-      queryKey: tenantStaffKeys.all(tenantId),
-    })
-  }
+  const closeDialog = () => setDialog(null)
 
   return (
     <TenantShell tenantName={host.tenant!.name} user={session.user}>
@@ -89,12 +99,16 @@ export function StaffManagementPage() {
 
         <div className="mt-7">
           {staff.isPending ? (
-            <StaffLoading />
+            <div className="space-y-3" aria-label="Memuat daftar staf">
+              {Array.from({ length: 4 }, (_, index) => (
+                <Skeleton key={index} className="h-20 rounded-2xl" />
+              ))}
+            </div>
           ) : staff.isError ? (
             <FeedbackState
               variant="error"
               title="Daftar staf tidak dapat dimuat"
-              description={tenantApiErrorMessage(
+              description={apiErrorMessage(
                 staff.error,
                 'Periksa koneksi lalu coba lagi.',
               )}
@@ -128,32 +142,15 @@ export function StaffManagementPage() {
                 accounts={staff.data.items}
                 onAction={setDialog}
               />
-              <div className="mt-5 flex items-center justify-between gap-3">
-                <p className="text-[11px] text-muted-foreground">
-                  Halaman {page} dari {totalPages} · {staff.data.meta.total}{' '}
-                  akun
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={page <= 1}
-                    onClick={() => setPage((value) => Math.max(1, value - 1))}
-                  >
-                    Sebelumnya
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={page >= totalPages}
-                    onClick={() =>
-                      setPage((value) => Math.min(totalPages, value + 1))
-                    }
-                  >
-                    Berikutnya
-                  </Button>
-                </div>
-              </div>
+              <TablePagination
+                className="mt-3 border-t-0 px-0"
+                currentPage={page}
+                totalPages={totalPages}
+                totalItems={staff.data.meta.total}
+                pageSize={PAGE_SIZE}
+                onPageChange={setPage}
+                itemLabel="akun"
+              />
             </>
           )}
         </div>
@@ -161,58 +158,36 @@ export function StaffManagementPage() {
 
       {dialog?.kind === 'create' ? (
         <CreateStaffModal
+          tenantId={tenantId}
           role={targetRole}
-          onClose={() => setDialog(null)}
-          onSaved={async () => {
+          onClose={closeDialog}
+          onCreated={() => {
             setPage(1)
-            await invalidate()
-            setDialog(null)
+            closeDialog()
           }}
         />
       ) : null}
       {dialog?.kind === 'edit' ? (
         <EditStaffModal
+          tenantId={tenantId}
           account={dialog.account}
-          onClose={() => setDialog(null)}
-          onSaved={async () => {
-            await invalidate()
-            setDialog(null)
-          }}
+          onClose={closeDialog}
         />
       ) : null}
       {dialog?.kind === 'password' ? (
-        <ResetPasswordModal
-          account={dialog.account}
-          onClose={() => setDialog(null)}
-        />
+        <ResetPasswordModal account={dialog.account} onClose={closeDialog} />
       ) : null}
       {dialog?.kind === 'pin' ? (
-        <ResetPinModal
-          account={dialog.account}
-          onClose={() => setDialog(null)}
-        />
+        <ResetPinModal account={dialog.account} onClose={closeDialog} />
       ) : null}
       {dialog?.kind === 'status' ? (
         <StatusModal
+          tenantId={tenantId}
           account={dialog.account}
-          onClose={() => setDialog(null)}
-          onSaved={async () => {
-            await invalidate()
-            setDialog(null)
-          }}
+          onClose={closeDialog}
         />
       ) : null}
     </TenantShell>
-  )
-}
-
-function StaffLoading() {
-  return (
-    <div className="space-y-3" aria-label="Memuat daftar staf">
-      {Array.from({ length: 4 }, (_, index) => (
-        <Skeleton key={index} className="h-20 rounded-2xl" />
-      ))}
-    </div>
   )
 }
 
@@ -224,36 +199,38 @@ function DesktopStaffTable({
   onAction: (dialog: DialogState) => void
 }) {
   return (
-    <div className="hidden overflow-hidden rounded-[var(--radius-2xl)] border border-border bg-card md:block">
-      <table className="w-full border-collapse text-left text-[12px]">
-        <thead className="bg-muted text-muted-foreground">
-          <tr>
-            <th className="px-5 py-3 font-semibold">Nama</th>
-            <th className="px-5 py-3 font-semibold">Email</th>
-            <th className="px-5 py-3 font-semibold">Role</th>
-            <th className="px-5 py-3 font-semibold">Status</th>
-            <th className="px-5 py-3 text-right font-semibold">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
+    <TableCard className="hidden shadow-none md:block">
+      <Table className="text-[12px]">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nama</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-right">Aksi</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {accounts.map((account) => (
-            <tr key={account.id} className="border-t border-border">
-              <td className="px-5 py-4 font-semibold">{account.displayName}</td>
-              <td className="px-5 py-4 text-muted-foreground">
+            <TableRow key={account.id}>
+              <TableCell className="font-semibold">
+                {account.displayName}
+              </TableCell>
+              <TableCell className="text-muted-foreground">
                 {account.email}
-              </td>
-              <td className="px-5 py-4">{roleLabels[account.role]}</td>
-              <td className="px-5 py-4">
+              </TableCell>
+              <TableCell>{roleLabels[account.role]}</TableCell>
+              <TableCell>
                 <StatusBadge status={account.status} />
-              </td>
-              <td className="px-5 py-4">
+              </TableCell>
+              <TableCell>
                 <StaffActions account={account} onAction={onAction} compact />
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </TableCard>
   )
 }
 
@@ -299,15 +276,17 @@ function StatusBadge({ status }: { status: StaffAccount['status'] }) {
   )
 }
 
+type StaffActionsProps = {
+  account: StaffAccount
+  onAction: (dialog: DialogState) => void
+  compact?: boolean | undefined
+}
+
 function StaffActions({
   account,
   onAction,
   compact = false,
-}: {
-  account: StaffAccount
-  onAction: (dialog: DialogState) => void
-  compact?: boolean
-}) {
+}: StaffActionsProps) {
   return (
     <div
       className={
@@ -346,17 +325,19 @@ function StaffActions({
   )
 }
 
+type ActionButtonProps = {
+  label: string
+  compact: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
 function ActionButton({
   label,
   compact,
   onClick,
   children,
-}: {
-  label: string
-  compact: boolean
-  onClick: () => void
-  children: React.ReactNode
-}) {
+}: ActionButtonProps) {
   return (
     <button
       type="button"
@@ -375,31 +356,37 @@ function ActionButton({
   )
 }
 
-function CreateStaffModal({
-  role,
-  onClose,
-  onSaved,
-}: {
+type CreateStaffModalProps = {
+  tenantId: string
   role: 'admin' | 'cashier'
   onClose: () => void
-  onSaved: () => Promise<void>
-}) {
-  const [displayName, setDisplayName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [pin, setPin] = useState('')
-  const mutation = useMutation({
-    mutationFn: () =>
-      createTenantStaff({ displayName, email, password, pin, role }),
-    onSuccess: async () => {
-      toast.success(`${roleLabels[role]} berhasil dibuat.`)
-      await onSaved()
-    },
+  onCreated: () => void
+}
+
+function CreateStaffModal({
+  tenantId,
+  role,
+  onClose,
+  onCreated,
+}: CreateStaffModalProps) {
+  const mutation = useCreateStaffAccount(tenantId)
+  const form = useForm<CreateStaffValues>({
+    resolver: zodResolver(createStaffSchema),
+    mode: 'onTouched',
+    defaultValues: { displayName: '', email: '', password: '', pin: '' },
   })
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    mutation.mutate()
-  }
+  const { errors } = form.formState
+  const submit = form.handleSubmit((values) =>
+    mutation.mutate(
+      { ...values, role },
+      {
+        onSuccess: () => {
+          toast.success(`${roleLabels[role]} berhasil dibuat.`)
+          onCreated()
+        },
+      },
+    ),
+  )
 
   return (
     <Modal
@@ -422,43 +409,51 @@ function CreateStaffModal({
         </>
       }
     >
-      <form id="create-staff-form" onSubmit={submit} className="space-y-4">
+      <form
+        id="create-staff-form"
+        noValidate
+        onSubmit={submit}
+        className="space-y-4"
+      >
         <InputField
           id="staff-name"
           label="Nama"
-          required
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
+          error={errors.displayName?.message}
+          {...form.register('displayName')}
         />
         <InputField
           id="staff-email"
           label="Email"
           type="email"
           autoComplete="off"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          error={errors.email?.message}
+          {...form.register('email')}
         />
         <InputField
           id="staff-password"
           label="Password"
           type="password"
           autoComplete="new-password"
-          minLength={8}
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          error={errors.password?.message}
+          {...form.register('password')}
         />
-        <InputField
-          id="staff-pin"
-          label="PIN 4 digit"
-          type="password"
-          inputMode="numeric"
-          pattern="[0-9]{4}"
-          maxLength={4}
-          required
-          value={pin}
-          onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))}
+        <Controller
+          control={form.control}
+          name="pin"
+          render={({ field, fieldState }) => (
+            <InputField
+              id="staff-pin"
+              label="PIN 4 digit"
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              error={fieldState.error?.message}
+              {...field}
+              onChange={(event) =>
+                field.onChange(digitsOnly(event.target.value))
+              }
+            />
+          )}
         />
         <MutationError mutation={mutation} />
       </form>
@@ -466,28 +461,31 @@ function CreateStaffModal({
   )
 }
 
-function EditStaffModal({
-  account,
-  onClose,
-  onSaved,
-}: {
+type AccountModalProps = {
+  tenantId: string
   account: StaffAccount
   onClose: () => void
-  onSaved: () => Promise<void>
-}) {
-  const [displayName, setDisplayName] = useState(account.displayName)
-  const [email, setEmail] = useState(account.email)
-  const mutation = useMutation({
-    mutationFn: () => updateTenantStaff(account.id, { displayName, email }),
-    onSuccess: async () => {
-      toast.success('Identitas staf berhasil diperbarui.')
-      await onSaved()
-    },
+}
+
+function EditStaffModal({ tenantId, account, onClose }: AccountModalProps) {
+  const mutation = useUpdateStaffAccount(tenantId)
+  const form = useForm<EditStaffValues>({
+    resolver: zodResolver(editStaffSchema),
+    mode: 'onTouched',
+    defaultValues: { displayName: account.displayName, email: account.email },
   })
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    mutation.mutate()
-  }
+  const { errors } = form.formState
+  const submit = form.handleSubmit((values) =>
+    mutation.mutate(
+      { id: account.id, ...values },
+      {
+        onSuccess: () => {
+          toast.success('Identitas staf berhasil diperbarui.')
+          onClose()
+        },
+      },
+    ),
+  )
 
   return (
     <Modal
@@ -510,22 +508,25 @@ function EditStaffModal({
         </>
       }
     >
-      <form id="edit-staff-form" onSubmit={submit} className="space-y-4">
+      <form
+        id="edit-staff-form"
+        noValidate
+        onSubmit={submit}
+        className="space-y-4"
+      >
         <InputField
           id="edit-staff-name"
           label="Nama"
-          required
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
+          error={errors.displayName?.message}
+          {...form.register('displayName')}
         />
         <InputField
           id="edit-staff-email"
           label="Email"
           type="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
           helperText="Perubahan email mencabut seluruh sesi akun ini."
+          error={errors.email?.message}
+          {...form.register('email')}
         />
         <MutationError mutation={mutation} />
       </form>
@@ -540,30 +541,40 @@ function ResetPasswordModal({
   account: StaffAccount
   onClose: () => void
 }) {
-  const [password, setPassword] = useState('')
-  const mutation = useMutation({
-    mutationFn: () => resetTenantStaffPassword(account.id, password),
-    onSuccess: () => {
-      toast.success('Password berhasil direset dan sesi lama dicabut.')
-      onClose()
-    },
+  const mutation = useResetStaffPassword()
+  const form = useForm<ResetPasswordValues>({
+    resolver: zodResolver(resetPasswordSchema),
+    mode: 'onTouched',
+    defaultValues: { password: '' },
   })
+  const submit = form.handleSubmit(({ password }) =>
+    mutation.mutate(
+      { id: account.id, password },
+      {
+        onSuccess: () => {
+          toast.success('Password berhasil direset dan sesi lama dicabut.')
+          onClose()
+        },
+      },
+    ),
+  )
   return (
     <CredentialModal
       title="Reset password"
       description={`${account.displayName} wajib mengganti password ini pada login berikutnya.`}
       formId="reset-password-form"
-      value={password}
-      onValueChange={setPassword}
+      onSubmit={submit}
       onClose={onClose}
       mutation={mutation}
-      input={{
-        id: 'reset-staff-password',
-        label: 'Password sementara',
-        type: 'password',
-        minLength: 8,
-      }}
-    />
+    >
+      <InputField
+        id="reset-staff-password"
+        label="Password sementara"
+        type="password"
+        error={form.formState.errors.password?.message}
+        {...form.register('password')}
+      />
+    </CredentialModal>
   )
 }
 
@@ -574,58 +585,71 @@ function ResetPinModal({
   account: StaffAccount
   onClose: () => void
 }) {
-  const [pin, setPin] = useState('')
-  const mutation = useMutation({
-    mutationFn: () => resetTenantStaffPin(account.id, pin),
-    onSuccess: () => {
-      toast.success('PIN berhasil direset.')
-      onClose()
-    },
+  const mutation = useResetStaffPin()
+  const form = useForm<ResetPinValues>({
+    resolver: zodResolver(resetPinSchema),
+    mode: 'onTouched',
+    defaultValues: { pin: '' },
   })
+  const submit = form.handleSubmit(({ pin }) =>
+    mutation.mutate(
+      { id: account.id, pin },
+      {
+        onSuccess: () => {
+          toast.success('PIN berhasil direset.')
+          onClose()
+        },
+      },
+    ),
+  )
   return (
     <CredentialModal
       title="Reset PIN"
       description={`Masukkan PIN 4 digit baru untuk ${account.displayName}.`}
       formId="reset-pin-form"
-      value={pin}
-      onValueChange={(value) => setPin(value.replace(/\D/g, ''))}
+      onSubmit={submit}
       onClose={onClose}
       mutation={mutation}
-      input={{
-        id: 'reset-staff-pin',
-        label: 'PIN baru',
-        type: 'password',
-        inputMode: 'numeric',
-        pattern: '[0-9]{4}',
-        maxLength: 4,
-      }}
-    />
+    >
+      <Controller
+        control={form.control}
+        name="pin"
+        render={({ field, fieldState }) => (
+          <InputField
+            id="reset-staff-pin"
+            label="PIN baru"
+            type="password"
+            inputMode="numeric"
+            maxLength={4}
+            error={fieldState.error?.message}
+            {...field}
+            onChange={(event) => field.onChange(digitsOnly(event.target.value))}
+          />
+        )}
+      />
+    </CredentialModal>
   )
+}
+
+type CredentialModalProps = {
+  title: string
+  description: string
+  formId: string
+  onSubmit: FormEventHandler<HTMLFormElement>
+  onClose: () => void
+  mutation: { isPending: boolean; isError: boolean; error: unknown }
+  children: ReactNode
 }
 
 function CredentialModal({
   title,
   description,
   formId,
-  value,
-  onValueChange,
+  onSubmit,
   onClose,
   mutation,
-  input,
-}: {
-  title: string
-  description: string
-  formId: string
-  value: string
-  onValueChange: (value: string) => void
-  onClose: () => void
-  mutation: ReturnType<typeof useMutation<void, Error, void>>
-  input: React.ComponentProps<typeof InputField>
-}) {
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    mutation.mutate()
-  }
+  children,
+}: CredentialModalProps) {
   return (
     <Modal
       open
@@ -643,40 +667,17 @@ function CredentialModal({
         </>
       }
     >
-      <form id={formId} onSubmit={submit} className="space-y-4">
-        <InputField
-          {...input}
-          required
-          value={value}
-          onChange={(event) => onValueChange(event.target.value)}
-        />
+      <form id={formId} noValidate onSubmit={onSubmit} className="space-y-4">
+        {children}
         <MutationError mutation={mutation} />
       </form>
     </Modal>
   )
 }
 
-function StatusModal({
-  account,
-  onClose,
-  onSaved,
-}: {
-  account: StaffAccount
-  onClose: () => void
-  onSaved: () => Promise<void>
-}) {
+function StatusModal({ tenantId, account, onClose }: AccountModalProps) {
   const nextStatus = account.status === 'active' ? 'disabled' : 'active'
-  const mutation = useMutation({
-    mutationFn: () => updateTenantStaff(account.id, { status: nextStatus }),
-    onSuccess: async () => {
-      toast.success(
-        nextStatus === 'disabled'
-          ? 'Akun dinonaktifkan dan seluruh sesi dicabut.'
-          : 'Akun berhasil diaktifkan kembali.',
-      )
-      await onSaved()
-    },
-  })
+  const mutation = useUpdateStaffAccount(tenantId)
   return (
     <Modal
       open
@@ -696,7 +697,21 @@ function StatusModal({
             type="button"
             variant={nextStatus === 'disabled' ? 'destructive' : 'primary'}
             loading={mutation.isPending}
-            onClick={() => mutation.mutate()}
+            onClick={() =>
+              mutation.mutate(
+                { id: account.id, status: nextStatus },
+                {
+                  onSuccess: () => {
+                    toast.success(
+                      nextStatus === 'disabled'
+                        ? 'Akun dinonaktifkan dan seluruh sesi dicabut.'
+                        : 'Akun berhasil diaktifkan kembali.',
+                    )
+                    onClose()
+                  },
+                },
+              )
+            }
           >
             {nextStatus === 'disabled' ? 'Nonaktifkan' : 'Aktifkan'}
           </Button>
@@ -719,7 +734,7 @@ function MutationError({
       role="alert"
       className="rounded-xl bg-danger-soft px-4 py-3 text-[12px] leading-5 text-danger-foreground"
     >
-      {tenantApiErrorMessage(
+      {apiErrorMessage(
         mutation.error,
         'Perubahan tidak dapat disimpan. Silakan coba lagi.',
       )}

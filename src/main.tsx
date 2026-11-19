@@ -1,9 +1,10 @@
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
-import { I18nProvider } from './app/i18n/provider'
+import { installTenantSessionRefresh } from './lib/api/tenant'
 import { startMockWorker } from './mocks/start'
 import { getRouter } from './router'
 
+installTenantSessionRefresh()
 const router = getRouter()
 
 const rootElement = document.getElementById('app')!
@@ -13,11 +14,7 @@ async function bootstrap() {
 
   if (!rootElement.innerHTML) {
     const root = ReactDOM.createRoot(rootElement)
-    root.render(
-      <I18nProvider>
-        <RouterProvider router={router} />
-      </I18nProvider>,
-    )
+    root.render(<RouterProvider router={router} />)
   }
 }
 

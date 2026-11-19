@@ -1,5 +1,5 @@
-import axios from 'axios'
 import { apiClient, apiMutation } from './client'
+import type { BodyOf, QueryOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
@@ -12,16 +12,6 @@ export interface ApiMeta {
   limit: number
   total: number
 }
-
-type JsonRequest<T> = T extends {
-  requestBody: { content: { 'application/json': infer Body } }
-}
-  ? Body
-  : never
-
-type Query<T> = T extends { parameters: { query?: infer Params } }
-  ? NonNullable<Params>
-  : never
 
 export type Ingredient = components['schemas']['IngredientResponseDto']
 export type Purchase = components['schemas']['PurchaseResponseDto']
@@ -83,15 +73,15 @@ export interface StockOpnameListInput {
   to?: string
 }
 
-export type IngredientListInput = Query<operations['listIngredients']>
-export type IngredientInput = JsonRequest<operations['createIngredient']>
-export type IngredientUpdateInput = JsonRequest<operations['updateIngredient']>
-export type PurchaseListInput = Query<operations['listPurchases']>
-export type PurchaseInput = JsonRequest<operations['createPurchase']>
-export type PurchaseUpdateInput = JsonRequest<operations['updatePurchase']>
-export type StockBatchListInput = Query<operations['listStockBatches']>
-export type StockLedgerListInput = Query<operations['listStockLedger']>
-export type MenuRecipeInput = JsonRequest<operations['replaceMenuRecipe']>
+export type IngredientListInput = QueryOf<operations['listIngredients']>
+export type IngredientInput = BodyOf<operations['createIngredient']>
+export type IngredientUpdateInput = BodyOf<operations['updateIngredient']>
+export type PurchaseListInput = QueryOf<operations['listPurchases']>
+export type PurchaseInput = BodyOf<operations['createPurchase']>
+export type PurchaseUpdateInput = BodyOf<operations['updatePurchase']>
+export type StockBatchListInput = QueryOf<operations['listStockBatches']>
+export type StockLedgerListInput = QueryOf<operations['listStockLedger']>
+export type MenuRecipeInput = BodyOf<operations['replaceMenuRecipe']>
 
 export interface ListResult<T> {
   items: T[]
@@ -99,13 +89,20 @@ export interface ListResult<T> {
 }
 
 export const inventoryKeys = {
-  all: (tenantId: string) => ['tenant', tenantId, 'inventory'] as const,
+  /** Every cached query of the tenant, not only inventory. */
+  tenant: (tenantId: string) => ['tenant', tenantId] as const,
+  all: (tenantId: string) =>
+    [...inventoryKeys.tenant(tenantId), 'inventory'] as const,
+  ingredientLists: (tenantId: string) =>
+    [...inventoryKeys.all(tenantId), 'ingredients'] as const,
   ingredients: (tenantId: string, input: IngredientListInput) =>
-    [...inventoryKeys.all(tenantId), 'ingredients', input] as const,
+    [...inventoryKeys.ingredientLists(tenantId), input] as const,
   ingredient: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'ingredient', id] as const,
+  purchaseLists: (tenantId: string) =>
+    [...inventoryKeys.all(tenantId), 'purchases'] as const,
   purchases: (tenantId: string, input: PurchaseListInput) =>
-    [...inventoryKeys.all(tenantId), 'purchases', input] as const,
+    [...inventoryKeys.purchaseLists(tenantId), input] as const,
   purchase: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'purchase', id] as const,
   batches: (tenantId: string, input: StockBatchListInput) =>
@@ -114,8 +111,10 @@ export const inventoryKeys = {
     [...inventoryKeys.all(tenantId), 'ledger', input] as const,
   recipe: (tenantId: string, menuItemId: string) =>
     [...inventoryKeys.all(tenantId), 'recipe', menuItemId] as const,
+  opnameLists: (tenantId: string) =>
+    [...inventoryKeys.all(tenantId), 'stock-opnames'] as const,
   opnames: (tenantId: string, input: StockOpnameListInput) =>
-    [...inventoryKeys.all(tenantId), 'stock-opnames', input] as const,
+    [...inventoryKeys.opnameLists(tenantId), input] as const,
   opname: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'stock-opname', id] as const,
 }
@@ -193,7 +192,7 @@ export const getStockOpname = (id: string) =>
 
 export const createStockOpname = (input: {
   scope: StockOpnameScope
-  ingredientIds?: string[]
+  ingredientIds?: string[] | undefined
 }) => mutate<StockOpname>('post', '/api/v1/stock-opnames', input)
 
 export const countStockOpnameLine = (
@@ -212,10 +211,10 @@ export const updateStockOpnameLine = (
   ingredientId: string,
   input: {
     expectedRevision: number
-    reason?: StockOpnameLossReason | null
-    note?: string | null
-    gainTotalCost?: number | null
-    gainExpiresOn?: string | null
+    reason?: StockOpnameLossReason | null | undefined
+    note?: string | null | undefined
+    gainTotalCost?: number | null | undefined
+    gainExpiresOn?: string | null | undefined
   },
 ) =>
   mutate<StockOpname>(
@@ -259,56 +258,6 @@ export async function postStockOpname(id: string, expectedRevision: number) {
   )
   sessionStorage.removeItem(storageKey)
   return response.data.data
-}
-
-const localizedErrors: Record<string, string> = {
-  INGREDIENT_NAME_EXISTS: 'Nama bahan sudah digunakan.',
-  INGREDIENT_IN_USE: 'Bahan masih digunakan dan tidak dapat dinonaktifkan.',
-  EXPIRY_POLICY_CONFLICT:
-    'Aturan kedaluwarsa bertentangan dengan stok yang ada.',
-  EXPIRY_REQUIRED: 'Tanggal kedaluwarsa wajib diisi untuk bahan ini.',
-  EXPIRY_INVALID: 'Tanggal kedaluwarsa tidak valid.',
-  PURCHASE_DATE_INVALID: 'Tanggal pembelian tidak valid.',
-  PURCHASE_NOT_EDITABLE: 'Pembelian ini tidak lagi dapat diubah.',
-  PURCHASE_ALREADY_RECEIVED: 'Pembelian sudah pernah diterima.',
-  BOM_REVISION_CONFLICT:
-    'Resep telah berubah. Data terbaru sedang dimuat ulang.',
-  BOM_INVALID: 'Komponen resep tidak valid.',
-  STOCK_OPNAME_ACTIVE: 'Masih ada Stock Opname yang sedang dihitung.',
-  STOCK_OPNAME_REVISION_CONFLICT:
-    'Stock Opname telah berubah. Data terbaru sedang dimuat ulang.',
-  STOCK_OPNAME_INCOMPLETE: 'Semua bahan harus dihitung sebelum diposting.',
-  STOCK_OPNAME_REASON_REQUIRED: 'Alasan selisih stok wajib dipilih.',
-  STOCK_OPNAME_GAIN_COST_REQUIRED:
-    'Nilai rupiah untuk tambahan stok wajib diisi.',
-  STOCK_OPNAME_GAIN_EXPIRY_REQUIRED:
-    'Tanggal kedaluwarsa tambahan stok wajib diisi.',
-  STOCK_OPNAME_GAIN_EXPIRY_INVALID:
-    'Tanggal kedaluwarsa tambahan stok sudah lewat.',
-  OPNAME_STOCK_CHANGED:
-    'Stok telah berubah dan bahan terkait harus dihitung ulang.',
-}
-
-export function inventoryApiError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const body = error.response?.data as
-    | { error?: { code?: string; message?: string }; message?: string }
-    | undefined
-  const code = body?.error?.code
-  return (
-    (code && localizedErrors[code]) ||
-    body?.error?.message ||
-    body?.message ||
-    fallback
-  )
-}
-
-export function inventoryApiErrorCode(error: unknown) {
-  if (!axios.isAxiosError(error)) return undefined
-  const body = error.response?.data as { error?: { code?: string } } | undefined
-  return body?.error?.code
 }
 
 async function get<T>(url: string) {

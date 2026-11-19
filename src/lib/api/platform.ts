@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { apiClient, apiMutation, clearApiSessionState } from './client'
 
 interface ApiEnvelope<T> {
@@ -105,6 +104,10 @@ export interface UpdateTenantOwnerInput {
 export interface ResetTenantOwnerCredentialsInput {
   password: string
   pin: string
+}
+
+export const platformSessionKeys = {
+  current: () => ['platform-session'] as const,
 }
 
 export const platformTenantKeys = {
@@ -265,18 +268,4 @@ export async function setPlatformTenantStatus(
     ),
   )
   return response.data.data
-}
-
-export function platformApiErrorMessage(
-  error: unknown,
-  fallback: string,
-): string {
-  if (!axios.isAxiosError(error)) return fallback
-  const body = error.response?.data as
-    { error?: { message?: string } | string; message?: string } | undefined
-  if (typeof body?.error === 'object' && body.error.message) {
-    return body.error.message
-  }
-  if (typeof body?.error === 'string') return body.error
-  return body?.message ?? fallback
 }

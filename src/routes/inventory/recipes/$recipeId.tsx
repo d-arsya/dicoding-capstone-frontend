@@ -1,10 +1,10 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { RecipeEditorPage } from '#/features/inventory/api-pages'
+import { createFileRoute } from '@tanstack/react-router'
+import { RecipeEditorPage } from '#/features/inventory/recipe-editor-page'
+import { requireRole } from '#/lib/auth/tenant-route-guards'
 
 export const Route = createFileRoute('/inventory/recipes/$recipeId')({
   beforeLoad: ({ context }) => {
-    if (context.session.user.role !== 'admin')
-      throw redirect({ to: '/inventory/warehouse' })
+    requireRole(context.session, ['admin'], '/inventory/warehouse')
   },
   component: RecipeRoute,
 })

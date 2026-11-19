@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { IngredientDetailPage } from '#/features/inventory/api-pages'
+import { IngredientDetailPage } from '#/features/inventory/ingredient-detail-page'
 
 export const Route = createFileRoute('/inventory/warehouse/$ingredientId')({
   component: IngredientRoute,

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { InternalAxiosRequestConfig } from 'axios'
 import { queryOptions } from '@tanstack/react-query'
 import { apiClient, apiMutation, clearApiSessionState } from './client'
 
@@ -28,7 +29,7 @@ export interface TenantUser {
 
 export interface TenantSession {
   user: TenantUser
-  expiresAt?: string
+  expiresAt?: string | undefined
 }
 
 export interface StaffAccount {
@@ -225,37 +226,47 @@ export async function resetTenantStaffPin(id: string, pin: string) {
   )
 }
 
-export function tenantApiErrorMessage(
-  error: unknown,
-  fallback: string,
-): string {
-  if (!axios.isAxiosError(error)) return fallback
-  const body = error.response?.data as
-    | {
-        error?: { code?: string; message?: string } | string
-        message?: string
-      }
-    | undefined
-  const code = typeof body?.error === 'object' ? body.error.code : undefined
-  const localized: Record<string, string> = {
-    INVALID_CREDENTIALS: 'Email atau kata sandi tidak valid.',
-    CURRENT_PASSWORD_INVALID: 'Kata sandi saat ini tidak valid.',
-    EMAIL_ALREADY_EXISTS: 'Email sudah digunakan oleh akun lain.',
-    STAFF_SCOPE_FORBIDDEN:
-      'Anda tidak memiliki akses untuk mengelola akun ini.',
-    SESSION_REVOKED: 'Sesi sudah tidak aktif. Silakan masuk kembali.',
-    PASSWORD_CHANGE_REQUIRED: 'Ganti kata sandi sementara sebelum melanjutkan.',
-  }
-  if (code && localized[code]) return localized[code]
-  if (typeof body?.error === 'object' && body.error.message) {
-    return body.error.message
-  }
-  if (typeof body?.error === 'string') return body.error
-  return body?.message ?? fallback
-}
-
 function isUnauthorized(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 401
+}
+
+// Auth, public and platform calls manage their own sessions; never refresh for them.
+const refreshExemptPath = /^\/api\/v1\/(auth|public|platform)\//
+let pendingRefresh: Promise<TenantSession> | null = null
+
+/**
+ * When a tenant request fails with 401, refresh the session once (shared by
+ * concurrent requests) and retry it; if refresh fails, go to the login page.
+ */
+export function installTenantSessionRefresh() {
+  apiClient.interceptors.response.use(undefined, async (error: unknown) => {
+    if (!isUnauthorized(error) || !axios.isAxiosError(error)) throw error
+    const config = error.config as
+      (InternalAxiosRequestConfig & { sessionRetried?: boolean }) | undefined
+    if (
+      !config ||
+      config.sessionRetried ||
+      refreshExemptPath.test(config.url ?? '')
+    ) {
+      throw error
+    }
+    config.sessionRetried = true
+    try {
+      pendingRefresh ??= refreshTenantSession().finally(() => {
+        pendingRefresh = null
+      })
+      await pendingRefresh
+    } catch {
+      const { pathname, search } = window.location
+      if (pathname !== '/login') {
+        window.location.assign(
+          `/login?redirect=${encodeURIComponent(pathname + search)}`,
+        )
+      }
+      throw error
+    }
+    return apiClient.request(config)
+  })
 }
 
 function isForbidden(error: unknown) {

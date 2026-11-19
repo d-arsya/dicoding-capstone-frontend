@@ -7,7 +7,7 @@ interface ModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  description?: string
+  description?: string | undefined
   icon?: ReactNode
   iconContainerClassName?: string
   children?: ReactNode
@@ -99,7 +99,7 @@ interface DrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  description?: string
+  description?: string | undefined
   children: ReactNode
   footer?: ReactNode
   /**

@@ -1,5 +1,5 @@
-import axios from 'axios'
 import { apiClient, apiMutation } from './client'
+import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
@@ -13,12 +13,6 @@ export interface ApiMeta {
   total: number
 }
 
-type JsonRequest<T> = T extends {
-  requestBody: { content: { 'application/json': infer Body } }
-}
-  ? Body
-  : never
-
 export type RestaurantConfig =
   components['schemas']['RestaurantConfigResponseDto']
 export type TaxRate = components['schemas']['TaxRateResponseDto']
@@ -30,39 +24,33 @@ export type MenuOptionChoice =
   components['schemas']['MenuOptionChoiceResponseDto']
 export type RestaurantTable = components['schemas']['TableResponseDto']
 
-export type RestaurantConfigInput = JsonRequest<
-  operations['updateRestaurantConfig']
->
-export type TaxRateInput = JsonRequest<operations['createTaxRate']>
-export type CategoryInput = JsonRequest<operations['createCategory']>
-export type CategoryUpdateInput = JsonRequest<operations['updateCategory']>
-export type MenuItemInput = JsonRequest<operations['createMenuItem']>
-export type MenuItemUpdateInput = JsonRequest<operations['updateMenuItem']>
-export type MenuOptionGroupInput = JsonRequest<
-  operations['createMenuOptionGroup']
->
-export type MenuOptionGroupUpdateInput = JsonRequest<
+export type RestaurantConfigInput = BodyOf<operations['updateRestaurantConfig']>
+export type TaxRateInput = BodyOf<operations['createTaxRate']>
+export type CategoryInput = BodyOf<operations['createCategory']>
+export type CategoryUpdateInput = BodyOf<operations['updateCategory']>
+export type MenuItemInput = BodyOf<operations['createMenuItem']>
+export type MenuItemUpdateInput = BodyOf<operations['updateMenuItem']>
+export type MenuOptionGroupInput = BodyOf<operations['createMenuOptionGroup']>
+export type MenuOptionGroupUpdateInput = BodyOf<
   operations['updateMenuOptionGroup']
 >
-export type MenuOptionChoiceInput = JsonRequest<
-  operations['createMenuOptionChoice']
->
-export type MenuOptionChoiceUpdateInput = JsonRequest<
+export type MenuOptionChoiceInput = BodyOf<operations['createMenuOptionChoice']>
+export type MenuOptionChoiceUpdateInput = BodyOf<
   operations['updateMenuOptionChoice']
 >
-export type TableInput = JsonRequest<operations['createTable']>
-export type TableUpdateInput = JsonRequest<operations['updateTable']>
+export type TableInput = BodyOf<operations['createTable']>
+export type TableUpdateInput = BodyOf<operations['updateTable']>
 
 export interface ListInput {
   page: number
   limit: number
-  search?: string
-  isActive?: boolean
+  search?: string | undefined
+  isActive?: boolean | undefined
 }
 
 export interface MenuListInput extends ListInput {
-  categoryId?: string
-  isAvailable?: boolean
+  categoryId?: string | undefined
+  isAvailable?: boolean | undefined
 }
 
 export interface ListResult<T> {
@@ -74,16 +62,24 @@ export const masterDataKeys = {
   all: (tenantId: string) => ['tenant', tenantId, 'master-data'] as const,
   restaurant: (tenantId: string) =>
     [...masterDataKeys.all(tenantId), 'restaurant'] as const,
+  taxLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'taxes'] as const,
   taxes: (tenantId: string, input: Pick<ListInput, 'page' | 'limit'>) =>
-    [...masterDataKeys.all(tenantId), 'taxes', input] as const,
+    [...masterDataKeys.taxLists(tenantId), input] as const,
+  categoryLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'categories'] as const,
   categories: (tenantId: string, input: ListInput) =>
-    [...masterDataKeys.all(tenantId), 'categories', input] as const,
+    [...masterDataKeys.categoryLists(tenantId), input] as const,
+  menuLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'menus'] as const,
   menus: (tenantId: string, input: MenuListInput) =>
-    [...masterDataKeys.all(tenantId), 'menus', input] as const,
+    [...masterDataKeys.menuLists(tenantId), input] as const,
   menu: (tenantId: string, id: string) =>
     [...masterDataKeys.all(tenantId), 'menu', id] as const,
+  tableLists: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'tables'] as const,
   tables: (tenantId: string, input: ListInput) =>
-    [...masterDataKeys.all(tenantId), 'tables', input] as const,
+    [...masterDataKeys.tableLists(tenantId), input] as const,
 }
 
 export async function getRestaurantConfig() {
@@ -258,20 +254,6 @@ export const updateTable = (id: string, input: TableUpdateInput) =>
 
 export const rotateTableToken = (id: string) =>
   mutate<RestaurantTable>('post', `/api/v1/tables/${id}/rotate-token`, {})
-
-export function masterDataApiError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const response = error.response?.data as
-    { error?: { message?: string } | string; message?: string } | undefined
-  if (typeof response?.error === 'object' && response.error.message) {
-    return response.error.message
-  }
-  return typeof response?.error === 'string'
-    ? response.error
-    : (response?.message ?? fallback)
-}
 
 async function list<T>(url: string, params: object): Promise<ListResult<T>> {
   const response = await apiClient.get<ApiEnvelope<T[]>>(url, { params })

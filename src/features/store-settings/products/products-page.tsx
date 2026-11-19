@@ -1,36 +1,44 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { FolderPlus, Pencil, Plus, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '#/components/ui/badge'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
+import { DropdownField } from '#/components/ui/dropdown'
 import { FeedbackState } from '#/components/ui/feedback-state'
-import { InputField, SelectField, TextareaField } from '#/components/ui/input'
+import { InputField, TextareaField } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
 import { Skeleton } from '#/components/ui/skeleton'
+import { TablePagination } from '#/components/ui/table'
 import {
-  createCategory,
-  listCategories,
-  listMenuItems,
-  masterDataApiError,
-  masterDataKeys,
-  updateCategory,
-  updateMenuItem,
-} from '#/lib/api/master-data'
+  useCategories,
+  useCreateCategory,
+  useMenuItems,
+  useSetMenuItemActive,
+  useUpdateCategory,
+} from '#/hooks/use-menu'
 import type { Category } from '#/lib/api/master-data'
+import { apiErrorMessage } from '#/lib/api/errors'
+import { formatRupiah } from '#/lib/format'
+import { categorySchema, searchSchema } from '../store-settings.schema'
+import type {
+  CategoryFormValues,
+  CategoryValues,
+  SearchValues,
+} from '../store-settings.schema'
 
 const settingsRoute = getRouteApi('/settings')
 const productsRoute = getRouteApi('/settings/products/')
 const PAGE_SIZE = 10
-
-interface CategoryForm {
-  name: string
-  description: string
-  sortOrder: string
-  isActive: boolean
+const menuSearchSchema = searchSchema(160)
+const emptyCategory: CategoryFormValues = {
+  name: '',
+  description: '',
+  sortOrder: '0',
+  isActive: true,
 }
 
 export function ProductsPage() {
@@ -38,75 +46,39 @@ export function ProductsPage() {
   const tenantId = session.user.tenantId
   const search = productsRoute.useSearch()
   const navigate = productsRoute.useNavigate()
-  const queryClient = useQueryClient()
-  const [searchDraft, setSearchDraft] = useState(search.search)
   const [categoryDialog, setCategoryDialog] = useState<Category | 'new' | null>(
     null,
   )
-  const [categoryForm, setCategoryForm] = useState<CategoryForm>({
-    name: '',
-    description: '',
-    sortOrder: '0',
-    isActive: true,
+  const searchForm = useForm<SearchValues>({
+    resolver: zodResolver(menuSearchSchema),
+    defaultValues: { search: search.search },
   })
-  const categoryInput = { page: 1, limit: 100, search: '' }
-  const menuInput = {
+  const categoryForm = useForm<CategoryFormValues, unknown, CategoryValues>({
+    resolver: zodResolver(categorySchema),
+    mode: 'onTouched',
+    defaultValues: emptyCategory,
+  })
+  const categoryErrors = categoryForm.formState.errors
+  const categories = useCategories(tenantId, {
+    page: 1,
+    limit: 100,
+    search: '',
+  })
+  const menus = useMenuItems(tenantId, {
     page: search.page,
     limit: PAGE_SIZE,
     search: search.search || undefined,
     categoryId: search.categoryId,
-  }
-  const categories = useQuery({
-    queryKey: masterDataKeys.categories(tenantId, categoryInput),
-    queryFn: () => listCategories(categoryInput),
   })
-  const menus = useQuery({
-    queryKey: masterDataKeys.menus(tenantId, menuInput),
-    queryFn: () => listMenuItems(menuInput),
-  })
-  const invalidate = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: [...masterDataKeys.all(tenantId), 'categories'],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: [...masterDataKeys.all(tenantId), 'menus'],
-      }),
-    ])
-  }
-  const saveCategory = useMutation({
-    mutationFn: () => {
-      const input = {
-        name: categoryForm.name,
-        description: categoryForm.description || null,
-        sortOrder: Number(categoryForm.sortOrder),
-        isActive: categoryForm.isActive,
-      }
-      return categoryDialog === 'new'
-        ? createCategory(input)
-        : updateCategory(categoryDialog!.id, input)
-    },
-    onSuccess: async () => {
-      await invalidate()
-      setCategoryDialog(null)
-      toast.success('Kategori berhasil disimpan.')
-    },
-    onError: (error) =>
-      toast.error(masterDataApiError(error, 'Kategori gagal disimpan.')),
-  })
-  const toggleMenu = useMutation({
-    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
-      updateMenuItem(id, { isActive }),
-    onSuccess: invalidate,
-    onError: (error) =>
-      toast.error(masterDataApiError(error, 'Status menu gagal diubah.')),
-  })
+  const createCategory = useCreateCategory(tenantId)
+  const updateCategory = useUpdateCategory(tenantId)
+  const toggleMenu = useSetMenuItemActive(tenantId)
 
   const openCategory = (category: Category | 'new') => {
     setCategoryDialog(category)
-    setCategoryForm(
+    categoryForm.reset(
       category === 'new'
-        ? { name: '', description: '', sortOrder: '0', isActive: true }
+        ? emptyCategory
         : {
             name: category.name,
             description: category.description ?? '',
@@ -115,16 +87,30 @@ export function ProductsPage() {
           },
     )
   }
-  const submitSearch = (event: FormEvent) => {
-    event.preventDefault()
+  const submitCategory = categoryForm.handleSubmit((values) => {
+    const input = { ...values, description: values.description || null }
+    const callbacks = {
+      onSuccess: () => {
+        setCategoryDialog(null)
+        toast.success('Kategori berhasil disimpan.')
+      },
+      onError: (error: Error) =>
+        toast.error(apiErrorMessage(error, 'Kategori gagal disimpan.')),
+    }
+    if (categoryDialog === 'new') createCategory.mutate(input, callbacks)
+    else if (categoryDialog) {
+      updateCategory.mutate({ id: categoryDialog.id, ...input }, callbacks)
+    }
+  })
+  const submitSearch = searchForm.handleSubmit((values) => {
     void navigate({
       search: (current) => ({
         ...current,
         page: 1,
-        search: searchDraft.trim(),
+        search: values.search.trim(),
       }),
     })
-  }
+  })
 
   return (
     <section className="py-2 sm:py-5">
@@ -154,6 +140,7 @@ export function ProductsPage() {
       <Card className="mt-7">
         <CardContent>
           <form
+            noValidate
             onSubmit={submitSearch}
             className="grid gap-3 md:grid-cols-[minmax(0,1fr)_260px_auto]"
           >
@@ -161,29 +148,29 @@ export function ProductsPage() {
               aria-label="Cari menu"
               placeholder="Cari nama menu"
               leadingIcon={<Search />}
-              value={searchDraft}
-              onChange={(event) => setSearchDraft(event.target.value)}
+              error={searchForm.formState.errors.search?.message}
+              {...searchForm.register('search')}
             />
-            <SelectField
-              aria-label="Filter kategori"
-              value={search.categoryId ?? ''}
-              onChange={(event) =>
+            <DropdownField
+              ariaLabel="Filter kategori"
+              options={[
+                { label: 'Semua kategori', value: 'all' },
+                ...(categories.data?.items ?? []).map((category) => ({
+                  label: category.name,
+                  value: category.id,
+                })),
+              ]}
+              value={search.categoryId ?? 'all'}
+              onValueChange={(value) =>
                 void navigate({
                   search: (current) => ({
                     ...current,
                     page: 1,
-                    categoryId: event.target.value || undefined,
+                    categoryId: value === 'all' ? undefined : value,
                   }),
                 })
               }
-            >
-              <option value="">Semua kategori</option>
-              {categories.data?.items.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </SelectField>
+            />
             <Button type="submit" size="sm">
               Cari
             </Button>
@@ -218,12 +205,17 @@ export function ProductsPage() {
           <FeedbackState
             variant="error"
             title="Menu tidak dapat dimuat"
-            description={masterDataApiError(
+            description={apiErrorMessage(
               menus.error ?? categories.error,
               'Periksa koneksi lalu coba lagi.',
             )}
             action={
-              <Button size="sm" onClick={() => void invalidate()}>
+              <Button
+                size="sm"
+                onClick={() =>
+                  void Promise.all([menus.refetch(), categories.refetch()])
+                }
+              >
                 Coba lagi
               </Button>
             }
@@ -262,7 +254,7 @@ export function ProductsPage() {
                       <div>
                         <h2 className="truncate font-bold">{menu.name}</h2>
                         <p className="mt-1 text-[12px] text-muted-foreground">
-                          {formatMoney(menu.price)}
+                          {formatRupiah(menu.price)}
                         </p>
                       </div>
                       <Link
@@ -292,10 +284,18 @@ export function ProductsPage() {
                       variant="ghost"
                       loading={toggleMenu.isPending}
                       onClick={() =>
-                        toggleMenu.mutate({
-                          id: menu.id,
-                          isActive: !menu.isActive,
-                        })
+                        toggleMenu.mutate(
+                          { id: menu.id, isActive: !menu.isActive },
+                          {
+                            onError: (error) =>
+                              toast.error(
+                                apiErrorMessage(
+                                  error,
+                                  'Status menu gagal diubah.',
+                                ),
+                              ),
+                          },
+                        )
                       }
                     >
                       {menu.isActive ? 'Nonaktifkan' : 'Aktifkan'}
@@ -309,38 +309,17 @@ export function ProductsPage() {
       </div>
 
       {menus.data && menus.data.meta.total > PAGE_SIZE ? (
-        <div className="mt-5 flex items-center justify-end gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={search.page <= 1}
-            onClick={() =>
-              void navigate({
-                search: (current) => ({
-                  ...current,
-                  page: Math.max(1, current.page - 1),
-                }),
-              })
-            }
-          >
-            Sebelumnya
-          </Button>
-          <span className="text-[12px] text-muted-foreground">
-            Halaman {search.page}
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={search.page * PAGE_SIZE >= menus.data.meta.total}
-            onClick={() =>
-              void navigate({
-                search: (current) => ({ ...current, page: current.page + 1 }),
-              })
-            }
-          >
-            Berikutnya
-          </Button>
-        </div>
+        <TablePagination
+          className="mt-5 border-t-0 px-0"
+          currentPage={search.page}
+          totalPages={Math.ceil(menus.data.meta.total / PAGE_SIZE)}
+          totalItems={menus.data.meta.total}
+          pageSize={PAGE_SIZE}
+          onPageChange={(page) =>
+            void navigate({ search: (current) => ({ ...current, page }) })
+          }
+          itemLabel="menu"
+        />
       ) : null}
 
       <Modal
@@ -353,74 +332,43 @@ export function ProductsPage() {
               Batal
             </Button>
             <Button
-              disabled={!categoryForm.name.trim()}
-              loading={saveCategory.isPending}
-              onClick={() => saveCategory.mutate()}
+              type="submit"
+              form="category-form"
+              loading={createCategory.isPending || updateCategory.isPending}
             >
               Simpan
             </Button>
           </>
         }
       >
-        <div className="space-y-4">
+        <form
+          id="category-form"
+          noValidate
+          onSubmit={submitCategory}
+          className="space-y-4"
+        >
           <InputField
             label="Nama kategori"
-            required
-            maxLength={120}
-            value={categoryForm.name}
-            onChange={(event) =>
-              setCategoryForm((current) => ({
-                ...current,
-                name: event.target.value,
-              }))
-            }
+            error={categoryErrors.name?.message}
+            {...categoryForm.register('name')}
           />
           <TextareaField
             label="Deskripsi"
-            maxLength={500}
-            value={categoryForm.description}
-            onChange={(event) =>
-              setCategoryForm((current) => ({
-                ...current,
-                description: event.target.value,
-              }))
-            }
+            error={categoryErrors.description?.message}
+            {...categoryForm.register('description')}
           />
           <InputField
             label="Urutan"
             type="number"
-            min={0}
-            value={categoryForm.sortOrder}
-            onChange={(event) =>
-              setCategoryForm((current) => ({
-                ...current,
-                sortOrder: event.target.value,
-              }))
-            }
+            error={categoryErrors.sortOrder?.message}
+            {...categoryForm.register('sortOrder')}
           />
           <label className="flex items-center gap-3 text-[13px]">
-            <input
-              type="checkbox"
-              checked={categoryForm.isActive}
-              onChange={(event) =>
-                setCategoryForm((current) => ({
-                  ...current,
-                  isActive: event.target.checked,
-                }))
-              }
-            />
+            <input type="checkbox" {...categoryForm.register('isActive')} />
             Kategori aktif
           </label>
-        </div>
+        </form>
       </Modal>
     </section>
   )
-}
-
-function formatMoney(value: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value)
 }

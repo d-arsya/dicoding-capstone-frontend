@@ -1,18 +1,17 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { z } from 'zod'
 import { TablesPage } from '#/features/store-settings/tables/tables-page'
 import { requireTenantSession } from '#/lib/auth/tenant-route-guards'
 
 export const Route = createFileRoute('/settings/tables/')({
-  validateSearch: (search: Record<string, unknown>) => ({
-    page: typeof search.page === 'number' && search.page > 0 ? search.page : 1,
-    search: typeof search.search === 'string' ? search.search : '',
+  validateSearch: z.object({
+    page: z.number().positive().default(1).catch(1),
+    search: z.string().default('').catch(''),
   }),
   beforeLoad: async ({ context, location }) => {
-    const result = await requireTenantSession(
-      context.queryClient,
-      location.href,
-    )
-    if (result.session.user.role !== 'admin') throw redirect({ to: '/app' })
+    await requireTenantSession(context.queryClient, location.href, {
+      roles: ['admin'],
+    })
   },
   component: TablesPage,
 })
