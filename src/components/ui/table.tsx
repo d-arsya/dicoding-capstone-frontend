@@ -104,7 +104,7 @@ function TableCard({ className, ...props }: ComponentProps<'div'>) {
 interface TableEmptyProps {
   icon?: ReactNode
   title: string
-  description?: string
+  description?: string | undefined
   className?: string
 }
 
@@ -181,13 +181,12 @@ function TablePagination({
         className,
       )}
     >
-      {/* Info on Left (Pencil: "Showing 1–8 of 128 tenants") */}
       <p className="text-[12px] text-muted-foreground">
-        Showing{' '}
+        Menampilkan{' '}
         <span className="font-medium text-foreground">
           {startItem}–{endItem}
         </span>{' '}
-        of <span className="font-medium text-foreground">{totalItems}</span>{' '}
+        dari <span className="font-medium text-foreground">{totalItems}</span>{' '}
         {itemLabel}
       </p>
 
@@ -198,7 +197,7 @@ function TablePagination({
           type="button"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          aria-label="Previous page"
+          aria-label="Halaman sebelumnya"
           className="flex size-8 items-center justify-center rounded-full text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronLeft className="size-4" />
@@ -241,7 +240,7 @@ function TablePagination({
           type="button"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          aria-label="Next page"
+          aria-label="Halaman berikutnya"
           className="flex size-8 items-center justify-center rounded-full text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronRight className="size-4" />

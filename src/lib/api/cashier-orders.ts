@@ -1,17 +1,11 @@
-import axios from 'axios'
 import { apiClient, apiMutation } from './client'
+import type { BodyOf } from './client'
 import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
   data: T
   meta?: { page: number; limit: number; total: number } | null
 }
-
-type JsonRequest<T> = T extends {
-  requestBody: { content: { 'application/json': infer Body } }
-}
-  ? Body
-  : never
 
 export type CashierOrder = components['schemas']['OrderQueueResponseDto']
 export type CashierOrderDetail =
@@ -27,9 +21,9 @@ export type PaymentProofAccess =
 export type CashierListInput = NonNullable<
   operations['listCashierOrders']['parameters']['query']
 >
-export type ProofAcceptInput = JsonRequest<operations['acceptPaymentProof']>
-export type ProofRejectInput = JsonRequest<operations['rejectPaymentProof']>
-export type TransitionInput = JsonRequest<operations['transitionOrderStatus']>
+export type ProofAcceptInput = BodyOf<operations['acceptPaymentProof']>
+export type ProofRejectInput = BodyOf<operations['rejectPaymentProof']>
+export type TransitionInput = BodyOf<operations['transitionOrderStatus']>
 
 export interface StaffRealtimeCredentials {
   url: string
@@ -39,11 +33,20 @@ export interface StaffRealtimeCredentials {
 }
 
 export const cashierOrderKeys = {
-  all: ['cashier-orders'] as const,
-  list: (input: CashierListInput) =>
-    [...cashierOrderKeys.all, 'list', input] as const,
-  detail: (id: string) => [...cashierOrderKeys.all, 'detail', id] as const,
+  all: (tenantId: string) => ['tenant', tenantId, 'cashier-orders'] as const,
+  list: (tenantId: string, input: CashierListInput) =>
+    [...cashierOrderKeys.all(tenantId), 'list', input] as const,
+  detail: (tenantId: string, id: string) =>
+    [...cashierOrderKeys.all(tenantId), 'detail', id] as const,
+  /** Outside `all` so queue invalidations do not refetch an open receipt. */
+  receipt: (tenantId: string, orderId: string) =>
+    ['tenant', tenantId, 'cashier-receipt', orderId] as const,
 }
+
+export type AdditionalOrderInput = BodyOf<
+  operations['createAdditionalCashierOrder']
+>
+export type ReceiptData = components['schemas']['ReceiptResponseDto']
 
 export async function listCashierOrders(input: CashierListInput = {}) {
   const response = await apiClient.get<ApiEnvelope<CashierOrder[]>>(
@@ -159,18 +162,81 @@ export async function transitionOrder(
   })
 }
 
+export async function createAdditionalOrder(
+  sourceOrderId: string,
+  input: AdditionalOrderInput,
+  idempotencyKey: string,
+) {
+  return apiMutation(async (csrf) => {
+    const response = await apiClient.post<ApiEnvelope<CashierOrderDetail>>(
+      `/api/v1/orders/${encodeURIComponent(sourceOrderId)}/additional-orders`,
+      input,
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+    return response.data.data
+  })
+}
+
+export async function voidCashierOrder(
+  orderId: string,
+  reason: string,
+  ownerPin: string,
+  idempotencyKey: string,
+) {
+  return apiMutation(async (csrf) => {
+    const response = await apiClient.post<ApiEnvelope<{ orderId: string }>>(
+      `/api/v1/orders/${encodeURIComponent(orderId)}/void`,
+      { reason },
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'X-Action-Pin': ownerPin,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+    return response.data.data
+  })
+}
+
+export async function confirmManualQris(
+  orderId: string,
+  externalReference: string | undefined,
+  idempotencyKey: string,
+) {
+  return apiMutation(async (csrf) => {
+    const response = await apiClient.post<ApiEnvelope<PaymentSettlement>>(
+      `/api/v1/orders/${encodeURIComponent(orderId)}/confirm-qris`,
+      {
+        externalVerificationConfirmed: true,
+        externalReference: externalReference || undefined,
+      },
+      {
+        headers: {
+          'X-CSRF-Token': csrf,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+    return response.data.data
+  })
+}
+
+export async function getCashierReceipt(orderId: string) {
+  const response = await apiClient.get<ApiEnvelope<ReceiptData>>(
+    `/api/v1/orders/${encodeURIComponent(orderId)}/receipt`,
+  )
+  return response.data.data
+}
+
 export async function getStaffRealtimeCredentials() {
   const response = await apiClient.get<ApiEnvelope<StaffRealtimeCredentials>>(
     '/api/v1/realtime/credentials',
   )
   return response.data.data
-}
-
-export function cashierOrderError(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return error instanceof Error ? error.message : fallback
-  }
-  const response = error.response?.data as
-    { error?: { message?: string }; message?: string } | undefined
-  return response?.error?.message ?? response?.message ?? fallback
 }

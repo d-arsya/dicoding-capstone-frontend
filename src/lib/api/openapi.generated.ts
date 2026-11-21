@@ -679,6 +679,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cashier/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get active menu and payment instructions for cashier orders */
+        get: operations["getCashierCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingredients": {
         parameters: {
             query?: never;
@@ -813,6 +830,109 @@ export interface paths {
         get: operations["listStockLedger"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List stock opname history */
+        get: operations["listStockOpnames"];
+        put?: never;
+        /** Start a stock count */
+        post: operations["createStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get stock opname detail */
+        get: operations["getStockOpname"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/lines/{ingredientId}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a physical count */
+        put: operations["countStockOpnameLine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/lines/{ingredientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update adjustment metadata */
+        patch: operations["updateStockOpnameLine"];
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post stock adjustments */
+        post: operations["postStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-opnames/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a stock count */
+        post: operations["cancelStockOpname"];
         delete?: never;
         options?: never;
         head?: never;
@@ -974,6 +1094,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{id}/additional-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a new invoice from an active table order */
+        post: operations["createAdditionalCashierOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void an unpaid order with Owner authorization */
+        post: operations["voidCashierOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get printable receipt data for a paid order */
+        get: operations["getCashierReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/orders/{orderToken}/payment-proof-upload": {
         parameters: {
             query?: never;
@@ -1036,6 +1207,23 @@ export interface paths {
         put?: never;
         /** Confirm a cash payment */
         post: operations["confirmCashPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/confirm-qris": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an in-person QRIS payment for a cashier-created order */
+        post: operations["confirmManualQrisPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1127,6 +1315,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shifts/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the open tenant cashier shift */
+        get: operations["getCurrentCashierShift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open the shared tenant cashier shift */
+        post: operations["openCashierShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close and reconcile the shared tenant cashier shift */
+        post: operations["closeCashierShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/tables/{tableToken}/chat-sessions": {
         parameters: {
             query?: never;
@@ -1153,6 +1392,40 @@ export interface paths {
         };
         /** Get menu, tenant info, and best sellers for a chat session */
         get: operations["getChatbotContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get tenant Owner reporting overview */
+        get: operations["getReportingOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List closed tenant cashier shifts */
+        get: operations["listReportingShifts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1234,7 +1507,7 @@ export interface components {
             meta: components["schemas"]["ApiMetaDto"] | null;
             /**
              * @example {
-             *       "message": "Service unavailable"
+             *       "message": "Layanan tidak tersedia"
              *     }
              */
             error: ({
@@ -1544,6 +1817,62 @@ export interface components {
             effectiveAt: string;
             recordedAt: string;
         };
+        StockOpnameActorDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        StockOpnameTotalsDto: {
+            ingredientCount: number;
+            countedCount: number;
+            adjustedCount: number;
+            lossCost: number;
+            gainCost: number;
+            netCostDelta: number;
+        };
+        StockOpnameLineResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            /** @enum {string} */
+            baseUnit: "gram" | "milliliter" | "piece";
+            requiresExpiry: boolean;
+            initialValidQuantity: number;
+            initialExpiredQuantity: number;
+            countedAgainstQuantity: number | null;
+            countedQuantity: number | null;
+            variance: number | null;
+            reason: string | null;
+            note: string | null;
+            gainTotalCost: number | null;
+            /** Format: date */
+            gainExpiresOn: string | null;
+            costDelta: number | null;
+            /** Format: date-time */
+            countedAt: string | null;
+        };
+        StockOpnameResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "counting" | "posted" | "cancelled";
+            /** @enum {string} */
+            scope: "full" | "selected";
+            revision: number;
+            startedBy: components["schemas"]["StockOpnameActorDto"];
+            postedBy: components["schemas"]["StockOpnameActorDto"] | null;
+            cancelledBy: components["schemas"]["StockOpnameActorDto"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            postedAt: string | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            totals: components["schemas"]["StockOpnameTotalsDto"];
+            lines: components["schemas"]["StockOpnameLineResponseDto"][];
+        };
         RecipeComponentResponseDto: {
             /** Format: uuid */
             ingredientId: string;
@@ -1618,7 +1947,7 @@ export interface components {
             id: string;
             attemptNumber: number;
             /** @enum {string} */
-            status: "pending_verification" | "accepted" | "rejected";
+            status: "pending_verification" | "accepted" | "rejected" | "cancelled";
             rejectionCode: string | null;
             rejectionNote: string | null;
             /** Format: date-time */
@@ -1635,11 +1964,15 @@ export interface components {
             tableCode: string;
             tableName: string;
             /** @enum {string} */
-            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | "voided";
             /** @enum {string} */
             paymentMethod: "cash" | "qris";
             /** @enum {string} */
-            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
+            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired" | "voided";
+            /** @enum {string} */
+            source: "customer" | "cashier";
+            /** Format: uuid */
+            sourceOrderId: string | null;
             /** @example 212000 */
             subtotal: number;
             /** @example 1100 */
@@ -1663,6 +1996,8 @@ export interface components {
         OrderQueueResponseDto: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            tableId: string;
             invoiceNumber: string;
             tableCode: string;
             tableName: string;
@@ -1672,11 +2007,15 @@ export interface components {
             /** @example 235320 */
             grandTotal: number;
             /** @enum {string} */
-            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | "voided";
             /** @enum {string} */
             paymentMethod: "cash" | "qris";
             /** @enum {string} */
-            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
+            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired" | "voided";
+            /** @enum {string} */
+            source: "customer" | "cashier";
+            /** Format: uuid */
+            sourceOrderId: string | null;
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
@@ -1684,9 +2023,9 @@ export interface components {
         };
         OrderHistoryResponseDto: {
             /** @enum {string|null} */
-            fromStatus: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | null;
+            fromStatus: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | "voided" | null;
             /** @enum {string} */
-            toStatus: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
+            toStatus: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | "voided";
             /** @enum {string} */
             actorKind: "customer" | "system" | "staff";
             /** Format: uuid */
@@ -1719,11 +2058,15 @@ export interface components {
             tableCode: string;
             tableName: string;
             /** @enum {string} */
-            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
+            status: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | "voided";
             /** @enum {string} */
             paymentMethod: "cash" | "qris";
             /** @enum {string} */
-            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
+            paymentStatus: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired" | "voided";
+            /** @enum {string} */
+            source: "customer" | "cashier";
+            /** Format: uuid */
+            sourceOrderId: string | null;
             /** @example 212000 */
             subtotal: number;
             /** @example 1100 */
@@ -1748,6 +2091,32 @@ export interface components {
             history: components["schemas"]["OrderHistoryResponseDto"][];
             paymentHistory: components["schemas"]["OrderHistoryResponseDto"][];
             shortages: components["schemas"]["InventoryShortageResponseDto"][];
+        };
+        VoidOrderResponseDto: {
+            /** Format: uuid */
+            orderId: string;
+            /** @enum {string} */
+            status: "voided";
+            /** @enum {string} */
+            paymentStatus: "voided";
+            reason: string;
+        };
+        ReceiptResponseDto: {
+            restaurantName: string;
+            city: string;
+            invoiceNumber: string;
+            tableCode: string;
+            tableName: string;
+            items: components["schemas"]["OrderItemResponseDto"][];
+            subtotal: number;
+            taxRateBps: number;
+            taxAmount: number;
+            grandTotal: number;
+            /** @enum {string} */
+            paymentMethod: "cash" | "qris";
+            /** Format: date-time */
+            paidAt: string;
+            cashierName: string | null;
         };
         ProofUploadResponseDto: {
             uploadUrl: string;
@@ -1799,6 +2168,34 @@ export interface components {
             orderId: string;
             /** @enum {string} */
             status: "processing" | "ready" | "delivered";
+        };
+        ShiftActorResponseDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        CashierShiftResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "open" | "closed";
+            openedBy: components["schemas"]["ShiftActorResponseDto"];
+            closedBy: components["schemas"]["ShiftActorResponseDto"] | null;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            openingCash: number;
+            cashSales: number;
+            qrisSales: number;
+            totalSales: number;
+            transactionCount: number;
+            expectedCash: number;
+            countedCash: number | null;
+            variance: number | null;
+        };
+        CurrentCashierShiftResponseDto: {
+            shift: components["schemas"]["CashierShiftResponseDto"] | null;
         };
         ChatSessionResponseDto: {
             /** @description JWT ES256 untuk layanan chatbot */
@@ -1868,6 +2265,146 @@ export interface components {
             categories: components["schemas"]["ChatbotCategoryDto"][];
             /** @description Id menu terlaris 30 hari yang tersedia; kosong bila data belum cukup */
             bestSellers: string[];
+        };
+        ReportingPeriodDto: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @example Asia/Jakarta */
+            timezone: string;
+            /** Format: date-time */
+            generatedAt: string;
+        };
+        ReportingPaymentBreakdownDto: {
+            /** @enum {string} */
+            method: "cash" | "qris";
+            orderCount: number;
+            amount: number;
+        };
+        ReportingDailySaleDto: {
+            /** Format: date */
+            date: string;
+            paidOrderCount: number;
+            salesBeforeTax: number;
+        };
+        ReportingTaxRateDto: {
+            rateBps: number;
+            orderCount: number;
+            subtotal: number;
+            taxAmount: number;
+        };
+        ReportingHppDto: {
+            completeOrderCount: number;
+            incompleteOrderCount: number;
+            coveredSalesBeforeTax: number;
+            actualHpp: number;
+            estimatedGrossProfit: number;
+            orderCoverageBps: number;
+            salesCoverageBps: number;
+        };
+        ReportingFinanceDto: {
+            paidOrderCount: number;
+            salesBeforeTax: number;
+            taxCollected: number;
+            totalCollected: number;
+            paymentBreakdown: components["schemas"]["ReportingPaymentBreakdownDto"][];
+            dailySales: components["schemas"]["ReportingDailySaleDto"][];
+            taxRecap: components["schemas"]["ReportingTaxRateDto"][];
+            hpp: components["schemas"]["ReportingHppDto"];
+        };
+        ReportingTopItemDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            menuName: string;
+            quantity: number;
+            salesBeforeTax: number;
+        };
+        ReportingShiftSummaryDto: {
+            closedCount: number;
+            cashSales: number;
+            qrisSales: number;
+            transactionCount: number;
+            totalVariance: number;
+        };
+        ReportingPurchaseSummaryDto: {
+            receivedCount: number;
+            totalCost: number;
+        };
+        ReportingOpnameSummaryDto: {
+            postedCount: number;
+            gainCost: number;
+            lossCost: number;
+            netCostDelta: number;
+        };
+        ReportingCriticalIngredientDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            baseUnit: "gram" | "milliliter" | "piece";
+            validQuantity: number;
+            lowStockThreshold: number;
+            /** @enum {string} */
+            status: "out_of_stock" | "low_stock";
+        };
+        ReportingExpiryBatchDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            baseUnit: string;
+            /** Format: date */
+            expiresOn: string;
+            remainingQuantity: number;
+            remainingCost: number;
+        };
+        ReportingExpirySummaryDto: {
+            batchCount: number;
+            ingredientCount: number;
+            remainingCost: number;
+            batches: components["schemas"]["ReportingExpiryBatchDto"][];
+        };
+        ReportingInventoryDto: {
+            /** Format: date-time */
+            asOf: string;
+            criticalCount: number;
+            criticalIngredients: components["schemas"]["ReportingCriticalIngredientDto"][];
+            expired: components["schemas"]["ReportingExpirySummaryDto"];
+            expiringSoon: components["schemas"]["ReportingExpirySummaryDto"];
+        };
+        ReportingOverviewResponseDto: {
+            period: components["schemas"]["ReportingPeriodDto"];
+            finance: components["schemas"]["ReportingFinanceDto"];
+            topItems: components["schemas"]["ReportingTopItemDto"][];
+            shifts: components["schemas"]["ReportingShiftSummaryDto"];
+            purchases: components["schemas"]["ReportingPurchaseSummaryDto"];
+            stockOpname: components["schemas"]["ReportingOpnameSummaryDto"];
+            inventory: components["schemas"]["ReportingInventoryDto"];
+        };
+        ReportingShiftActorDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        ReportingShiftDto: {
+            /** Format: uuid */
+            id: string;
+            openedBy: components["schemas"]["ReportingShiftActorDto"];
+            closedBy: components["schemas"]["ReportingShiftActorDto"];
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: string;
+            openingCash: number;
+            cashSales: number;
+            qrisSales: number;
+            totalSales: number;
+            transactionCount: number;
+            expectedCash: number;
+            countedCash: number;
+            variance: number;
         };
         IntegrationHealthDto: {
             /**
@@ -3711,6 +4248,38 @@ export interface operations {
             };
         };
     };
+    getCashierCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PublicCatalogResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     listIngredients: {
         parameters: {
             query?: {
@@ -4197,6 +4766,288 @@ export interface operations {
             };
         };
     };
+    listStockOpnames: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "counting" | "posted" | "cancelled";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createStockOpname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "full" | "selected";
+                    ingredientIds?: string[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getStockOpname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    countStockOpnameLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    countedQuantity: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    updateStockOpnameLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    /** @enum {string|null} */
+                    reason?: "damaged" | "shrinkage" | "spilled" | "expired" | null;
+                    note?: string | null;
+                    gainTotalCost?: number | null;
+                    /** Format: date */
+                    gainExpiresOn?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    postStockOpname: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    cancelStockOpname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StockOpnameResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     getMenuRecipe: {
         parameters: {
             query?: never;
@@ -4569,8 +5420,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
-                status?: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired";
-                paymentStatus?: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired";
+                status?: "pending_payment" | "paid" | "processing" | "ready" | "delivered" | "expired" | "voided";
+                paymentStatus?: "pending_payment" | "pending_proof" | "pending_verification" | "rejected" | "paid" | "expired" | "voided";
                 paymentMethod?: "cash" | "qris";
                 tableId?: string;
                 queue?: "payment" | "fulfillment" | "active";
@@ -4626,6 +5477,134 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["StaffOrderDetailResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createAdditionalCashierOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    paymentMethod: "cash" | "qris";
+                    items: {
+                        /** Format: uuid */
+                        menuItemId: string;
+                        quantity: number;
+                        note?: string;
+                        /** @default [] */
+                        optionChoiceIds?: string[];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffOrderDetailResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    voidCashierOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Action-Pin": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["VoidOrderResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getCashierReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReceiptResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -4767,6 +5746,50 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PaymentSettlementResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    confirmManualQrisPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    externalVerificationConfirmed: true;
+                    externalReference?: string;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -4991,6 +6014,120 @@ export interface operations {
             };
         };
     };
+    getCurrentCashierShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["CurrentCashierShiftResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    openCashierShift: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    openingCash: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["CashierShiftResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    closeCashierShift: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    countedCash: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["CashierShiftResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     createChatSession: {
         parameters: {
             query?: never;
@@ -5000,7 +6137,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": {
                     previousToken?: string;
@@ -5056,6 +6193,77 @@ export interface operations {
                         data: components["schemas"]["ChatbotContextResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getReportingOverview: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReportingOverviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listReportingShifts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReportingShiftDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
                         /** @example null */
                         error: ({
                             [key: string]: unknown;

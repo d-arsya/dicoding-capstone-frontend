@@ -1,6 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { DraftsPage } from '#/features/inventory/restock/drafts-page'
+import { UnavailablePage } from '#/features/inventory/unavailable-page'
 
 export const Route = createFileRoute('/inventory/restock/drafts')({
-  component: DraftsPage,
+  component: RestockDraftsRoute,
 })
+
+function RestockDraftsRoute() {
+  return (
+    <UnavailablePage
+      title="Draf restock"
+      detail="Backend belum menyediakan penyimpanan draf restock."
+    />
+  )
+}

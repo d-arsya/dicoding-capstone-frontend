@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
+  BarChart3,
   ClipboardList,
+  Boxes,
   Home,
   LogOut,
   Menu,
@@ -15,9 +16,10 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '#/components/ui/avatar'
-import { logoutTenant, tenantApiErrorMessage } from '#/lib/api/tenant'
+import { useTenantLogout } from '#/hooks/use-tenant-auth'
 import type { TenantUser } from '#/lib/api/tenant'
 import { cn } from '#/lib/utils'
+import { apiErrorMessage } from '#/lib/api/errors'
 
 const roleLabels = {
   owner: 'Owner',
@@ -27,11 +29,17 @@ const roleLabels = {
 
 interface TenantNavItem {
   label: string
-  href: '/app' | '/cashier' | '/staff' | '/settings/restaurant'
+  href:
+    | '/app'
+    | '/dashboard'
+    | '/cashier'
+    | '/inventory/purchases'
+    | '/staff'
+    | '/settings/restaurant'
   icon: typeof Home
 }
 
-interface TenantSidebarContentProps {
+type TenantSidebarContentProps = {
   tenantName: string
   user: TenantUser
   items: readonly TenantNavItem[]
@@ -92,6 +100,10 @@ function TenantSidebarContent({
           {items.map((item) => {
             const isActive =
               currentPath === item.href ||
+              (item.href === '/dashboard' &&
+                currentPath.startsWith('/dashboard')) ||
+              (item.href === '/inventory/purchases' &&
+                currentPath.startsWith('/inventory')) ||
               (item.href === '/settings/restaurant' &&
                 currentPath.startsWith('/settings'))
             const Icon = item.icon
@@ -153,35 +165,32 @@ function TenantSidebarContent({
   )
 }
 
-export function TenantShell({
-  tenantName,
-  user,
-  children,
-}: {
+type TenantShellProps = {
   tenantName: string
   user: TenantUser
   children: ReactNode
-}) {
+}
+
+export function TenantShell({ tenantName, user, children }: TenantShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const queryClient = useQueryClient()
   const location = useLocation()
   const canManageStaff = user.role === 'owner' || user.role === 'admin'
-  const logout = useMutation({
-    mutationFn: logoutTenant,
-    onSuccess: () => {
-      queryClient.clear()
-      window.location.replace('/login')
-    },
-    onError: (error) => {
-      toast.error(
-        tenantApiErrorMessage(error, 'Tidak dapat keluar. Silakan coba lagi.'),
-      )
-    },
-  })
+  const logout = useTenantLogout()
   const items: readonly TenantNavItem[] = [
-    { href: '/app', label: 'Beranda', icon: Home },
+    ...(user.role === 'owner'
+      ? ([{ href: '/dashboard', label: 'Dashboard', icon: BarChart3 }] as const)
+      : ([{ href: '/app', label: 'Beranda', icon: Home }] as const)),
     ...(user.role === 'cashier'
       ? ([{ href: '/cashier', label: 'Pesanan', icon: ClipboardList }] as const)
+      : []),
+    ...(canManageStaff
+      ? ([
+          {
+            href: '/inventory/purchases',
+            label: 'Inventori',
+            icon: Boxes,
+          },
+        ] as const)
       : []),
     ...(canManageStaff
       ? ([{ href: '/staff', label: 'Kelola staf', icon: Users }] as const)
@@ -196,7 +205,15 @@ export function TenantShell({
         ] as const)
       : []),
   ]
-  const triggerLogout = () => logout.mutate()
+  const triggerLogout = () =>
+    logout.mutate(undefined, {
+      onSuccess: () => window.location.replace('/login'),
+      onError: (error) => {
+        toast.error(
+          apiErrorMessage(error, 'Tidak dapat keluar. Silakan coba lagi.'),
+        )
+      },
+    })
 
   return (
     <div className="min-h-screen bg-background">

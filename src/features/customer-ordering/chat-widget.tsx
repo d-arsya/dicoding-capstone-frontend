@@ -28,7 +28,7 @@ import type {
 import type { MenuItem, PublicCatalog } from '#/lib/api/public-ordering'
 import { findMenuItem } from './cart'
 import type { CartLine } from './cart'
-import type { ChatSessionHandle } from './use-chat-session'
+import type { ChatSessionHandle } from '#/hooks/use-chat-session'
 
 const MAX_MESSAGE_LENGTH = 500
 // Galat layanan berturut-turut sebelum widget disembunyikan (kontrak-chatbot.md 6).
@@ -58,8 +58,8 @@ interface AssistantMessage {
   cards: MenuCardEvent[]
   cartChanges: string[]
   quickReplies: QuickReply[]
-  error?: string
-  retry?: PendingMessage
+  error?: string | undefined
+  retry?: PendingMessage | undefined
   streaming: boolean
 }
 
@@ -67,11 +67,11 @@ type ChatMessage = UserMessage | AssistantMessage
 
 interface PendingMessage {
   text: string
-  quickReplyId?: string
+  quickReplyId?: string | undefined
   clientMessageId: string
 }
 
-interface ChatWidgetProps {
+type ChatWidgetProps = {
   /** Sesi chat dari halaman, yang juga memakai ketersediaannya untuk tombol di header. */
   chat: ChatSessionHandle
   catalog: PublicCatalog
@@ -616,7 +616,8 @@ function describeOperations(
   const lineName = (lineId: string) =>
     menuName(
       lines.find((line) => line.id === lineId)?.menuItemId ??
-        lineId.split('|')[0],
+        lineId.split('|')[0] ??
+        '',
     )
   return operations.map((operation) => {
     if (operation.op === 'tambah') {

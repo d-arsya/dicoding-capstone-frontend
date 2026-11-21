@@ -126,7 +126,7 @@ export interface ChatMessageInput {
     note: string
     quantity: number
   }>
-  quickReplyId?: string
+  quickReplyId?: string | undefined
   clientMessageId: string
 }
 
@@ -149,7 +149,7 @@ export async function streamChatMessage(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(input),
-      signal,
+      signal: signal ?? null,
     },
   )
   if (!response.ok || !response.body) throw await responseError(response)

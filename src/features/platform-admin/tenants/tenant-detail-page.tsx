@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   Activity,
   ArrowLeft,
   Building2,
   Check,
-  CircleAlert,
   CirclePlay,
   Copy,
   Globe2,
@@ -22,12 +20,13 @@ import { toast } from 'sonner'
 import { Badge } from '#/components/ui/badge'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
+import { FeedbackState } from '#/components/ui/feedback-state'
+import { Skeleton } from '#/components/ui/skeleton'
 import { TablePagination } from '#/components/ui/table'
 import {
-  getPlatformTenant,
-  getPlatformTenantActivity,
-  platformTenantKeys,
-} from '#/lib/api/platform'
+  usePlatformTenant,
+  usePlatformTenantActivity,
+} from '#/hooks/use-platform'
 import type { PlatformTenant, PlatformTenantActivity } from '#/lib/api/platform'
 import { cn } from '#/lib/utils'
 import {
@@ -35,8 +34,8 @@ import {
   EditTenantOwnerModal,
   ResetOwnerCredentialsModal,
   TenantStatusModal,
-} from './tenant-modals'
-import { TenantStatusBadge } from './tenant-status-badge'
+} from '../components/tenant-modals'
+import { TenantStatusBadge } from '../components/tenant-status-badge'
 
 const ACTIVITY_PAGE_SIZE = 8
 
@@ -45,28 +44,50 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
   const [modal, setModal] = useState<
     'edit' | 'owner' | 'credentials' | 'status' | null
   >(null)
-  const tenant = useQuery({
-    queryKey: platformTenantKeys.detail(tenantId),
-    queryFn: () => getPlatformTenant(tenantId),
-  })
-  const activity = useQuery({
-    queryKey: platformTenantKeys.activity(
-      tenantId,
-      activityPage,
-      ACTIVITY_PAGE_SIZE,
-    ),
-    queryFn: () =>
-      getPlatformTenantActivity(tenantId, activityPage, ACTIVITY_PAGE_SIZE),
-  })
+  const tenant = usePlatformTenant(tenantId)
+  const activity = usePlatformTenantActivity(
+    tenantId,
+    activityPage,
+    ACTIVITY_PAGE_SIZE,
+  )
 
-  if (tenant.isPending) return <DetailSkeleton />
+  if (tenant.isPending) {
+    return (
+      <div className="space-y-5 py-2" aria-label="Memuat detail tenant">
+        <Skeleton className="h-24 rounded-2xl" />
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-2xl" />
+        </div>
+      </div>
+    )
+  }
   if (tenant.isError) {
     return (
-      <DetailError
-        onRetry={() => {
-          void tenant.refetch()
-          void activity.refetch()
-        }}
+      <FeedbackState
+        variant="error"
+        className="my-2 min-h-[60vh]"
+        title="Detail tenant tidak dapat dimuat"
+        description="Tenant mungkin tidak ditemukan atau koneksi API sedang bermasalah."
+        action={
+          <div className="flex justify-center gap-2">
+            <Link
+              to="/platform/tenants"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <ArrowLeft /> Kembali
+            </Link>
+            <Button
+              size="sm"
+              onClick={() => {
+                void tenant.refetch()
+                void activity.refetch()
+              }}
+            >
+              <RefreshCw /> Coba lagi
+            </Button>
+          </div>
+        }
       />
     )
   }
@@ -194,10 +215,7 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
           {activity.isPending ? (
             <div className="space-y-3 border-t border-border p-5">
               {Array.from({ length: 3 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-14 animate-pulse rounded-xl bg-muted"
-                />
+                <Skeleton key={index} className="h-14 rounded-xl" />
               ))}
             </div>
           ) : null}
@@ -290,15 +308,13 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
   )
 }
 
-function OwnerCard({
-  tenant,
-  onEdit,
-  onReset,
-}: {
+type OwnerCardProps = {
   tenant: PlatformTenant
   onEdit: () => void
   onReset: () => void
-}) {
+}
+
+function OwnerCard({ tenant, onEdit, onReset }: OwnerCardProps) {
   return (
     <Card>
       <CardContent className="p-5 sm:p-6">
@@ -412,15 +428,13 @@ function SectionTitle({ icon, title }: { icon: ReactNode; title: string }) {
   )
 }
 
-function DetailFact({
-  label,
-  value,
-  mono = false,
-}: {
+type DetailFactProps = {
   label: string
   value: string
-  mono?: boolean
-}) {
+  mono?: boolean | undefined
+}
+
+function DetailFact({ label, value, mono = false }: DetailFactProps) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -432,45 +446,6 @@ function DetailFact({
       >
         {value}
       </dd>
-    </div>
-  )
-}
-
-function DetailSkeleton() {
-  return (
-    <div className="space-y-5 py-2" aria-label="Memuat detail tenant">
-      <div className="h-24 animate-pulse rounded-2xl bg-muted" />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <div className="h-80 animate-pulse rounded-2xl bg-muted" />
-        <div className="h-80 animate-pulse rounded-2xl bg-muted" />
-      </div>
-    </div>
-  )
-}
-
-function DetailError({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div className="grid min-h-[60vh] place-items-center">
-      <div className="max-w-md text-center">
-        <CircleAlert className="mx-auto size-10 text-danger" />
-        <h1 className="mt-3 text-xl font-bold text-foreground">
-          Detail tenant tidak dapat dimuat
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Tenant mungkin tidak ditemukan atau koneksi API sedang bermasalah.
-        </p>
-        <div className="mt-4 flex justify-center gap-2">
-          <Link
-            to="/platform/tenants"
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            <ArrowLeft /> Kembali
-          </Link>
-          <Button size="sm" onClick={onRetry}>
-            <RefreshCw /> Coba lagi
-          </Button>
-        </div>
-      </div>
     </div>
   )
 }

@@ -21,6 +21,7 @@ import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardFinanceRouteImport } from './routes/dashboard/finance'
+import { Route as DashboardShiftsRouteImport } from './routes/dashboard/shifts'
 import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
 import { Route as MenuTableTokenRouteImport } from './routes/menu/$tableToken'
 import { Route as OrdersOrderTokenRouteImport } from './routes/orders/$orderToken'
@@ -28,6 +29,7 @@ import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
+import { Route as ReceiptOrderIdRouteImport } from './routes/receipt/$orderId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsRestaurantRouteImport } from './routes/settings/restaurant'
 import { Route as SettingsTaxRouteImport } from './routes/settings/tax'
@@ -110,6 +112,11 @@ const DashboardFinanceRoute = DashboardFinanceRouteImport.update({
   path: '/finance',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardShiftsRoute = DashboardShiftsRouteImport.update({
+  id: '/shifts',
+  path: '/shifts',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const InventoryIndexRoute = InventoryIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -144,6 +151,11 @@ const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
   id: '/tenants',
   path: '/tenants',
   getParentRoute: () => PlatformRouteRoute,
+} as any)
+const ReceiptOrderIdRoute = ReceiptOrderIdRouteImport.update({
+  id: '/receipt/$orderId',
+  path: '/receipt/$orderId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
@@ -269,11 +281,13 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/shifts': typeof DashboardShiftsRoute
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -307,11 +321,13 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/shifts': typeof DashboardShiftsRoute
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -350,11 +366,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/shifts': typeof DashboardShiftsRoute
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
+  '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -394,11 +412,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/dashboard/shifts'
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/receipt/$orderId'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
@@ -432,11 +452,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/dashboard/shifts'
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/receipt/$orderId'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard'
@@ -474,11 +496,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/staff'
     | '/dashboard/finance'
+    | '/dashboard/shifts'
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
     | '/platform/audit-log'
     | '/platform/tenants'
+    | '/receipt/$orderId'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
@@ -518,6 +542,7 @@ export interface RootRouteChildren {
   StaffRoute: typeof StaffRoute
   MenuTableTokenRoute: typeof MenuTableTokenRoute
   OrdersOrderTokenRoute: typeof OrdersOrderTokenRoute
+  ReceiptOrderIdRoute: typeof ReceiptOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -606,6 +631,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardFinanceRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/shifts': {
+      id: '/dashboard/shifts'
+      path: '/shifts'
+      fullPath: '/dashboard/shifts'
+      preLoaderRoute: typeof DashboardShiftsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/inventory/': {
       id: '/inventory/'
       path: '/'
@@ -654,6 +686,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/platform/tenants'
       preLoaderRoute: typeof PlatformTenantsRouteImport
       parentRoute: typeof PlatformRouteRoute
+    }
+    '/receipt/$orderId': {
+      id: '/receipt/$orderId'
+      path: '/receipt/$orderId'
+      fullPath: '/receipt/$orderId'
+      preLoaderRoute: typeof ReceiptOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/settings/': {
       id: '/settings/'
@@ -807,11 +846,13 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteRouteChildren {
   DashboardFinanceRoute: typeof DashboardFinanceRoute
+  DashboardShiftsRoute: typeof DashboardShiftsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardFinanceRoute: DashboardFinanceRoute,
+  DashboardShiftsRoute: DashboardShiftsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 
@@ -914,6 +955,7 @@ const rootRouteChildren: RootRouteChildren = {
   StaffRoute: StaffRoute,
   MenuTableTokenRoute: MenuTableTokenRoute,
   OrdersOrderTokenRoute: OrdersOrderTokenRoute,
+  ReceiptOrderIdRoute: ReceiptOrderIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { FinanceDetailPage } from '#/features/owner-dashboard/finance-detail/finance-detail-page'
+import { ReportingFinancePage } from '#/features/owner-dashboard/finance-page'
+import { reportSearchSchema } from '#/features/owner-dashboard/reporting-search'
 
 export const Route = createFileRoute('/dashboard/finance')({
-  component: FinanceDetailPage,
+  validateSearch: reportSearchSchema,
+  component: FinanceRouteComponent,
 })
+
+function FinanceRouteComponent() {
+  const { host } = Route.useRouteContext()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  return (
+    <ReportingFinancePage
+      tenantId={host.tenant!.id}
+      timezone={host.tenant!.timezone}
+      search={search}
+      onSearchChange={(next) => void navigate({ search: next })}
+    />
+  )
+}

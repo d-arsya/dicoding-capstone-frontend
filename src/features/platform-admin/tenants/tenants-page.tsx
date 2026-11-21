@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   Building2,
-  CircleAlert,
   CirclePlay,
   Clock3,
   ExternalLink,
@@ -18,7 +16,9 @@ import { toast } from 'sonner'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
 import { DropdownField } from '#/components/ui/dropdown'
+import { FeedbackState } from '#/components/ui/feedback-state'
 import { SearchInput } from '#/components/ui/input'
+import { Skeleton } from '#/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -30,10 +30,9 @@ import {
   TableRow,
 } from '#/components/ui/table'
 import {
-  getPlatformTenantSummary,
-  listPlatformTenants,
-  platformTenantKeys,
-} from '#/lib/api/platform'
+  usePlatformTenantSummary,
+  usePlatformTenants,
+} from '#/hooks/use-platform'
 import type {
   ListPlatformTenantsInput,
   PlatformTenant,
@@ -44,8 +43,8 @@ import {
   AddTenantModal,
   EditTenantModal,
   TenantStatusModal,
-} from './tenant-modals'
-import { TenantStatusBadge } from './tenant-status-badge'
+} from '../components/tenant-modals'
+import { TenantStatusBadge } from '../components/tenant-status-badge'
 
 type StatusFilter = 'all' | TenantStatus
 
@@ -76,15 +75,8 @@ export function TenantsPage() {
     }),
     [city, debouncedSearch, page, sort, status],
   )
-  const summary = useQuery({
-    queryKey: platformTenantKeys.summary(),
-    queryFn: getPlatformTenantSummary,
-  })
-  const tenants = useQuery({
-    queryKey: platformTenantKeys.list(listInput),
-    queryFn: () => listPlatformTenants(listInput),
-    placeholderData: keepPreviousData,
-  })
+  const summary = usePlatformTenantSummary()
+  const tenants = usePlatformTenants(listInput)
   const totalPages = Math.max(
     1,
     Math.ceil((tenants.data?.meta.total ?? 0) / PAGE_SIZE),
@@ -227,13 +219,31 @@ export function TenantsPage() {
           </div>
         </div>
 
-        {tenants.isPending ? <TenantListSkeleton /> : null}
+        {tenants.isPending ? (
+          <div className="space-y-3 p-5" aria-label="Memuat tenant">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-16 rounded-xl" />
+            ))}
+          </div>
+        ) : null}
         {tenants.isError ? (
-          <ErrorState
-            onRetry={() => {
-              void tenants.refetch()
-              void summary.refetch()
-            }}
+          <FeedbackState
+            variant="error"
+            className="m-4"
+            title="Tenant gagal dimuat"
+            description="Periksa koneksi API lalu coba lagi."
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void tenants.refetch()
+                  void summary.refetch()
+                }}
+              >
+                <RefreshCw /> Coba lagi
+              </Button>
+            }
           />
         ) : null}
         {tenants.data?.items.length === 0 ? (
@@ -403,17 +413,14 @@ export function TenantsPage() {
   )
 }
 
-function SummaryCard({
-  label,
-  value,
-  icon,
-  tone,
-}: {
+type SummaryCardProps = {
   label: string
-  value?: number
+  value?: number | undefined
   icon: ReactNode
   tone: 'primary' | 'success' | 'warning' | 'danger'
-}) {
+}
+
+function SummaryCard({ label, value, icon, tone }: SummaryCardProps) {
   const toneClass = {
     primary: 'bg-primary-soft text-primary',
     success: 'bg-success-soft text-success',
@@ -456,15 +463,13 @@ function TenantIdentity({ tenant }: { tenant: PlatformTenant }) {
   )
 }
 
-function TenantMobileCard({
-  tenant,
-  onEdit,
-  onStatus,
-}: {
+type TenantMobileCardProps = {
   tenant: PlatformTenant
   onEdit: () => void
   onStatus: (status: 'active' | 'inactive') => void
-}) {
+}
+
+function TenantMobileCard({ tenant, onEdit, onStatus }: TenantMobileCardProps) {
   return (
     <article className="space-y-4 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -508,33 +513,6 @@ function Fact({ label, value }: { label: string; value: string }) {
     <div className="min-w-0">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="truncate font-semibold text-foreground">{value}</dd>
-    </div>
-  )
-}
-
-function TenantListSkeleton() {
-  return (
-    <div className="space-y-3 p-5" aria-label="Memuat tenant">
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="h-16 animate-pulse rounded-xl bg-muted" />
-      ))}
-    </div>
-  )
-}
-
-function ErrorState({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div className="flex flex-col items-center gap-3 p-10 text-center">
-      <CircleAlert className="size-8 text-danger" />
-      <div>
-        <p className="font-bold text-foreground">Tenant gagal dimuat</p>
-        <p className="text-sm text-muted-foreground">
-          Periksa koneksi API lalu coba lagi.
-        </p>
-      </div>
-      <Button variant="outline" size="sm" onClick={onRetry}>
-        <RefreshCw /> Coba lagi
-      </Button>
     </div>
   )
 }

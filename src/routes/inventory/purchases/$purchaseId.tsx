@@ -1,15 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { PurchaseDetailPage } from '#/features/inventory/purchases/purchase-detail-page'
+import { z } from 'zod'
+import { PurchaseDetailPage } from '#/features/inventory/purchase-detail-page'
 
-interface PurchaseDetailSearch {
+const purchaseDetailSearchSchema = z.object({
   /** Shows the "Purchase saved" toast on arrival. */
-  saved?: true
-}
+  saved: z.literal(true).optional().catch(undefined),
+})
 
 export const Route = createFileRoute('/inventory/purchases/$purchaseId')({
-  validateSearch: (search: Record<string, unknown>): PurchaseDetailSearch => ({
-    saved: search.saved === true ? true : undefined,
-  }),
+  validateSearch: purchaseDetailSearchSchema,
   component: PurchaseDetailRouteComponent,
 })
 
