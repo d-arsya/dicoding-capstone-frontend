@@ -36,6 +36,11 @@ const quickReplySchema = z.object({ id: z.string(), label: z.string() })
 
 const chatEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('teks'), data: z.object({ delta: z.string() }) }),
+  // Langkah yang sedang dikerjakan asisten, mis. "Mencari menu…", sampai teks datang.
+  z.object({
+    event: z.literal('status'),
+    data: z.object({ teks: z.string().max(60) }),
+  }),
   z.object({
     event: z.literal('tombol_cepat'),
     data: z.object({ pilihan: z.array(quickReplySchema).max(6) }),

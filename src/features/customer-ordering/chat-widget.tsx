@@ -58,6 +58,8 @@ interface AssistantMessage {
   quickReplies: QuickReply[]
   error?: string | undefined
   retry?: PendingMessage | undefined
+  /** Langkah asisten saat ini (event `status`); hanya tampil selama streaming. */
+  status?: string | undefined
   streaming: boolean
 }
 
@@ -107,6 +109,9 @@ export function ChatWidget({
   const [historyShown, setHistoryShown] = useState(false)
   const linesRef = useRef(lines)
   const failuresRef = useRef(0)
+  // Asisten gagal berulang: panel tetap terbuka dengan penjelasan, tombol chat
+  // baru disembunyikan setelah panel ditutup (kontrak-chatbot.md 6).
+  const [suspended, setSuspended] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const history = useChatHistory(chat, historyRequested)
   const sendMessage = useSendChatMessage(chat)
@@ -118,6 +123,10 @@ export function ChatWidget({
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
   }, [messages, open])
+
+  useEffect(() => {
+    if (suspended && !open) chat.markUnavailable()
+  }, [chat, open, suspended])
 
   useEffect(() => {
     // Riwayat dimuat sekali saat panel pertama dibuka, hanya bila sesi lama ada.
@@ -168,6 +177,12 @@ export function ChatWidget({
         updateAssistant(replyId, (message) => ({
           ...message,
           text: message.text + event.data.delta,
+        }))
+        break
+      case 'status':
+        updateAssistant(replyId, (message) => ({
+          ...message,
+          status: event.data.teks,
         }))
         break
       case 'kartu_menu':
@@ -258,9 +273,7 @@ export function ChatWidget({
       const upstream =
         code === 'UPSTREAM_UNAVAILABLE' || code === 'NETWORK_ERROR'
       if (upstream) failuresRef.current += 1
-      if (failuresRef.current >= MAX_UPSTREAM_FAILURES) {
-        chat.markUnavailable()
-      }
+      if (failuresRef.current >= MAX_UPSTREAM_FAILURES) setSuspended(true)
       updateAssistant(replyId, (message) => ({
         ...message,
         streaming: false,
@@ -284,7 +297,7 @@ export function ChatWidget({
   }
 
   function chooseReply(reply: QuickReply) {
-    if (busy) return
+    if (busy || suspended) return
     void send({
       text: reply.label,
       quickReplyId: reply.id,
@@ -368,27 +381,36 @@ export function ChatWidget({
             </Button>
           </div>
         ) : null}
-        <form className="flex items-center gap-2" onSubmit={submit}>
-          <InputField
-            id="chat-message"
-            aria-label="Tulis pesan"
-            className="h-12 px-5"
-            value={draft}
-            maxLength={MAX_MESSAGE_LENGTH}
-            autoComplete="off"
-            placeholder="Tanya atau pesan menu…"
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <Button
-            type="submit"
-            size="icon"
-            className="size-12 shrink-0 border-none bg-primary text-primary-foreground hover:bg-(--primary-hover)"
-            aria-label="Kirim pesan"
-            disabled={busy || !draft.trim()}
+        {suspended ? (
+          <p
+            role="status"
+            className="rounded-xl bg-danger-soft px-4 py-3 text-[13px] text-danger-foreground"
           >
-            <Send />
-          </Button>
-        </form>
+            Asisten sedang tidak tersedia. Anda tetap bisa memesan lewat menu.
+          </p>
+        ) : (
+          <form className="flex items-center gap-2" onSubmit={submit}>
+            <InputField
+              id="chat-message"
+              aria-label="Tulis pesan"
+              className="h-12 px-5"
+              value={draft}
+              maxLength={MAX_MESSAGE_LENGTH}
+              autoComplete="off"
+              placeholder="Tanya atau pesan menu…"
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            <Button
+              type="submit"
+              size="icon"
+              className="size-12 shrink-0 border-none bg-primary text-primary-foreground hover:bg-(--primary-hover)"
+              aria-label="Kirim pesan"
+              disabled={busy || !draft.trim()}
+            >
+              <Send />
+            </Button>
+          </form>
+        )}
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
           AI bisa keliru. Tanyakan alergi serius ke staf.
         </p>
@@ -477,18 +499,25 @@ function AssistantBubble({
   onRetry: (pending: PendingMessage) => void
 }) {
   const waiting = message.streaming && !message.text && !message.cards.length
+  // Status langkah berikutnya setelah teks awal, mis. model bicara lalu mencari menu.
+  const trailingStatus =
+    message.streaming && !waiting ? message.status : undefined
   return (
     <div className="max-w-[90%] space-y-3">
-      leading-5.5
       {message.text || waiting ? (
         <p className="w-fit rounded-xl border border-border bg-card px-5 py-3 text-[14px] leading-[22px] whitespace-pre-wrap">
           {/* Teks model dirender sebagai teks biasa, tanpa HTML/Markdown. */}
           {waiting ? (
-            <span className="text-muted-foreground">Sedang mengetik…</span>
+            <span className="text-muted-foreground">
+              {message.status ?? 'Sedang mengetik…'}
+            </span>
           ) : (
             message.text
           )}
         </p>
+      ) : null}
+      {trailingStatus ? (
+        <p className="text-[12px] text-muted-foreground">{trailingStatus}</p>
       ) : null}
       {message.cards.map((card, index) => (
         <MenuCards
