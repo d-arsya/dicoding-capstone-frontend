@@ -1366,6 +1366,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/tables/{tableToken}/chat-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue or renew a chatbot session token for a table */
+        post: operations["createChatSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/internal/chatbot/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get menu, tenant info, and best sellers for a chat session */
+        get: operations["getChatbotContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/overview": {
         parameters: {
             query?: never;
@@ -1593,6 +1627,8 @@ export interface components {
             qrBaseUrl: string;
             /** @example 15 */
             orderExpiryMinutes: number;
+            chatbotEnabled: boolean;
+            chatbotKnowledge: string;
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             activeTaxRate: components["schemas"]["TaxRateResponseDto"] | null;
             createdAt: string;
@@ -2160,6 +2196,75 @@ export interface components {
         };
         CurrentCashierShiftResponseDto: {
             shift: components["schemas"]["CashierShiftResponseDto"] | null;
+        };
+        ChatSessionResponseDto: {
+            /** @description JWT ES256 untuk layanan chatbot */
+            token: string;
+            /** Format: uuid */
+            sessionId: string;
+            expiresAt: string;
+            /** Format: uri */
+            chatbotUrl: string;
+        };
+        ChatbotTenantDto: {
+            name: string;
+            city: string;
+            timezone: string;
+            paymentMethods: {
+                /** @enum {string} */
+                method?: "cash" | "qris";
+                enabled?: boolean;
+            }[];
+            priceIncludesTax: boolean;
+            /** @example 1100 */
+            taxRateBps: number;
+            /** @description Jam buka, kebijakan, dan FAQ tenant */
+            knowledge: string;
+        };
+        ChatbotTableDto: {
+            /** @example M01 */
+            code: string;
+            /** @example Meja 01 */
+            name: string;
+        };
+        ChatbotOptionChoiceDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @example 2000 */
+            priceDelta: number;
+        };
+        ChatbotOptionGroupDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            minSelections: number;
+            maxSelections: number;
+            choices: components["schemas"]["ChatbotOptionChoiceDto"][];
+        };
+        ChatbotMenuItemDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            /** @example 25000 */
+            price: number;
+            effectiveAvailable: boolean;
+            optionGroups: components["schemas"]["ChatbotOptionGroupDto"][];
+        };
+        ChatbotCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            items: components["schemas"]["ChatbotMenuItemDto"][];
+        };
+        ChatbotContextResponseDto: {
+            generatedAt: string;
+            tenant: components["schemas"]["ChatbotTenantDto"];
+            table: components["schemas"]["ChatbotTableDto"];
+            categories: components["schemas"]["ChatbotCategoryDto"][];
+            /** @description Id menu terlaris 30 hari yang tersedia; kosong bila data belum cukup */
+            bestSellers: string[];
         };
         ReportingPeriodDto: {
             /** Format: date */
@@ -3266,6 +3371,8 @@ export interface operations {
                     /** Format: uri */
                     qrBaseUrl?: string;
                     orderExpiryMinutes?: number;
+                    chatbotEnabled?: boolean;
+                    chatbotKnowledge?: string;
                 };
             };
         };
@@ -6010,6 +6117,80 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["CashierShiftResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createChatSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    previousToken?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ChatSessionResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getChatbotContext: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Service-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ChatbotContextResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */

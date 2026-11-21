@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
-import { Leaf, LockKeyhole } from 'lucide-react'
+import { Leaf, LockKeyhole, MessageCircleQuestion } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
 import { FeedbackState } from '#/components/ui/feedback-state'
@@ -15,15 +15,22 @@ import {
   useTodayOrders,
 } from '#/hooks/use-public-ordering'
 import type { MenuItem, PublicTable } from '#/lib/api/public-ordering'
+import type { CartOperation } from '#/lib/api/chatbot'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { useMediaQuery } from '#/lib/use-media-query'
+import { cn } from '#/lib/utils'
 import {
+  applyCartOperations,
   calculateTotals,
+  cartLineId,
   findMenuItem,
   loadCart,
   reconcileCart,
   saveCart,
 } from './cart'
 import type { CartLine } from './cart'
+import { ChatWidget } from './chat-widget'
+import { useChatSession } from '#/hooks/use-chatbot'
 import { checkoutSchema } from './customer-ordering.schema'
 import type { CheckoutValues } from './customer-ordering.schema'
 import { CartDrawer } from './components/cart-drawer'
@@ -41,8 +48,16 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null)
   const [editingLine, setEditingLine] = useState<CartLine | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  // Pemilih opsi dibuka dari kartu menu di chat: kembali ke chat setelah selesai.
+  const [returnToChat, setReturnToChat] = useState(false)
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+
+  const chat = useChatSession(tableToken)
+  // Mulai tablet, panel chat menempel di kanan dan menu tetap bisa dipakai.
+  const docked = useMediaQuery('(min-width: 768px)')
+  const chatDocked = docked && chatOpen
 
   const table = usePublicTable(tableToken)
   const catalog = usePublicCatalog(tableToken)
@@ -136,8 +151,69 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
           : candidate,
       )
     })
+    closeConfigurator()
+  }
+
+  function closeConfigurator() {
     setSelectedItem(null)
     setEditingLine(null)
+    if (returnToChat) {
+      setReturnToChat(false)
+      setChatOpen(true)
+    }
+  }
+
+  function applyChatOperations(operations: CartOperation[]) {
+    const currentCatalog = catalog.data
+    if (!currentCatalog) return
+    // Updater fungsional menerapkan operasi pada keranjang terkini (kontrak 4.1);
+    // pratinjau dari render ini hanya untuk pemberitahuan.
+    setLines(
+      (current) =>
+        applyCartOperations(current, operations, currentCatalog).lines,
+    )
+    const preview = applyCartOperations(lines, operations, currentCatalog)
+    if (preview.removed > 0) {
+      toast.warning(
+        `${preview.removed} item tidak bisa ditambahkan karena menu berubah.`,
+      )
+    }
+    if (preview.unknownMenu) {
+      // Chatbot memakai menu yang belum ada di katalog lokal: muat ulang lalu cocokkan.
+      void catalog.refetch().then(({ data }) => {
+        if (data) setLines((current) => reconcileCart(current, data).lines)
+      })
+    }
+  }
+
+  function addFromChat(item: MenuItem) {
+    if (item.optionGroups.some((group) => group.minSelections > 0)) {
+      // Di HP pemilih opsi menggantikan panel chat sementara; di layar lebar chat tetap terbuka.
+      if (!docked) {
+        setChatOpen(false)
+        setReturnToChat(true)
+      }
+      setEditingLine(null)
+      setSelectedItem(item)
+      return
+    }
+    const line: CartLine = {
+      id: cartLineId(item.id, [], ''),
+      menuItemId: item.id,
+      optionChoiceIds: [],
+      note: '',
+      quantity: 1,
+    }
+    setLines((current) =>
+      current.some((candidate) => candidate.id === line.id)
+        ? current.map((candidate) =>
+            candidate.id === line.id
+              ? { ...candidate, quantity: Math.min(20, candidate.quantity + 1) }
+              : candidate,
+          )
+        : [...current, line],
+    )
+    toast.success(`${item.name} ditambahkan ke keranjang.`)
   }
 
   const submitOrder = checkoutForm.handleSubmit((values) =>
@@ -213,44 +289,58 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
 
   return (
     <PublicPage>
-      <BrandHeader
-        restaurantName={catalog.data.restaurantName}
-        table={table.data}
-      />
-      <main className="mx-auto grid w-full max-w-6xl gap-5 px-4 pb-28 pt-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-6 lg:pb-8">
-        <section className="min-w-0">
-          <div className="rounded-[var(--radius-2xl)] bg-primary p-5 text-primary-foreground">
-            <p className="text-[11px] font-bold tracking-[0.14em] text-secondary uppercase">
-              Pesan dari meja
-            </p>
-            <h1 className="mt-2 text-[26px] font-bold">Selamat datang!</h1>
-            <p className="mt-1 text-[13px] leading-5 text-white/75">
-              Pilih menu, kirim pesanan, lalu ikuti petunjuk pembayaran.
-            </p>
-          </div>
+      <div className={cn(chatDocked && 'md:pr-(--chat-panel-width)')}>
+        <BrandHeader
+          restaurantName={catalog.data.restaurantName}
+          table={table.data}
+          chatOpen={chatOpen}
+          onToggleChat={
+            chat.availability === 'ready'
+              ? () => setChatOpen((current) => !current)
+              : undefined
+          }
+        />
+        {/* Saat panel chat menempel, kolom checkout diganti bar keranjang (desain layar lebar). */}
+        <main
+          className={cn(
+            'mx-auto grid w-full max-w-6xl gap-5 px-4 pb-28 pt-5 lg:px-6',
+            !chatDocked && 'lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-8',
+          )}
+        >
+          <section className="min-w-0">
+            <div className="rounded-[var(--radius-2xl)] bg-primary p-5 text-primary-foreground">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-secondary uppercase">
+                Pesan dari meja
+              </p>
+              <h1 className="mt-2 text-[26px] font-bold">Selamat datang!</h1>
+              <p className="mt-1 text-[13px] leading-5 text-white/75">
+                Pilih menu, kirim pesanan, lalu ikuti petunjuk pembayaran.
+              </p>
+            </div>
 
-          {todayOrders.length > 0 ? (
-            <TodayOrders orders={todayOrders} onOpen={openOrder} />
-          ) : null}
+            {todayOrders.length > 0 ? (
+              <TodayOrders orders={todayOrders} onOpen={openOrder} />
+            ) : null}
 
-          <MenuList
-            categories={catalog.data.categories}
-            lines={lines}
-            search={search}
-            activeCategory={activeCategory}
-            onSearchChange={setSearch}
-            onCategoryChange={setActiveCategory}
-            onSelect={(item) => {
-              setEditingLine(null)
-              setSelectedItem(item)
-            }}
-          />
-        </section>
+            <MenuList
+              categories={catalog.data.categories}
+              lines={lines}
+              search={search}
+              activeCategory={activeCategory}
+              onSearchChange={setSearch}
+              onCategoryChange={setActiveCategory}
+              onSelect={(item) => {
+                setEditingLine(null)
+                setSelectedItem(item)
+              }}
+            />
+          </section>
 
-        <aside className="hidden lg:block">
-          <div className="sticky top-5">{checkout}</div>
-        </aside>
-      </main>
+          <aside className={cn('hidden', !chatDocked && 'lg:block')}>
+            <div className="sticky top-5">{checkout}</div>
+          </aside>
+        </main>
+      </div>
 
       <CartDrawer
         open={cartOpen}
@@ -258,18 +348,33 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
         tableName={table.data.name}
         itemCount={itemCount}
         grandTotal={totals.grandTotal}
+        chatDocked={chatDocked}
       >
         {checkout}
       </CartDrawer>
+
+      <ChatWidget
+        chat={chat}
+        catalog={catalog.data}
+        lines={lines}
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        raised={itemCount > 0}
+        docked={docked}
+        cartSummary={{ itemCount, grandTotal: totals.grandTotal }}
+        onCartOperations={applyChatOperations}
+        onAddMenuItem={addFromChat}
+        onOpenCart={() => {
+          setChatOpen(false)
+          setCartOpen(true)
+        }}
+      />
 
       <ItemSheet
         item={selectedItem}
         editingLine={editingLine}
         cartQuantity={itemCount - (editingLine?.quantity ?? 0)}
-        onClose={() => {
-          setSelectedItem(null)
-          setEditingLine(null)
-        }}
+        onClose={closeConfigurator}
         onSave={saveLine}
       />
     </PublicPage>
@@ -279,9 +384,17 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
 type BrandHeaderProps = {
   restaurantName?: string | undefined
   table?: PublicTable | undefined
+  chatOpen?: boolean | undefined
+  /** Ada hanya bila chatbot tersedia; di HP diganti tombol mengambang. */
+  onToggleChat?: (() => void) | undefined
 }
 
-function BrandHeader({ restaurantName, table }: BrandHeaderProps) {
+function BrandHeader({
+  restaurantName,
+  table,
+  chatOpen = false,
+  onToggleChat,
+}: BrandHeaderProps) {
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:px-6">
@@ -301,6 +414,19 @@ function BrandHeader({ restaurantName, table }: BrandHeaderProps) {
             <LockKeyhole aria-hidden="true" className="size-3.5" />
             {table.name}
           </span>
+        ) : null}
+        {onToggleChat ? (
+          <button
+            type="button"
+            aria-expanded={chatOpen}
+            className="hidden h-10 items-center gap-2 rounded-full bg-primary py-1 pr-4 pl-1 text-[13px] font-semibold text-primary-foreground hover:bg-(--primary-hover) md:inline-flex"
+            onClick={onToggleChat}
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+              <MessageCircleQuestion aria-hidden="true" className="size-4" />
+            </span>
+            Tanya kami
+          </button>
         ) : null}
       </div>
     </header>
