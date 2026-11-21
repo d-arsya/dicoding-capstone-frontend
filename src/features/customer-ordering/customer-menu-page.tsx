@@ -30,7 +30,7 @@ import {
 } from './cart'
 import type { CartLine } from './cart'
 import { ChatWidget } from './chat-widget'
-import { useChatSession } from '#/hooks/use-chat-session'
+import { useChatSession } from '#/hooks/use-chatbot'
 import { checkoutSchema } from './customer-ordering.schema'
 import type { CheckoutValues } from './customer-ordering.schema'
 import { CartDrawer } from './components/cart-drawer'

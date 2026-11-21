@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChatbotError, createChatSession } from '#/lib/api/chatbot'
-import type { ChatSession } from '#/lib/api/chatbot'
+import { useQuery } from '@tanstack/react-query'
+import {
+  ChatbotError,
+  chatbotKeys,
+  createChatSession,
+  getChatHistory,
+  streamChatMessage,
+} from '#/lib/api/chatbot'
+import type {
+  ChatEvent,
+  ChatMessageInput,
+  ChatSession,
+} from '#/lib/api/chatbot'
 
 const STORAGE_PREFIX = 'tumbass:chat:v1:'
 const RENEW_MARGIN_MS = 60_000
@@ -96,6 +107,7 @@ export function useChatSession(tableToken: string) {
   }, [getSession])
 
   return {
+    tableToken,
     availability,
     // Sesi dari kunjungan sebelumnya (tab yang sama) punya riwayat untuk dimuat.
     hadSession: stored !== null,
@@ -103,6 +115,63 @@ export function useChatSession(tableToken: string) {
     resetSession,
     markUnavailable,
   }
+}
+
+/** Riwayat percakapan sesi lama; dimuat sekali saat panel pertama dibuka. */
+export function useChatHistory(chat: ChatSessionHandle, enabled: boolean) {
+  return useQuery({
+    queryKey: chatbotKeys.history(chat.tableToken),
+    queryFn: async () => getChatHistory(await chat.getSession()),
+    enabled: enabled && chat.hadSession && chat.availability === 'ready',
+    // Riwayat hanya pelengkap: tanpa coba ulang dan tidak dimuat ulang diam-diam.
+    retry: false,
+    staleTime: Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: false,
+  })
+}
+
+/** Bagian sesi yang dibutuhkan pengiriman pesan; memudahkan uji tanpa React. */
+export type ChatSessionControls = Pick<
+  ChatSessionHandle,
+  'getSession' | 'resetSession' | 'markUnavailable'
+>
+
+/**
+ * Kirim satu pesan dan alirkan event balasannya. Urusan sesi ditangani di sini:
+ * token kedaluwarsa diperpanjang lalu pesan dikirim ulang dengan `clientMessageId`
+ * yang sama (idempoten di layanan chatbot), token tidak sah membuang sesi, dan
+ * chatbot nonaktif menyembunyikan widget. Galat selalu berupa `ChatbotError`.
+ */
+export async function sendWithSession(
+  chat: ChatSessionControls,
+  input: ChatMessageInput,
+  onEvent: (event: ChatEvent) => void,
+  stream: typeof streamChatMessage = streamChatMessage,
+  allowRenew = true,
+): Promise<void> {
+  try {
+    await stream(await chat.getSession(), input, onEvent)
+  } catch (error) {
+    const failure =
+      error instanceof ChatbotError
+        ? error
+        : new ChatbotError('NETWORK_ERROR', 'Asisten belum dapat dihubungi.', 0)
+    if (allowRenew && failure.code === 'TOKEN_EXPIRED') {
+      await chat.getSession({ renew: true }).catch(() => undefined)
+      return sendWithSession(chat, input, onEvent, stream, false)
+    }
+    if (failure.code === 'TOKEN_INVALID') chat.resetSession()
+    if (failure.code === 'CHATBOT_DISABLED') chat.markUnavailable()
+    throw failure
+  }
+}
+
+export function useSendChatMessage(chat: ChatSessionHandle) {
+  return useCallback(
+    (input: ChatMessageInput, onEvent: (event: ChatEvent) => void) =>
+      sendWithSession(chat, input, onEvent),
+    [chat],
+  )
 }
 
 function loadSession(tableToken: string): ChatSession | null {

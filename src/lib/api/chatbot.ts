@@ -73,6 +73,12 @@ export type MenuCardEvent = z.infer<typeof menuCardSchema>
 export type QuickReply = z.infer<typeof quickReplySchema>
 export type ChatHistory = z.infer<typeof historySchema>['pesan']
 
+export const chatbotKeys = {
+  all: ['chatbot'] as const,
+  history: (tableToken: string) =>
+    [...chatbotKeys.all, 'history', tableToken] as const,
+}
+
 export class ChatbotError extends Error {
   constructor(
     readonly code: string,

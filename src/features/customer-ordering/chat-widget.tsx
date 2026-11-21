@@ -14,11 +14,8 @@ import { ImageWithFallback } from '#/components/ui/image-with-fallback'
 import { InputField } from '#/components/ui/input'
 import { Drawer } from '#/components/ui/modal'
 import { cn } from '#/lib/utils'
-import {
-  ChatbotError,
-  getChatHistory,
-  streamChatMessage,
-} from '#/lib/api/chatbot'
+import { ChatbotError } from '#/lib/api/chatbot'
+import { apiErrorMessage } from '#/lib/api/errors'
 import type {
   CartOperation,
   ChatEvent,
@@ -28,7 +25,8 @@ import type {
 import type { MenuItem, PublicCatalog } from '#/lib/api/public-ordering'
 import { findMenuItem } from './cart'
 import type { CartLine } from './cart'
-import type { ChatSessionHandle } from '#/hooks/use-chat-session'
+import { useChatHistory, useSendChatMessage } from '#/hooks/use-chatbot'
+import type { ChatSessionHandle } from '#/hooks/use-chatbot'
 
 const MAX_MESSAGE_LENGTH = 500
 // Galat layanan berturut-turut sebelum widget disembunyikan (kontrak-chatbot.md 6).
@@ -105,10 +103,13 @@ export function ChatWidget({
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
-  const [historyLoaded, setHistoryLoaded] = useState(false)
+  const [historyRequested, setHistoryRequested] = useState(false)
+  const [historyShown, setHistoryShown] = useState(false)
   const linesRef = useRef(lines)
   const failuresRef = useRef(0)
   const listRef = useRef<HTMLDivElement>(null)
+  const history = useChatHistory(chat, historyRequested)
+  const sendMessage = useSendChatMessage(chat)
 
   useEffect(() => {
     linesRef.current = lines
@@ -120,34 +121,31 @@ export function ChatWidget({
 
   useEffect(() => {
     // Riwayat dimuat sekali saat panel pertama dibuka, hanya bila sesi lama ada.
-    if (!open || historyLoaded || chat.availability !== 'ready') return
-    setHistoryLoaded(true)
-    if (!chat.hadSession) return
-    void chat
-      .getSession()
-      .then(getChatHistory)
-      .then((history) =>
-        setMessages((current) => [
-          ...history.map((entry, index): ChatMessage =>
-            entry.peran === 'pengguna'
-              ? { kind: 'user', id: `riwayat-${index}`, text: entry.teks }
-              : {
-                  kind: 'assistant',
-                  id: `riwayat-${index}`,
-                  text: entry.teks,
-                  cards: entry.kartu,
-                  cartChanges: [],
-                  quickReplies: [],
-                  streaming: false,
-                },
-          ),
-          ...current,
-        ]),
-      )
-      .catch(() => {
-        // Riwayat hanya pelengkap; percakapan baru tetap bisa dimulai.
-      })
-  }, [chat, historyLoaded, open])
+    if (open && chat.availability === 'ready') setHistoryRequested(true)
+  }, [chat.availability, open])
+
+  useEffect(() => {
+    // Riwayat hanya pelengkap; bila gagal dimuat, percakapan baru tetap bisa dimulai.
+    if (historyShown || !history.data) return
+    setHistoryShown(true)
+    const entries = history.data
+    setMessages((current) => [
+      ...entries.map((entry, index): ChatMessage =>
+        entry.peran === 'pengguna'
+          ? { kind: 'user', id: `riwayat-${index}`, text: entry.teks }
+          : {
+              kind: 'assistant',
+              id: `riwayat-${index}`,
+              text: entry.teks,
+              cards: entry.kartu,
+              cartChanges: [],
+              quickReplies: [],
+              streaming: false,
+            },
+      ),
+      ...current,
+    ])
+  }, [history.data, historyShown])
 
   if (chat.availability !== 'ready') return null
 
@@ -204,7 +202,7 @@ export function ChatWidget({
     }
   }
 
-  async function send(pending: PendingMessage, allowRenew = true) {
+  async function send(pending: PendingMessage) {
     const replyId = `balasan-${pending.clientMessageId}`
     setBusy(true)
     setMessages((current) => [
@@ -235,9 +233,7 @@ export function ChatWidget({
       },
     ])
     try {
-      const session = await chat.getSession()
-      await streamChatMessage(
-        session,
+      await sendMessage(
         {
           message: pending.text,
           // Snapshot keranjang terkini; perubahan di layar tetap diterapkan belakangan.
@@ -253,15 +249,9 @@ export function ChatWidget({
         streaming: false,
       }))
     } catch (error) {
+      // useSendChatMessage sudah memperpanjang atau membuang sesi bila perlu.
       const code = error instanceof ChatbotError ? error.code : 'NETWORK_ERROR'
-      if (allowRenew && code === 'TOKEN_EXPIRED') {
-        // Perpanjang token lalu kirim ulang dengan clientMessageId yang sama.
-        await chat.getSession({ renew: true }).catch(() => undefined)
-        return send(pending, false)
-      }
-      if (code === 'TOKEN_INVALID') chat.resetSession()
       if (code === 'CHATBOT_DISABLED') {
-        chat.markUnavailable()
         onOpenChange(false)
         return
       }
@@ -274,7 +264,7 @@ export function ChatWidget({
       updateAssistant(replyId, (message) => ({
         ...message,
         streaming: false,
-        error: errorMessage(code, error),
+        error: apiErrorMessage(error, 'Pesan belum terkirim.'),
         retry:
           upstream && failuresRef.current < MAX_UPSTREAM_FAILURES
             ? pending
@@ -628,25 +618,4 @@ function describeOperations(
     }
     return `${lineName(operation.lineId)} diubah di keranjang`
   })
-}
-
-function errorMessage(code: string, error: unknown) {
-  switch (code) {
-    case 'RATE_LIMITED':
-      return 'Terlalu banyak pesan. Tunggu sebentar, ya.'
-    case 'TURN_IN_PROGRESS':
-      return 'Balasan sebelumnya masih diproses.'
-    case 'MESSAGE_TOO_LONG':
-      return `Pesan maksimal ${MAX_MESSAGE_LENGTH} karakter.`
-    case 'TOKEN_EXPIRED':
-    case 'TOKEN_INVALID':
-      return 'Sesi chat berakhir. Kirim ulang pesannya.'
-    case 'UPSTREAM_UNAVAILABLE':
-    case 'NETWORK_ERROR':
-      return 'Asisten sedang bermasalah. Anda tetap bisa memesan lewat menu.'
-    default:
-      return error instanceof ChatbotError
-        ? error.message
-        : 'Pesan belum terkirim.'
-  }
 }
