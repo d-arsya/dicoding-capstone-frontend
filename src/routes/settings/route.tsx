@@ -23,6 +23,7 @@ function SettingsLayout() {
         className="mb-4 flex gap-2 overflow-x-auto pb-1"
       >
         <SettingsLink to="/settings/restaurant">Restoran</SettingsLink>
+        <SettingsLink to="/settings/info">Info restoran</SettingsLink>
         <SettingsLink to="/settings/tax">Pajak</SettingsLink>
         {session.user.role === 'admin' ? (
           <>
@@ -42,6 +43,7 @@ function SettingsLink({
 }: {
   to:
     | '/settings/restaurant'
+    | '/settings/info'
     | '/settings/tax'
     | '/settings/products'
     | '/settings/tables'

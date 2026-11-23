@@ -3,10 +3,12 @@ import {
   cancelTaxRate,
   createTaxRate,
   getRestaurantConfig,
+  getRestaurantInfo,
   listTaxRates,
   masterDataKeys,
   removeQrisImage,
   replaceQrisImage,
+  saveRestaurantInfo,
   updateRestaurantConfig,
 } from '#/lib/api/master-data'
 
@@ -30,6 +32,29 @@ export function useUpdateRestaurantConfig(tenantId: string) {
   return useMutation({
     mutationFn: updateRestaurantConfig,
     onSuccess: invalidate,
+  })
+}
+
+export function useRestaurantInfo(tenantId: string) {
+  return useQuery({
+    queryKey: masterDataKeys.restaurantInfo(tenantId),
+    queryFn: getRestaurantInfo,
+  })
+}
+
+export function useSaveRestaurantInfo(tenantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: saveRestaurantInfo,
+    onSuccess: async (info, input) => {
+      queryClient.setQueryData(masterDataKeys.restaurantInfo(tenantId), info)
+      // "Catatan lain" tersimpan di konfigurasi restoran.
+      if (input.chatbotKnowledge !== undefined) {
+        await queryClient.invalidateQueries({
+          queryKey: masterDataKeys.restaurant(tenantId),
+        })
+      }
+    },
   })
 }
 

@@ -15,6 +15,7 @@ export interface ApiMeta {
 
 export type RestaurantConfig =
   components['schemas']['RestaurantConfigResponseDto']
+export type RestaurantInfo = components['schemas']['RestaurantInfoResponseDto']
 export type TaxRate = components['schemas']['TaxRateResponseDto']
 export type Category = components['schemas']['CategoryResponseDto']
 export type MenuItem = components['schemas']['MenuItemResponseDto']
@@ -25,6 +26,7 @@ export type MenuOptionChoice =
 export type RestaurantTable = components['schemas']['TableResponseDto']
 
 export type RestaurantConfigInput = BodyOf<operations['updateRestaurantConfig']>
+export type RestaurantInfoInput = BodyOf<operations['putRestaurantInfo']>
 export type TaxRateInput = BodyOf<operations['createTaxRate']>
 export type CategoryInput = BodyOf<operations['createCategory']>
 export type CategoryUpdateInput = BodyOf<operations['updateCategory']>
@@ -62,6 +64,8 @@ export const masterDataKeys = {
   all: (tenantId: string) => ['tenant', tenantId, 'master-data'] as const,
   restaurant: (tenantId: string) =>
     [...masterDataKeys.all(tenantId), 'restaurant'] as const,
+  restaurantInfo: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'restaurant-info'] as const,
   taxLists: (tenantId: string) =>
     [...masterDataKeys.all(tenantId), 'taxes'] as const,
   taxes: (tenantId: string, input: Pick<ListInput, 'page' | 'limit'>) =>
@@ -87,6 +91,36 @@ export async function getRestaurantConfig() {
     '/api/v1/restaurant-config',
   )
   return response.data.data
+}
+
+export async function getRestaurantInfo() {
+  const response = await apiClient.get<ApiEnvelope<RestaurantInfo>>(
+    '/api/v1/restaurant-config/info',
+  )
+  return response.data.data
+}
+
+export async function putRestaurantInfo(input: RestaurantInfoInput) {
+  const response = await apiMutation((csrf) =>
+    apiClient.put<ApiEnvelope<RestaurantInfo>>(
+      '/api/v1/restaurant-config/info',
+      input,
+      { headers: { 'X-CSRF-Token': csrf } },
+    ),
+  )
+  return response.data.data
+}
+
+/** Info terstruktur dan "catatan lain" chatbot disimpan dari satu form. */
+export async function saveRestaurantInfo(input: {
+  info: RestaurantInfoInput
+  chatbotKnowledge?: string | undefined
+}) {
+  const info = await putRestaurantInfo(input.info)
+  if (input.chatbotKnowledge !== undefined) {
+    await updateRestaurantConfig({ chatbotKnowledge: input.chatbotKnowledge })
+  }
+  return info
 }
 
 export async function updateRestaurantConfig(input: RestaurantConfigInput) {

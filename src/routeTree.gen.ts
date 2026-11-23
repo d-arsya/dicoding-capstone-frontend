@@ -31,6 +31,7 @@ import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-lo
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
 import { Route as ReceiptOrderIdRouteImport } from './routes/receipt/$orderId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsInfoRouteImport } from './routes/settings/info'
 import { Route as SettingsRestaurantRouteImport } from './routes/settings/restaurant'
 import { Route as SettingsTaxRouteImport } from './routes/settings/tax'
 import { Route as InventoryExpiryIndexRouteImport } from './routes/inventory/expiry/index'
@@ -162,6 +163,11 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const SettingsInfoRoute = SettingsInfoRouteImport.update({
+  id: '/info',
+  path: '/info',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const SettingsRestaurantRoute = SettingsRestaurantRouteImport.update({
   id: '/restaurant',
   path: '/restaurant',
@@ -288,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
+  '/settings/info': typeof SettingsInfoRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
+  '/settings/info': typeof SettingsInfoRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -373,6 +381,7 @@ export interface FileRoutesById {
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
+  '/settings/info': typeof SettingsInfoRoute
   '/settings/restaurant': typeof SettingsRestaurantRoute
   '/settings/tax': typeof SettingsTaxRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -419,6 +428,7 @@ export interface FileRouteTypes {
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/receipt/$orderId'
+    | '/settings/info'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/receipt/$orderId'
+    | '/settings/info'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/receipt/$orderId'
+    | '/settings/info'
     | '/settings/restaurant'
     | '/settings/tax'
     | '/dashboard/'
@@ -699,6 +711,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/settings/'
       preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/info': {
+      id: '/settings/info'
+      path: '/info'
+      fullPath: '/settings/info'
+      preLoaderRoute: typeof SettingsInfoRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/restaurant': {
@@ -917,6 +936,7 @@ const PlatformRouteRouteWithChildren = PlatformRouteRoute._addFileChildren(
 )
 
 interface SettingsRouteRouteChildren {
+  SettingsInfoRoute: typeof SettingsInfoRoute
   SettingsRestaurantRoute: typeof SettingsRestaurantRoute
   SettingsTaxRoute: typeof SettingsTaxRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
@@ -928,6 +948,7 @@ interface SettingsRouteRouteChildren {
 }
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsInfoRoute: SettingsInfoRoute,
   SettingsRestaurantRoute: SettingsRestaurantRoute,
   SettingsTaxRoute: SettingsTaxRoute,
   SettingsIndexRoute: SettingsIndexRoute,
