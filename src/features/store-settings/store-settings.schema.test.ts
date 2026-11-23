@@ -79,6 +79,35 @@ describe('store settings schemas', () => {
     ).toBe(false)
   })
 
+  it('validates chatbotEnabled and chatbotKnowledge length limits', () => {
+    const config = {
+      name: 'Banyu Bening',
+      city: 'Salatiga',
+      timezone: 'Asia/Jakarta',
+      qrBaseUrl: 'https://banyubening.test/menu',
+      orderExpiryMinutes: '15',
+    }
+    const parsedDefault = restaurantConfigSchema.parse(config)
+    expect(parsedDefault.chatbotEnabled).toBe(false)
+    expect(parsedDefault.chatbotKnowledge).toBe('')
+
+    const parsedCustom = restaurantConfigSchema.parse({
+      ...config,
+      chatbotEnabled: true,
+      chatbotKnowledge: 'Jam buka 10.00-22.00',
+    })
+    expect(parsedCustom.chatbotEnabled).toBe(true)
+    expect(parsedCustom.chatbotKnowledge).toBe('Jam buka 10.00-22.00')
+
+    const longKnowledge = 'a'.repeat(4001)
+    expect(
+      restaurantConfigSchema.safeParse({
+        ...config,
+        chatbotKnowledge: longKnowledge,
+      }).success,
+    ).toBe(false)
+  })
+
   it('rejects an option group whose minimum exceeds its maximum', () => {
     const result = optionGroupSchema.safeParse({
       name: 'Ukuran',

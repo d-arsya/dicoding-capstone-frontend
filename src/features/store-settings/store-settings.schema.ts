@@ -32,6 +32,11 @@ export const restaurantConfigSchema = z.object({
         .min(5, 'Batas pembayaran minimal 5 menit.')
         .max(120, 'Batas pembayaran maksimal 120 menit.'),
     ),
+  chatbotEnabled: z.boolean().default(false),
+  chatbotKnowledge: z
+    .string()
+    .max(4000, 'Informasi pengetahuan maksimal 4000 karakter.')
+    .default(''),
 })
 
 export const taxRateSchema = z.object({
