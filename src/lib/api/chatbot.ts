@@ -1,9 +1,13 @@
 import axios from 'axios'
 import { z } from 'zod'
 import { apiClient } from './client'
-import type { components } from './openapi.generated'
 
-export type ChatSession = components['schemas']['ChatSessionResponseDto']
+export type ChatSession = {
+  token: string
+  sessionId: string
+  expiresAt: string
+  chatbotUrl?: string
+}
 
 /**
  * Event SSE layanan chatbot tidak ada di OpenAPI Nest, sehingga skemanya ditulis di sini
@@ -117,15 +121,17 @@ export async function createChatSession(
   }
 }
 
-export async function getChatHistory(session: ChatSession) {
+export async function getChatHistory(tableToken: string, session: ChatSession) {
   const response = await fetch(
-    new URL('/v1/chat/history', session.chatbotUrl),
+    `/api/v1/public/tables/${encodeURIComponent(tableToken)}/chat/history`,
     {
       headers: { Authorization: `Bearer ${session.token}` },
     },
   )
   if (!response.ok) throw await responseError(response)
-  return historySchema.parse(await response.json()).pesan
+  const json = (await response.json()) as { data?: unknown }
+  const data = json.data ?? json
+  return historySchema.parse(data).pesan
 }
 
 export interface ChatMessageInput {
@@ -146,13 +152,14 @@ export interface ChatMessageInput {
  * karena butuh metode POST dan header Authorization.
  */
 export async function streamChatMessage(
+  tableToken: string,
   session: ChatSession,
   input: ChatMessageInput,
   onEvent: (event: ChatEvent) => void,
   signal?: AbortSignal,
 ) {
   const response = await fetch(
-    new URL('/v1/chat/messages', session.chatbotUrl),
+    `/api/v1/public/tables/${encodeURIComponent(tableToken)}/chat/messages`,
     {
       method: 'POST',
       headers: {

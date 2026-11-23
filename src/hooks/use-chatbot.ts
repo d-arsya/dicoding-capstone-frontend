@@ -121,7 +121,8 @@ export function useChatSession(tableToken: string) {
 export function useChatHistory(chat: ChatSessionHandle, enabled: boolean) {
   return useQuery({
     queryKey: chatbotKeys.history(chat.tableToken),
-    queryFn: async () => getChatHistory(await chat.getSession()),
+    queryFn: async () =>
+      getChatHistory(chat.tableToken, await chat.getSession()),
     enabled: enabled && chat.hadSession && chat.availability === 'ready',
     // Riwayat hanya pelengkap: tanpa coba ulang dan tidak dimuat ulang diam-diam.
     retry: false,
@@ -133,7 +134,7 @@ export function useChatHistory(chat: ChatSessionHandle, enabled: boolean) {
 /** Bagian sesi yang dibutuhkan pengiriman pesan; memudahkan uji tanpa React. */
 export type ChatSessionControls = Pick<
   ChatSessionHandle,
-  'getSession' | 'resetSession' | 'markUnavailable'
+  'tableToken' | 'getSession' | 'resetSession' | 'markUnavailable'
 >
 
 /**
@@ -150,7 +151,7 @@ export async function sendWithSession(
   allowRenew = true,
 ): Promise<void> {
   try {
-    await stream(await chat.getSession(), input, onEvent)
+    await stream(chat.tableToken, await chat.getSession(), input, onEvent)
   } catch (error) {
     const failure =
       error instanceof ChatbotError
@@ -182,8 +183,7 @@ function loadSession(tableToken: string): ChatSession | null {
     const valid =
       typeof session.token === 'string' &&
       typeof session.sessionId === 'string' &&
-      typeof session.expiresAt === 'string' &&
-      typeof session.chatbotUrl === 'string'
+      typeof session.expiresAt === 'string'
     return valid ? (session as ChatSession) : null
   } catch {
     return null

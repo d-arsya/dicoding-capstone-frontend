@@ -8,12 +8,12 @@ const session: ChatSession = {
   token: 'token',
   sessionId: 'session',
   expiresAt: '2026-11-21T12:00:00.000Z',
-  chatbotUrl: 'http://localhost:8000',
 }
 const input = { message: 'halo', cart: [], clientMessageId: 'message-1' }
 
 function controls() {
   return {
+    tableToken: 'table-token-123',
     getSession: vi.fn().mockResolvedValue(session),
     resetSession: vi.fn(),
     markUnavailable: vi.fn(),
@@ -32,7 +32,9 @@ describe('sendWithSession', () => {
 
     expect(chat.getSession).toHaveBeenCalledWith({ renew: true })
     expect(stream).toHaveBeenCalledTimes(2)
-    expect(stream.mock.calls[1]?.[1]).toBe(input)
+    expect(stream.mock.calls[1]?.[0]).toBe('table-token-123')
+    expect(stream.mock.calls[1]?.[1]).toBe(session)
+    expect(stream.mock.calls[1]?.[2]).toBe(input)
   })
 
   it('does not renew twice for the same message', async () => {
