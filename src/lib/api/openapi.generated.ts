@@ -86,6 +86,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/assistant-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get AI assistant usage across tenants (UTC days, 30 days max) */
+        get: operations["getPlatformAssistantUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/assistant-usage/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get AI assistant usage for one tenant (audited, aggregates only) */
+        get: operations["getPlatformAssistantTenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tenants/summary": {
         parameters: {
             query?: never;
@@ -299,59 +333,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff": {
+    "/api/v1/reports/overview": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List staff accounts in the actor scope */
-        get: operations["StaffController_list"];
-        put?: never;
-        /** Create an Admin or Cashier account in the actor scope */
-        post: operations["StaffController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
+        /** Get tenant Owner reporting overview */
+        get: operations["getReportingOverview"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Update staff identity or status */
-        patch: operations["StaffController_update"];
+        patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/{id}/reset-password": {
+    "/api/v1/reports/shifts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List closed tenant cashier shifts */
+        get: operations["listReportingShifts"];
         put?: never;
-        /** Reset a managed staff password */
-        post: operations["StaffController_resetPassword"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/{id}/reset-pin": {
+    "/api/v1/reports/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get AI ordering assistant usage for the last 30 days at most */
+        get: operations["getReportingAssistant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{tableToken}/chat-sessions": {
         parameters: {
             query?: never;
             header?: never;
@@ -360,8 +393,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reset a managed staff PIN */
-        post: operations["StaffController_resetPin"];
+        /** Issue or renew a chatbot session token for a table */
+        post: operations["createChatSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{tableToken}/chat/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get chat conversation history for this table session */
+        get: operations["getChatHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{tableToken}/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a message and stream the chatbot response via SSE */
+        post: operations["streamChatMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/internal/chatbot/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get menu, tenant info, and best sellers for a chat session */
+        get: operations["getChatbotContext"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -975,6 +1059,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List staff accounts in the actor scope */
+        get: operations["StaffController_list"];
+        put?: never;
+        /** Create an Admin or Cashier account in the actor scope */
+        post: operations["StaffController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update staff identity or status */
+        patch: operations["StaffController_update"];
+        trace?: never;
+    };
+    "/api/v1/staff/{id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset a managed staff password */
+        post: operations["StaffController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{id}/reset-pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset a managed staff PIN */
+        post: operations["StaffController_resetPin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tables": {
         parameters: {
             query?: never;
@@ -1384,108 +1537,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/public/tables/{tableToken}/chat-sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Issue or renew a chatbot session token for a table */
-        post: operations["createChatSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/public/tables/{tableToken}/chat/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get chat conversation history for this table session */
-        get: operations["getChatHistory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/public/tables/{tableToken}/chat/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a message and stream the chatbot response via SSE */
-        post: operations["streamChatMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/internal/chatbot/context": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get menu, tenant info, and best sellers for a chat session */
-        get: operations["getChatbotContext"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get tenant Owner reporting overview */
-        get: operations["getReportingOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/shifts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List closed tenant cashier shifts */
-        get: operations["listReportingShifts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1574,6 +1625,145 @@ export interface components {
             /** @example true */
             removed: boolean;
         };
+        AssistantReportPeriodDto: {
+            /** @example 2026-11-17 */
+            from: string;
+            /** @example 2026-11-23 */
+            to: string;
+            /** @example Asia/Jakarta */
+            timezone: string;
+        };
+        PlatformAssistantTotalsDto: {
+            /** @description Sesi dengan minimal satu pesan pelanggan */
+            conversations: number;
+            /** @description Pesan pelanggan */
+            messages: number;
+            quickReplyMessages: number;
+            /** @description Item yang ditambahkan asisten ke keranjang */
+            itemsAdded: number;
+            failedTurns: number;
+            abortedTurns: number;
+            firstTextP50Ms: number | null;
+            firstTextP95Ms: number | null;
+            turnP95Ms: number | null;
+            tokensIn: number;
+            tokensOut: number;
+            /** @description Estimasi biaya LLM dalam USD */
+            costUsd: number;
+            /** @description Sesi chat yang berakhir dengan pesanan */
+            sessionsWithOrder: number;
+            /** @description Basis poin */
+            conversionBps: number | null;
+            /** @description Basis poin */
+            failureBps: number | null;
+            tenants: number;
+            tenantsWithChatbot: number;
+        };
+        PlatformAssistantPreviousDto: {
+            /** @example 2026-11-10 */
+            from: string;
+            /** @example 2026-11-16 */
+            to: string;
+            conversations: number;
+            messages: number;
+            itemsAdded: number;
+            sessionsWithOrder: number;
+            conversionBps: number | null;
+            costUsd: number;
+            failureBps: number | null;
+        };
+        AssistantReportDayDto: {
+            /** @example 2026-11-23 */
+            date: string;
+            conversations: number;
+            messages: number;
+            itemsAdded: number;
+            costUsd: number;
+            sessionsWithOrder: number;
+        };
+        PlatformAssistantTenantDto: {
+            /** @description Sesi dengan minimal satu pesan pelanggan */
+            conversations: number;
+            /** @description Pesan pelanggan */
+            messages: number;
+            quickReplyMessages: number;
+            /** @description Item yang ditambahkan asisten ke keranjang */
+            itemsAdded: number;
+            failedTurns: number;
+            abortedTurns: number;
+            firstTextP50Ms: number | null;
+            firstTextP95Ms: number | null;
+            turnP95Ms: number | null;
+            tokensIn: number;
+            tokensOut: number;
+            /** @description Estimasi biaya LLM dalam USD */
+            costUsd: number;
+            /** @description Sesi chat yang berakhir dengan pesanan */
+            sessionsWithOrder: number;
+            /** @description Basis poin */
+            conversionBps: number | null;
+            /** @description Basis poin */
+            failureBps: number | null;
+            /** Format: uuid */
+            tenantId: string;
+            name: string;
+            slug: string;
+            chatbotEnabled: boolean;
+        };
+        PlatformAssistantUsageResponseDto: {
+            period: components["schemas"]["AssistantReportPeriodDto"];
+            /** @example 30 */
+            retentionDays: number;
+            totals: components["schemas"]["PlatformAssistantTotalsDto"];
+            /** @description Periode sebelumnya dengan panjang sama; null bila datanya sudah terhapus */
+            previous: components["schemas"]["PlatformAssistantPreviousDto"] | null;
+            /** @description Hari UTC */
+            daily: components["schemas"]["AssistantReportDayDto"][];
+            /** @description Pesan per jam UTC (24 nilai) */
+            hourly: number[];
+            tenants: components["schemas"]["PlatformAssistantTenantDto"][];
+        };
+        AssistantReportTotalsDto: {
+            /** @description Sesi dengan minimal satu pesan pelanggan */
+            conversations: number;
+            /** @description Pesan pelanggan */
+            messages: number;
+            quickReplyMessages: number;
+            /** @description Item yang ditambahkan asisten ke keranjang */
+            itemsAdded: number;
+            failedTurns: number;
+            abortedTurns: number;
+            firstTextP50Ms: number | null;
+            firstTextP95Ms: number | null;
+            turnP95Ms: number | null;
+            tokensIn: number;
+            tokensOut: number;
+            /** @description Estimasi biaya LLM dalam USD */
+            costUsd: number;
+            /** @description Sesi chat yang berakhir dengan pesanan */
+            sessionsWithOrder: number;
+            /** @description Basis poin */
+            conversionBps: number | null;
+            /** @description Basis poin */
+            failureBps: number | null;
+        };
+        PlatformAssistantTenantRefDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+        };
+        PlatformAssistantTenantResponseDto: {
+            period: components["schemas"]["AssistantReportPeriodDto"];
+            /** @example 30 */
+            retentionDays: number;
+            chatbotEnabled: boolean;
+            totals: components["schemas"]["AssistantReportTotalsDto"];
+            daily: components["schemas"]["AssistantReportDayDto"][];
+            /** @description Pesan pelanggan per jam lokal (24 nilai) */
+            hourly: number[];
+            tenant: components["schemas"]["PlatformAssistantTenantRefDto"];
+        };
         PlatformTenantSummaryResponseDto: {
             total: number;
             active: number;
@@ -1630,24 +1820,300 @@ export interface components {
             /** @example true */
             revoked: boolean;
         };
-        StaffResponseDto: {
+        ReportingPeriodDto: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @example Asia/Jakarta */
+            timezone: string;
+            /** Format: date-time */
+            generatedAt: string;
+        };
+        ReportingPaymentBreakdownDto: {
+            /** @enum {string} */
+            method: "cash" | "qris";
+            orderCount: number;
+            amount: number;
+        };
+        ReportingDailySaleDto: {
+            /** Format: date */
+            date: string;
+            paidOrderCount: number;
+            salesBeforeTax: number;
+        };
+        ReportingTaxRateDto: {
+            rateBps: number;
+            orderCount: number;
+            subtotal: number;
+            taxAmount: number;
+        };
+        ReportingHppDto: {
+            completeOrderCount: number;
+            incompleteOrderCount: number;
+            coveredSalesBeforeTax: number;
+            actualHpp: number;
+            estimatedGrossProfit: number;
+            orderCoverageBps: number;
+            salesCoverageBps: number;
+        };
+        ReportingFinanceDto: {
+            paidOrderCount: number;
+            salesBeforeTax: number;
+            taxCollected: number;
+            totalCollected: number;
+            paymentBreakdown: components["schemas"]["ReportingPaymentBreakdownDto"][];
+            dailySales: components["schemas"]["ReportingDailySaleDto"][];
+            taxRecap: components["schemas"]["ReportingTaxRateDto"][];
+            hpp: components["schemas"]["ReportingHppDto"];
+        };
+        ReportingTopItemDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            menuName: string;
+            quantity: number;
+            salesBeforeTax: number;
+        };
+        ReportingShiftSummaryDto: {
+            closedCount: number;
+            cashSales: number;
+            qrisSales: number;
+            transactionCount: number;
+            totalVariance: number;
+        };
+        ReportingPurchaseSummaryDto: {
+            receivedCount: number;
+            totalCost: number;
+        };
+        ReportingOpnameSummaryDto: {
+            postedCount: number;
+            gainCost: number;
+            lossCost: number;
+            netCostDelta: number;
+        };
+        ReportingCriticalIngredientDto: {
             /** Format: uuid */
             id: string;
-            /** Format: email */
-            email: string;
-            displayName: string;
+            name: string;
             /** @enum {string} */
-            role: "owner" | "admin" | "cashier";
+            baseUnit: "gram" | "milliliter" | "piece";
+            validQuantity: number;
+            lowStockThreshold: number;
             /** @enum {string} */
-            status: "active" | "disabled";
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
+            status: "out_of_stock" | "low_stock";
         };
-        StaffActionResponseDto: {
-            /** @example true */
-            reset: boolean;
+        ReportingExpiryBatchDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            baseUnit: string;
+            /** Format: date */
+            expiresOn: string;
+            remainingQuantity: number;
+            remainingCost: number;
+        };
+        ReportingExpirySummaryDto: {
+            batchCount: number;
+            ingredientCount: number;
+            remainingCost: number;
+            batches: components["schemas"]["ReportingExpiryBatchDto"][];
+        };
+        ReportingInventoryDto: {
+            /** Format: date-time */
+            asOf: string;
+            criticalCount: number;
+            criticalIngredients: components["schemas"]["ReportingCriticalIngredientDto"][];
+            expired: components["schemas"]["ReportingExpirySummaryDto"];
+            expiringSoon: components["schemas"]["ReportingExpirySummaryDto"];
+        };
+        ReportingOverviewResponseDto: {
+            period: components["schemas"]["ReportingPeriodDto"];
+            finance: components["schemas"]["ReportingFinanceDto"];
+            topItems: components["schemas"]["ReportingTopItemDto"][];
+            shifts: components["schemas"]["ReportingShiftSummaryDto"];
+            purchases: components["schemas"]["ReportingPurchaseSummaryDto"];
+            stockOpname: components["schemas"]["ReportingOpnameSummaryDto"];
+            inventory: components["schemas"]["ReportingInventoryDto"];
+        };
+        ReportingShiftActorDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        ReportingShiftDto: {
+            /** Format: uuid */
+            id: string;
+            openedBy: components["schemas"]["ReportingShiftActorDto"];
+            closedBy: components["schemas"]["ReportingShiftActorDto"];
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: string;
+            openingCash: number;
+            cashSales: number;
+            qrisSales: number;
+            totalSales: number;
+            transactionCount: number;
+            expectedCash: number;
+            countedCash: number;
+            variance: number;
+        };
+        ReportingAssistantResponseDto: {
+            period: components["schemas"]["AssistantReportPeriodDto"];
+            /** @example 30 */
+            retentionDays: number;
+            chatbotEnabled: boolean;
+            totals: components["schemas"]["AssistantReportTotalsDto"];
+            daily: components["schemas"]["AssistantReportDayDto"][];
+            /** @description Pesan pelanggan per jam lokal (24 nilai) */
+            hourly: number[];
+        };
+        ChatSessionResponseDto: {
+            /** @description JWT ES256 untuk layanan chatbot */
+            token: string;
+            /** Format: uuid */
+            sessionId: string;
+            expiresAt: string;
+        };
+        ChatHistoryMessageDto: {
+            /** @enum {string} */
+            peran: "pengguna" | "asisten";
+            teks: string;
+            kartu: {
+                judul?: string;
+                menuItemIds?: string[];
+            }[];
+        };
+        ChatHistoryResponseDto: {
+            pesan: components["schemas"]["ChatHistoryMessageDto"][];
+        };
+        OpeningSessionDto: {
+            /** @example 10:00 */
+            open: string;
+            /**
+             * @description Lebih kecil dari open berarti lewat tengah malam
+             * @example 22:00
+             */
+            close: string;
+        };
+        WeeklyHoursDto: {
+            mon?: components["schemas"]["OpeningSessionDto"][];
+            tue?: components["schemas"]["OpeningSessionDto"][];
+            wed?: components["schemas"]["OpeningSessionDto"][];
+            thu?: components["schemas"]["OpeningSessionDto"][];
+            fri?: components["schemas"]["OpeningSessionDto"][];
+            sat?: components["schemas"]["OpeningSessionDto"][];
+            sun?: components["schemas"]["OpeningSessionDto"][];
+        };
+        ClosureDto: {
+            /** @example 2026-12-25 */
+            date: string;
+            /** @example Natal */
+            note: string;
+        };
+        ChatbotWifiDto: {
+            ssid: string;
+            /** @description null bila password disembunyikan pemilik */
+            password: string | null;
+            passwordHidden: boolean;
+        };
+        ChatbotReservationDto: {
+            accepted: boolean | null;
+            contact: string | null;
+            note: string;
+        };
+        ChatbotPoliciesDto: {
+            /** @enum {string} */
+            halal: "yes" | "no" | "unknown";
+            takeaway: boolean | null;
+            outsideFood: boolean | null;
+            note: string;
+        };
+        ChatbotRestaurantInfoDto: {
+            weeklyHours: components["schemas"]["WeeklyHoursDto"];
+            /** @description Libur khusus 30 hari ke depan */
+            upcomingClosures: components["schemas"]["ClosureDto"][];
+            wifi: components["schemas"]["ChatbotWifiDto"] | null;
+            reservation: components["schemas"]["ChatbotReservationDto"];
+            policies: components["schemas"]["ChatbotPoliciesDto"];
+            facilities: ("parking" | "prayer_room" | "smoking_area" | "air_conditioning" | "power_outlets" | "toilet" | "kids_area" | "wheelchair_access")[];
+            facilityNote: string;
+        };
+        ChatbotOpeningStatusDto: {
+            /** @description false bila jam buka belum diisi */
+            configured: boolean;
+            isOpen: boolean | null;
+            /** @example 2026-11-23T18:30:00+07:00 */
+            localNow: string;
+            closesAt: string | null;
+            nextOpenAt: string | null;
+            /** @enum {string|null} */
+            reason: "closure" | "outside_hours" | null;
+            closureNote: string | null;
+        };
+        ChatbotTenantDto: {
+            name: string;
+            city: string;
+            timezone: string;
+            paymentMethods: {
+                /** @enum {string} */
+                method?: "cash" | "qris";
+                enabled?: boolean;
+            }[];
+            priceIncludesTax: boolean;
+            /** @example 1100 */
+            taxRateBps: number;
+            /** @description Catatan lain dari pemilik (teks bebas) */
+            knowledge: string;
+            info: components["schemas"]["ChatbotRestaurantInfoDto"];
+            openingStatus: components["schemas"]["ChatbotOpeningStatusDto"];
+        };
+        ChatbotTableDto: {
+            /** @example M01 */
+            code: string;
+            /** @example Meja 01 */
+            name: string;
+        };
+        ChatbotOptionChoiceDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @example 2000 */
+            priceDelta: number;
+        };
+        ChatbotOptionGroupDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            minSelections: number;
+            maxSelections: number;
+            choices: components["schemas"]["ChatbotOptionChoiceDto"][];
+        };
+        ChatbotMenuItemDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            /** @example 25000 */
+            price: number;
+            effectiveAvailable: boolean;
+            optionGroups: components["schemas"]["ChatbotOptionGroupDto"][];
+        };
+        ChatbotCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            items: components["schemas"]["ChatbotMenuItemDto"][];
+        };
+        ChatbotContextResponseDto: {
+            generatedAt: string;
+            tenant: components["schemas"]["ChatbotTenantDto"];
+            table: components["schemas"]["ChatbotTableDto"];
+            categories: components["schemas"]["ChatbotCategoryDto"][];
+            /** @description Id menu terlaris 30 hari yang tersedia; kosong bila data belum cukup */
+            bestSellers: string[];
         };
         QrisInstructionResponseDto: {
             /** Format: uri */
@@ -1685,30 +2151,6 @@ export interface components {
             activeTaxRate: components["schemas"]["TaxRateResponseDto"] | null;
             createdAt: string;
             updatedAt: string;
-        };
-        OpeningSessionDto: {
-            /** @example 10:00 */
-            open: string;
-            /**
-             * @description Lebih kecil dari open berarti lewat tengah malam
-             * @example 22:00
-             */
-            close: string;
-        };
-        WeeklyHoursDto: {
-            mon?: components["schemas"]["OpeningSessionDto"][];
-            tue?: components["schemas"]["OpeningSessionDto"][];
-            wed?: components["schemas"]["OpeningSessionDto"][];
-            thu?: components["schemas"]["OpeningSessionDto"][];
-            fri?: components["schemas"]["OpeningSessionDto"][];
-            sat?: components["schemas"]["OpeningSessionDto"][];
-            sun?: components["schemas"]["OpeningSessionDto"][];
-        };
-        ClosureDto: {
-            /** @example 2026-12-25 */
-            date: string;
-            /** @example Natal */
-            note: string;
         };
         RestaurantInfoResponseDto: {
             weeklyHours: components["schemas"]["WeeklyHoursDto"];
@@ -1991,6 +2433,25 @@ export interface components {
             components: components["schemas"]["RecipeComponentResponseDto"][];
             optionAdjustments: components["schemas"]["RecipeAdjustmentResponseDto"][];
             inventoryTracked: boolean;
+        };
+        StaffResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+            displayName: string;
+            /** @enum {string} */
+            role: "owner" | "admin" | "cashier";
+            /** @enum {string} */
+            status: "active" | "disabled";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StaffActionResponseDto: {
+            /** @example true */
+            reset: boolean;
         };
         TableResponseDto: {
             /** Format: uuid */
@@ -2292,267 +2753,6 @@ export interface components {
         CurrentCashierShiftResponseDto: {
             shift: components["schemas"]["CashierShiftResponseDto"] | null;
         };
-        ChatSessionResponseDto: {
-            /** @description JWT ES256 untuk layanan chatbot */
-            token: string;
-            /** Format: uuid */
-            sessionId: string;
-            expiresAt: string;
-        };
-        ChatHistoryMessageDto: {
-            /** @enum {string} */
-            peran: "pengguna" | "asisten";
-            teks: string;
-            kartu: {
-                judul?: string;
-                menuItemIds?: string[];
-            }[];
-        };
-        ChatHistoryResponseDto: {
-            pesan: components["schemas"]["ChatHistoryMessageDto"][];
-        };
-        ChatbotWifiDto: {
-            ssid: string;
-            /** @description null bila password disembunyikan pemilik */
-            password: string | null;
-            passwordHidden: boolean;
-        };
-        ChatbotReservationDto: {
-            accepted: boolean | null;
-            contact: string | null;
-            note: string;
-        };
-        ChatbotPoliciesDto: {
-            /** @enum {string} */
-            halal: "yes" | "no" | "unknown";
-            takeaway: boolean | null;
-            outsideFood: boolean | null;
-            note: string;
-        };
-        ChatbotRestaurantInfoDto: {
-            weeklyHours: components["schemas"]["WeeklyHoursDto"];
-            /** @description Libur khusus 30 hari ke depan */
-            upcomingClosures: components["schemas"]["ClosureDto"][];
-            wifi: components["schemas"]["ChatbotWifiDto"] | null;
-            reservation: components["schemas"]["ChatbotReservationDto"];
-            policies: components["schemas"]["ChatbotPoliciesDto"];
-            facilities: ("parking" | "prayer_room" | "smoking_area" | "air_conditioning" | "power_outlets" | "toilet" | "kids_area" | "wheelchair_access")[];
-            facilityNote: string;
-        };
-        ChatbotOpeningStatusDto: {
-            /** @description false bila jam buka belum diisi */
-            configured: boolean;
-            isOpen: boolean | null;
-            /** @example 2026-11-23T18:30:00+07:00 */
-            localNow: string;
-            closesAt: string | null;
-            nextOpenAt: string | null;
-            /** @enum {string|null} */
-            reason: "closure" | "outside_hours" | null;
-            closureNote: string | null;
-        };
-        ChatbotTenantDto: {
-            name: string;
-            city: string;
-            timezone: string;
-            paymentMethods: {
-                /** @enum {string} */
-                method?: "cash" | "qris";
-                enabled?: boolean;
-            }[];
-            priceIncludesTax: boolean;
-            /** @example 1100 */
-            taxRateBps: number;
-            /** @description Catatan lain dari pemilik (teks bebas) */
-            knowledge: string;
-            info: components["schemas"]["ChatbotRestaurantInfoDto"];
-            openingStatus: components["schemas"]["ChatbotOpeningStatusDto"];
-        };
-        ChatbotTableDto: {
-            /** @example M01 */
-            code: string;
-            /** @example Meja 01 */
-            name: string;
-        };
-        ChatbotOptionChoiceDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** @example 2000 */
-            priceDelta: number;
-        };
-        ChatbotOptionGroupDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            minSelections: number;
-            maxSelections: number;
-            choices: components["schemas"]["ChatbotOptionChoiceDto"][];
-        };
-        ChatbotMenuItemDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            description: string | null;
-            /** @example 25000 */
-            price: number;
-            effectiveAvailable: boolean;
-            optionGroups: components["schemas"]["ChatbotOptionGroupDto"][];
-        };
-        ChatbotCategoryDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            items: components["schemas"]["ChatbotMenuItemDto"][];
-        };
-        ChatbotContextResponseDto: {
-            generatedAt: string;
-            tenant: components["schemas"]["ChatbotTenantDto"];
-            table: components["schemas"]["ChatbotTableDto"];
-            categories: components["schemas"]["ChatbotCategoryDto"][];
-            /** @description Id menu terlaris 30 hari yang tersedia; kosong bila data belum cukup */
-            bestSellers: string[];
-        };
-        ReportingPeriodDto: {
-            /** Format: date */
-            from: string;
-            /** Format: date */
-            to: string;
-            /** @example Asia/Jakarta */
-            timezone: string;
-            /** Format: date-time */
-            generatedAt: string;
-        };
-        ReportingPaymentBreakdownDto: {
-            /** @enum {string} */
-            method: "cash" | "qris";
-            orderCount: number;
-            amount: number;
-        };
-        ReportingDailySaleDto: {
-            /** Format: date */
-            date: string;
-            paidOrderCount: number;
-            salesBeforeTax: number;
-        };
-        ReportingTaxRateDto: {
-            rateBps: number;
-            orderCount: number;
-            subtotal: number;
-            taxAmount: number;
-        };
-        ReportingHppDto: {
-            completeOrderCount: number;
-            incompleteOrderCount: number;
-            coveredSalesBeforeTax: number;
-            actualHpp: number;
-            estimatedGrossProfit: number;
-            orderCoverageBps: number;
-            salesCoverageBps: number;
-        };
-        ReportingFinanceDto: {
-            paidOrderCount: number;
-            salesBeforeTax: number;
-            taxCollected: number;
-            totalCollected: number;
-            paymentBreakdown: components["schemas"]["ReportingPaymentBreakdownDto"][];
-            dailySales: components["schemas"]["ReportingDailySaleDto"][];
-            taxRecap: components["schemas"]["ReportingTaxRateDto"][];
-            hpp: components["schemas"]["ReportingHppDto"];
-        };
-        ReportingTopItemDto: {
-            /** Format: uuid */
-            menuItemId: string;
-            menuName: string;
-            quantity: number;
-            salesBeforeTax: number;
-        };
-        ReportingShiftSummaryDto: {
-            closedCount: number;
-            cashSales: number;
-            qrisSales: number;
-            transactionCount: number;
-            totalVariance: number;
-        };
-        ReportingPurchaseSummaryDto: {
-            receivedCount: number;
-            totalCost: number;
-        };
-        ReportingOpnameSummaryDto: {
-            postedCount: number;
-            gainCost: number;
-            lossCost: number;
-            netCostDelta: number;
-        };
-        ReportingCriticalIngredientDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** @enum {string} */
-            baseUnit: "gram" | "milliliter" | "piece";
-            validQuantity: number;
-            lowStockThreshold: number;
-            /** @enum {string} */
-            status: "out_of_stock" | "low_stock";
-        };
-        ReportingExpiryBatchDto: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            ingredientId: string;
-            ingredientName: string;
-            baseUnit: string;
-            /** Format: date */
-            expiresOn: string;
-            remainingQuantity: number;
-            remainingCost: number;
-        };
-        ReportingExpirySummaryDto: {
-            batchCount: number;
-            ingredientCount: number;
-            remainingCost: number;
-            batches: components["schemas"]["ReportingExpiryBatchDto"][];
-        };
-        ReportingInventoryDto: {
-            /** Format: date-time */
-            asOf: string;
-            criticalCount: number;
-            criticalIngredients: components["schemas"]["ReportingCriticalIngredientDto"][];
-            expired: components["schemas"]["ReportingExpirySummaryDto"];
-            expiringSoon: components["schemas"]["ReportingExpirySummaryDto"];
-        };
-        ReportingOverviewResponseDto: {
-            period: components["schemas"]["ReportingPeriodDto"];
-            finance: components["schemas"]["ReportingFinanceDto"];
-            topItems: components["schemas"]["ReportingTopItemDto"][];
-            shifts: components["schemas"]["ReportingShiftSummaryDto"];
-            purchases: components["schemas"]["ReportingPurchaseSummaryDto"];
-            stockOpname: components["schemas"]["ReportingOpnameSummaryDto"];
-            inventory: components["schemas"]["ReportingInventoryDto"];
-        };
-        ReportingShiftActorDto: {
-            /** Format: uuid */
-            id: string;
-            displayName: string;
-        };
-        ReportingShiftDto: {
-            /** Format: uuid */
-            id: string;
-            openedBy: components["schemas"]["ReportingShiftActorDto"];
-            closedBy: components["schemas"]["ReportingShiftActorDto"];
-            /** Format: date-time */
-            openedAt: string;
-            /** Format: date-time */
-            closedAt: string;
-            openingCash: number;
-            cashSales: number;
-            qrisSales: number;
-            totalSales: number;
-            transactionCount: number;
-            expectedCash: number;
-            countedCash: number;
-            variance: number;
-        };
         IntegrationHealthDto: {
             /**
              * @example up
@@ -2765,6 +2965,78 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["PlatformTenantResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPlatformAssistantUsage: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformAssistantUsageResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPlatformAssistantTenant: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformAssistantTenantResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -3268,9 +3540,46 @@ export interface operations {
             };
         };
     };
-    StaffController_list: {
+    getReportingOverview: {
         parameters: {
             query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReportingOverviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listReportingShifts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
                 page?: number;
                 limit?: number;
             };
@@ -3291,7 +3600,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["StaffResponseDto"][];
+                        data: components["schemas"]["ReportingShiftDto"][];
                         meta: components["schemas"]["ApiMetaDto"];
                         /** @example null */
                         error: ({
@@ -3302,70 +3611,17 @@ export interface operations {
             };
         };
     };
-    StaffController_create: {
+    getReportingAssistant: {
         parameters: {
-            query?: never;
+            query?: {
+                from?: string;
+                to?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: email */
-                    email: string;
-                    displayName: string;
-                    /** @enum {string} */
-                    role: "admin" | "cashier";
-                    password: string;
-                    pin: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["StaffResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    StaffController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: email */
-                    email?: string;
-                    displayName?: string;
-                    /** @enum {string} */
-                    status?: "active" | "disabled";
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -3378,7 +3634,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["StaffResponseDto"];
+                        data: components["schemas"]["ReportingAssistantResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -3390,19 +3646,19 @@ export interface operations {
             };
         };
     };
-    StaffController_resetPassword: {
+    createChatSession: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                tableToken: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    password: string;
+                    previousToken?: string;
                 };
             };
         };
@@ -3418,7 +3674,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["StaffActionResponseDto"];
+                        data: components["schemas"]["ChatSessionResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -3430,24 +3686,18 @@ export interface operations {
             };
         };
     };
-    StaffController_resetPin: {
+    getChatHistory: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                tableToken: string;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    pin: string;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3458,7 +3708,77 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["StaffActionResponseDto"];
+                        data: components["schemas"]["ChatHistoryResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    streamChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                    /** @default [] */
+                    cart?: {
+                        id: string;
+                        menuItemId: string;
+                        optionChoiceIds: string[];
+                        note: string;
+                        quantity: number;
+                    }[];
+                    quickReplyId?: string;
+                    /** Format: uuid */
+                    clientMessageId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getChatbotContext: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Service-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ChatbotContextResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -5401,6 +5721,208 @@ export interface operations {
             };
         };
     };
+    StaffController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    StaffController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    displayName: string;
+                    /** @enum {string} */
+                    role: "admin" | "cashier";
+                    password: string;
+                    pin: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    StaffController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email?: string;
+                    displayName?: string;
+                    /** @enum {string} */
+                    status?: "active" | "disabled";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    StaffController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffActionResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    StaffController_resetPin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pin: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["StaffActionResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     listTables: {
         parameters: {
             query?: {
@@ -6385,221 +6907,6 @@ export interface operations {
                         data: components["schemas"]["CashierShiftResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    createChatSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tableToken: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    previousToken?: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["ChatSessionResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    getChatHistory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tableToken: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["ChatHistoryResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    streamChatMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tableToken: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    message: string;
-                    /** @default [] */
-                    cart?: {
-                        id: string;
-                        menuItemId: string;
-                        optionChoiceIds: string[];
-                        note: string;
-                        quantity: number;
-                    }[];
-                    quickReplyId?: string;
-                    /** Format: uuid */
-                    clientMessageId: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getChatbotContext: {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Service-Token": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["ChatbotContextResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    getReportingOverview: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["ReportingOverviewResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    listReportingShifts: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["ReportingShiftDto"][];
-                        meta: components["schemas"]["ApiMetaDto"];
                         /** @example null */
                         error: ({
                             [key: string]: unknown;

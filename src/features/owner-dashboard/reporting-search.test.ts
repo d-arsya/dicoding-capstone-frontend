@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { percent, seconds, usd } from './reporting-format'
 import {
   reportSearchSchema,
+  resolveAssistantRange,
   resolveReportRange,
   shiftReportSearchSchema,
 } from './reporting-search'
@@ -48,5 +50,39 @@ describe('resolveReportRange', () => {
     expect(custom('2026-11-01', '2026-11-18')).toEqual({
       input: { from: '2026-11-01', to: '2026-11-18' },
     })
+  })
+})
+
+describe('assistant report range', () => {
+  it('allows presets up to 30 days and rejects data older than retention', () => {
+    vi.useFakeTimers({ now: new Date('2026-11-23T05:00:00Z') })
+    const tz = 'Asia/Jakarta'
+
+    expect(resolveAssistantRange({ period: '30d' }, tz)).toEqual({
+      input: { from: '2026-10-25', to: '2026-11-23' },
+    })
+    expect(
+      resolveAssistantRange(
+        { period: 'custom', from: '2026-10-24', to: '2026-10-30' },
+        tz,
+      ).error,
+    ).toContain('2026-10-25')
+    expect(
+      resolveAssistantRange(
+        { period: 'custom', from: '2026-11-20', to: '2026-11-19' },
+        tz,
+      ).error,
+    ).toBe('Tanggal mulai tidak boleh setelah tanggal selesai.')
+  })
+})
+
+describe('assistant number formats', () => {
+  it('formats durations, ratios, and small LLM costs', () => {
+    expect(seconds(2400)).toBe('2,4 dtk')
+    expect(seconds(null)).toBe('–')
+    expect(percent(7500)).toBe('75%')
+    expect(percent(null)).toBe('–')
+    expect(usd.format(0.0035)).toBe('$0.0035')
+    expect(usd.format(1.5)).toBe('$1.50')
   })
 })

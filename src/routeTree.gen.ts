@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as CashierRouteImport } from './routes/cashier'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
@@ -27,6 +28,7 @@ import { Route as MenuTableTokenRouteImport } from './routes/menu/$tableToken'
 import { Route as OrdersOrderTokenRouteImport } from './routes/orders/$orderToken'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
+import { Route as PlatformAssistantRouteImport } from './routes/platform/assistant'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
 import { Route as ReceiptOrderIdRouteImport } from './routes/receipt/$orderId'
@@ -46,6 +48,7 @@ import { Route as InventoryStockOpnameIndexRouteImport } from './routes/inventor
 import { Route as InventoryStockOpnameOpnameIdRouteImport } from './routes/inventory/stock-opname/$opnameId'
 import { Route as InventoryWarehouseIndexRouteImport } from './routes/inventory/warehouse/index'
 import { Route as InventoryWarehouseIngredientIdRouteImport } from './routes/inventory/warehouse/$ingredientId'
+import { Route as PlatformAssistantTenantIdRouteImport } from './routes/platform/assistant_.$tenantId'
 import { Route as PlatformTenantsTenantIdRouteImport } from './routes/platform/tenants_.$tenantId'
 import { Route as SettingsProductsIndexRouteImport } from './routes/settings/products/index'
 import { Route as SettingsProductsProductIdRouteImport } from './routes/settings/products/$productId'
@@ -61,6 +64,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CashierRoute = CashierRouteImport.update({
@@ -141,6 +149,11 @@ const PlatformIndexRoute = PlatformIndexRouteImport.update({
 const PlatformAdminsRoute = PlatformAdminsRouteImport.update({
   id: '/admins',
   path: '/admins',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
+const PlatformAssistantRoute = PlatformAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
 const PlatformAuditLogRoute = PlatformAuditLogRouteImport.update({
@@ -243,6 +256,12 @@ const InventoryWarehouseIngredientIdRoute =
     path: '/warehouse/$ingredientId',
     getParentRoute: () => InventoryRouteRoute,
   } as any)
+const PlatformAssistantTenantIdRoute =
+  PlatformAssistantTenantIdRouteImport.update({
+    id: '/assistant_/$tenantId',
+    path: '/assistant/$tenantId',
+    getParentRoute: () => PlatformRouteRoute,
+  } as any)
 const PlatformTenantsTenantIdRoute = PlatformTenantsTenantIdRouteImport.update({
   id: '/tenants_/$tenantId',
   path: '/tenants/$tenantId',
@@ -282,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/app': typeof AppRoute
+  '/assistant': typeof AssistantRoute
   '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
@@ -291,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
+  '/platform/assistant': typeof PlatformAssistantRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
@@ -307,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
   '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
+  '/platform/assistant/$tenantId': typeof PlatformAssistantTenantIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
@@ -323,6 +345,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/assistant': typeof AssistantRoute
   '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
@@ -332,6 +355,7 @@ export interface FileRoutesByTo {
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
+  '/platform/assistant': typeof PlatformAssistantRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
@@ -348,6 +372,7 @@ export interface FileRoutesByTo {
   '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
   '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
+  '/platform/assistant/$tenantId': typeof PlatformAssistantTenantIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
@@ -369,6 +394,7 @@ export interface FileRoutesById {
   '/platform': typeof PlatformRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/app': typeof AppRoute
+  '/assistant': typeof AssistantRoute
   '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
@@ -378,6 +404,7 @@ export interface FileRoutesById {
   '/menu/$tableToken': typeof MenuTableTokenRoute
   '/orders/$orderToken': typeof OrdersOrderTokenRoute
   '/platform/admins': typeof PlatformAdminsRoute
+  '/platform/assistant': typeof PlatformAssistantRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
@@ -394,6 +421,7 @@ export interface FileRoutesById {
   '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
   '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
+  '/platform/assistant_/$tenantId': typeof PlatformAssistantTenantIdRoute
   '/platform/tenants_/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
@@ -416,6 +444,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/settings'
     | '/app'
+    | '/assistant'
     | '/cashier'
     | '/change-password'
     | '/login'
@@ -425,6 +454,7 @@ export interface FileRouteTypes {
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
+    | '/platform/assistant'
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/receipt/$orderId'
@@ -441,6 +471,7 @@ export interface FileRouteTypes {
     | '/inventory/restock/drafts'
     | '/inventory/stock-opname/$opnameId'
     | '/inventory/warehouse/$ingredientId'
+    | '/platform/assistant/$tenantId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
@@ -457,6 +488,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/assistant'
     | '/cashier'
     | '/change-password'
     | '/login'
@@ -466,6 +498,7 @@ export interface FileRouteTypes {
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
+    | '/platform/assistant'
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/receipt/$orderId'
@@ -482,6 +515,7 @@ export interface FileRouteTypes {
     | '/inventory/restock/drafts'
     | '/inventory/stock-opname/$opnameId'
     | '/inventory/warehouse/$ingredientId'
+    | '/platform/assistant/$tenantId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
@@ -502,6 +536,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/settings'
     | '/app'
+    | '/assistant'
     | '/cashier'
     | '/change-password'
     | '/login'
@@ -511,6 +546,7 @@ export interface FileRouteTypes {
     | '/menu/$tableToken'
     | '/orders/$orderToken'
     | '/platform/admins'
+    | '/platform/assistant'
     | '/platform/audit-log'
     | '/platform/tenants'
     | '/receipt/$orderId'
@@ -527,6 +563,7 @@ export interface FileRouteTypes {
     | '/inventory/restock/drafts'
     | '/inventory/stock-opname/$opnameId'
     | '/inventory/warehouse/$ingredientId'
+    | '/platform/assistant_/$tenantId'
     | '/platform/tenants_/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
@@ -548,6 +585,7 @@ export interface RootRouteChildren {
   PlatformRouteRoute: typeof PlatformRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   AppRoute: typeof AppRoute
+  AssistantRoute: typeof AssistantRoute
   CashierRoute: typeof CashierRoute
   ChangePasswordRoute: typeof ChangePasswordRoute
   LoginRoute: typeof LoginRoute
@@ -571,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cashier': {
@@ -683,6 +728,13 @@ declare module '@tanstack/react-router' {
       path: '/admins'
       fullPath: '/platform/admins'
       preLoaderRoute: typeof PlatformAdminsRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
+    '/platform/assistant': {
+      id: '/platform/assistant'
+      path: '/assistant'
+      fullPath: '/platform/assistant'
+      preLoaderRoute: typeof PlatformAssistantRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
     '/platform/audit-log': {
@@ -818,6 +870,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InventoryWarehouseIngredientIdRouteImport
       parentRoute: typeof InventoryRouteRoute
     }
+    '/platform/assistant_/$tenantId': {
+      id: '/platform/assistant_/$tenantId'
+      path: '/assistant/$tenantId'
+      fullPath: '/platform/assistant/$tenantId'
+      preLoaderRoute: typeof PlatformAssistantTenantIdRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/platform/tenants_/$tenantId': {
       id: '/platform/tenants_/$tenantId'
       path: '/tenants/$tenantId'
@@ -917,17 +976,21 @@ const InventoryRouteRouteWithChildren = InventoryRouteRoute._addFileChildren(
 
 interface PlatformRouteRouteChildren {
   PlatformAdminsRoute: typeof PlatformAdminsRoute
+  PlatformAssistantRoute: typeof PlatformAssistantRoute
   PlatformAuditLogRoute: typeof PlatformAuditLogRoute
   PlatformTenantsRoute: typeof PlatformTenantsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
+  PlatformAssistantTenantIdRoute: typeof PlatformAssistantTenantIdRoute
   PlatformTenantsTenantIdRoute: typeof PlatformTenantsTenantIdRoute
 }
 
 const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformAdminsRoute: PlatformAdminsRoute,
+  PlatformAssistantRoute: PlatformAssistantRoute,
   PlatformAuditLogRoute: PlatformAuditLogRoute,
   PlatformTenantsRoute: PlatformTenantsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
+  PlatformAssistantTenantIdRoute: PlatformAssistantTenantIdRoute,
   PlatformTenantsTenantIdRoute: PlatformTenantsTenantIdRoute,
 }
 
@@ -970,6 +1033,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformRouteRoute: PlatformRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   AppRoute: AppRoute,
+  AssistantRoute: AssistantRoute,
   CashierRoute: CashierRoute,
   ChangePasswordRoute: ChangePasswordRoute,
   LoginRoute: LoginRoute,

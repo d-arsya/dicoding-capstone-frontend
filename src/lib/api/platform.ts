@@ -1,4 +1,6 @@
 import { apiClient, apiMutation, clearApiSessionState } from './client'
+import type { QueryOf } from './client'
+import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
   data: T
@@ -108,6 +110,43 @@ export interface ResetTenantOwnerCredentialsInput {
 
 export const platformSessionKeys = {
   current: () => ['platform-session'] as const,
+}
+
+export type PlatformAssistantUsage =
+  components['schemas']['PlatformAssistantUsageResponseDto']
+export type PlatformAssistantUsageInput = QueryOf<
+  operations['getPlatformAssistantUsage']
+>
+
+export type PlatformAssistantTenant =
+  components['schemas']['PlatformAssistantTenantResponseDto']
+
+export const platformAssistantKeys = {
+  usage: (input: PlatformAssistantUsageInput) =>
+    ['platform-assistant-usage', input] as const,
+  tenant: (tenantId: string, input: PlatformAssistantUsageInput) =>
+    ['platform-assistant-usage', 'tenant', tenantId, input] as const,
+}
+
+export async function getPlatformAssistantTenant(
+  tenantId: string,
+  input: PlatformAssistantUsageInput,
+) {
+  const response = await apiClient.get<ApiEnvelope<PlatformAssistantTenant>>(
+    `/api/v1/platform/assistant-usage/${encodeURIComponent(tenantId)}`,
+    { params: input },
+  )
+  return response.data.data
+}
+
+export async function getPlatformAssistantUsage(
+  input: PlatformAssistantUsageInput,
+) {
+  const response = await apiClient.get<ApiEnvelope<PlatformAssistantUsage>>(
+    '/api/v1/platform/assistant-usage',
+    { params: input },
+  )
+  return response.data.data
 }
 
 export const platformTenantKeys = {

@@ -9,6 +9,23 @@ export const rupiah = new Intl.NumberFormat('id-ID', {
 
 export const integer = new Intl.NumberFormat('id-ID')
 
+// Biaya LLM per percakapan bisa di bawah satu sen, jadi empat desimal.
+export const usd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+})
+
+export function seconds(ms: number | null) {
+  if (ms === null) return '–'
+  return `${(ms / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} dtk`
+}
+
+export function percent(bps: number | null) {
+  return bps === null ? '–' : formatBps(bps)
+}
+
 export function periodLabel(data: ReportingOverview) {
   return `${dateOnly(data.period.from)} – ${dateOnly(data.period.to)} · ${data.period.timezone}`
 }

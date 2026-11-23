@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import {
   AlertTriangle,
   Banknote,
@@ -6,12 +5,13 @@ import {
   CreditCard,
   TrendingUp,
 } from 'lucide-react'
-import { Card, CardContent } from '#/components/ui/card'
 import { useReportingOverview } from '#/hooks/use-reporting'
 import { apiErrorMessage } from '#/lib/api/errors'
 import type { ReportingOverview } from '#/lib/api/reporting'
+import { AssistantSummaryPanel } from './assistant-page'
 import { DailySalesChart } from './components/daily-sales-chart'
 import {
+  MetricCard,
   MiniMetric,
   Panel,
   PanelEmpty,
@@ -66,19 +66,30 @@ export function ReportingDashboardPage(props: ReportingPageProps) {
           retry={() => void query.refetch()}
         />
       ) : (
-        <DashboardContent data={query.data} search={props.search} />
+        <DashboardContent
+          data={query.data}
+          search={props.search}
+          tenantId={props.tenantId}
+          timezone={props.timezone}
+        />
       )}
     </ReportPage>
   )
 }
 
+type DashboardContentProps = {
+  data: ReportingOverview
+  search: ReportSearch
+  tenantId: string
+  timezone: string
+}
+
 function DashboardContent({
   data,
   search,
-}: {
-  data: ReportingOverview
-  search: ReportSearch
-}) {
+  tenantId,
+  timezone,
+}: DashboardContentProps) {
   const { finance } = data
   return (
     <div className="space-y-5">
@@ -144,7 +155,7 @@ function DashboardContent({
         </Panel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-4">
         <Panel title="Menu terlaris" meta="Berdasarkan jumlah terjual">
           {data.topItems.length ? (
             data.topItems.map((item, index) => (
@@ -196,6 +207,11 @@ function DashboardContent({
             <ReportLink to="/inventory/stock-opname">Stock Opname →</ReportLink>
           </div>
         </Panel>
+        <AssistantSummaryPanel
+          tenantId={tenantId}
+          timezone={timezone}
+          search={search}
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -263,29 +279,5 @@ function DashboardContent({
         </Panel>
       </div>
     </div>
-  )
-}
-
-type MetricCardProps = {
-  label: string
-  value: string
-  note: string
-  icon: ReactNode
-}
-
-function MetricCard({ label, value, note, icon }: MetricCardProps) {
-  return (
-    <Card>
-      <CardContent className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">
-          {icon}
-        </span>
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="mt-1 text-xl font-bold">{value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-        </div>
-      </CardContent>
-    </Card>
   )
 }

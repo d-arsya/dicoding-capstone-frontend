@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-query'
 import {
   createPlatformTenant,
+  getPlatformAssistantTenant,
+  getPlatformAssistantUsage,
   getPlatformSession,
   getPlatformTenant,
   getPlatformTenantActivity,
@@ -13,6 +15,7 @@ import {
   listPlatformTenants,
   loginPlatform,
   logoutPlatform,
+  platformAssistantKeys,
   platformSessionKeys,
   platformTenantKeys,
   resetPlatformTenantOwnerCredentials,
@@ -22,6 +25,7 @@ import {
 } from '#/lib/api/platform'
 import type {
   ListPlatformTenantsInput,
+  PlatformAssistantUsageInput,
   ResetTenantOwnerCredentialsInput,
   UpdateTenantInput,
   UpdateTenantOwnerInput,
@@ -51,6 +55,32 @@ export function usePlatformLogout() {
   return useMutation({
     mutationFn: logoutPlatform,
     onSuccess: () => queryClient.clear(),
+  })
+}
+
+export function usePlatformAssistantUsage(
+  input: PlatformAssistantUsageInput,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: platformAssistantKeys.usage(input),
+    queryFn: () => getPlatformAssistantUsage(input),
+    placeholderData: keepPreviousData,
+    enabled,
+    retry: 1,
+  })
+}
+
+export function usePlatformAssistantTenant(
+  tenantId: string,
+  input: PlatformAssistantUsageInput,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: platformAssistantKeys.tenant(tenantId, input),
+    queryFn: () => getPlatformAssistantTenant(tenantId, input),
+    enabled,
+    retry: 1,
   })
 }
 
