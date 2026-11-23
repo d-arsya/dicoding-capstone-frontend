@@ -18,6 +18,8 @@ type ReportPageProps = {
   timezone: string
   onSearchChange: (search: ReportSearch) => void
   back?: boolean | undefined
+  /** Breadcrumb pertama; halaman yang juga dibuka Admin tidak memakai "Owner". */
+  section?: string | undefined
   children: ReactNode
 }
 
@@ -28,6 +30,7 @@ export function ReportPage({
   timezone,
   onSearchChange,
   back = false,
+  section = 'Owner',
   children,
 }: ReportPageProps) {
   return (
@@ -38,7 +41,7 @@ export function ReportPage({
         </ReportLink>
       ) : null}
       <PageHeader
-        crumbs={[{ label: 'Owner' }, { label: title }]}
+        crumbs={[{ label: section }, { label: title }]}
         title={title}
         subtitle={subtitle}
       />

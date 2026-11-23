@@ -29,6 +29,23 @@ export function resolveReportRange(search: ReportSearch, timezone: string) {
   return { input: { from: addDays(today, 1 - days), to: today } }
 }
 
+/** Percakapan disimpan 30 hari, jadi laporan Asisten AI tidak bisa lebih jauh dari itu. */
+export const ASSISTANT_RETENTION_DAYS = 30
+
+export function resolveAssistantRange(search: ReportSearch, timezone: string) {
+  const range = resolveReportRange(search, timezone)
+  if (!range.input) return range
+  const oldest = addDays(
+    localDate(new Date(), timezone),
+    1 - ASSISTANT_RETENTION_DAYS,
+  )
+  if (range.input.from < oldest)
+    return {
+      error: `Data percakapan hanya disimpan ${ASSISTANT_RETENTION_DAYS} hari. Pilih tanggal mulai ${oldest} atau setelahnya.`,
+    }
+  return range
+}
+
 export function localDate(date: Date, timezone: string) {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: timezone,

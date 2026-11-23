@@ -89,6 +89,7 @@ type ReportLinkProps = {
     | '/dashboard'
     | '/dashboard/finance'
     | '/dashboard/shifts'
+    | '/assistant'
     | '/inventory/purchases'
     | '/inventory/stock-opname'
     | '/inventory/warehouse'
@@ -112,4 +113,28 @@ export function ReportLink({ to, search, children }: ReportLinkProps) {
 /** One-line empty note inside a panel; a full `FeedbackState` would dwarf it. */
 export function PanelEmpty({ text }: { text: string }) {
   return <p className="py-3 text-sm text-muted-foreground">{text}</p>
+}
+
+type MetricCardProps = {
+  label: string
+  value: string
+  note: string
+  icon: ReactNode
+}
+
+export function MetricCard({ label, value, note, icon }: MetricCardProps) {
+  return (
+    <Card>
+      <CardContent className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="mt-1 text-xl font-bold">{value}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+        </div>
+      </CardContent>
+    </Card>
+  )
 }

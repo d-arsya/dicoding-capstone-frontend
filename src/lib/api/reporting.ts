@@ -16,6 +16,11 @@ export interface ApiMeta {
 export type ReportingOverview =
   components['schemas']['ReportingOverviewResponseDto']
 export type ReportingShift = components['schemas']['ReportingShiftDto']
+export type ReportingAssistant =
+  components['schemas']['ReportingAssistantResponseDto']
+export type ReportingAssistantInput = QueryOf<
+  operations['getReportingAssistant']
+>
 export type ReportingOverviewInput = QueryOf<operations['getReportingOverview']>
 export type ReportingShiftListInput = QueryOf<operations['listReportingShifts']>
 
@@ -25,6 +30,16 @@ export const reportingKeys = {
     [...reportingKeys.all(tenantId), 'overview', input] as const,
   shifts: (tenantId: string, input: ReportingShiftListInput) =>
     [...reportingKeys.all(tenantId), 'shifts', input] as const,
+  assistant: (tenantId: string, input: ReportingAssistantInput) =>
+    [...reportingKeys.all(tenantId), 'assistant', input] as const,
+}
+
+export async function getReportingAssistant(input: ReportingAssistantInput) {
+  const response = await apiClient.get<ApiEnvelope<ReportingAssistant>>(
+    '/api/v1/reports/assistant',
+    { params: input },
+  )
+  return response.data.data
 }
 
 export async function getReportingOverview(input: ReportingOverviewInput) {

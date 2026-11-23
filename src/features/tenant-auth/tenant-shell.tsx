@@ -4,6 +4,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
   BarChart3,
+  Bot,
   ClipboardList,
   Boxes,
   Home,
@@ -31,6 +32,7 @@ interface TenantNavItem {
   href:
     | '/app'
     | '/dashboard'
+    | '/assistant'
     | '/cashier'
     | '/inventory/purchases'
     | '/staff'
@@ -187,6 +189,9 @@ export function TenantShell({ tenantName, user, children }: TenantShellProps) {
             icon: Boxes,
           },
         ] as const)
+      : []),
+    ...(canManageStaff
+      ? ([{ href: '/assistant', label: 'Asisten AI', icon: Bot }] as const)
       : []),
     ...(canManageStaff
       ? ([{ href: '/staff', label: 'Kelola staf', icon: Users }] as const)
