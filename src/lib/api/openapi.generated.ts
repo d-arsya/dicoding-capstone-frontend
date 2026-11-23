@@ -5619,6 +5619,7 @@ export interface operations {
                         /** @default [] */
                         optionChoiceIds?: string[];
                     }[];
+                    chatSessionToken?: string;
                 };
             };
         };

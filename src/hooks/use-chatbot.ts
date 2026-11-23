@@ -14,6 +14,8 @@ import type {
 } from '#/lib/api/chatbot'
 
 const STORAGE_PREFIX = 'tumbass:chat:v1:'
+// Id sesi yang sudah dipakai mengirim pesan; hanya sesi ini yang diatribusikan ke pesanan.
+const USED_PREFIX = 'tumbass:chat:v1:used:'
 const RENEW_MARGIN_MS = 60_000
 // Penerbitan gagal karena alasan ini berarti chatbot memang tidak bisa dipakai di meja ini.
 const UNAVAILABLE_CODES = new Set([
@@ -151,7 +153,9 @@ export async function sendWithSession(
   allowRenew = true,
 ): Promise<void> {
   try {
-    await stream(chat.tableToken, await chat.getSession(), input, onEvent)
+    const session = await chat.getSession()
+    await stream(chat.tableToken, session, input, onEvent)
+    markSessionUsed(chat.tableToken, session.sessionId)
   } catch (error) {
     const failure =
       error instanceof ChatbotError
@@ -173,6 +177,30 @@ export function useSendChatMessage(chat: ChatSessionHandle) {
       sendWithSession(chat, input, onEvent),
     [chat],
   )
+}
+
+/**
+ * Token sesi chat untuk atribusi pesanan (kontrak-chatbot.md 3.5), hanya bila
+ * pelanggan sudah mengirim minimal satu pesan di sesi itu. Nest memverifikasi
+ * token dan mengabaikannya bila tidak sah, jadi pesanan tidak pernah gagal karenanya.
+ */
+export function chatSessionTokenForOrder(tableToken: string) {
+  const session = loadSession(tableToken)
+  if (!session) return undefined
+  try {
+    const used = sessionStorage.getItem(USED_PREFIX + tableToken)
+    return used === session.sessionId ? session.token : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function markSessionUsed(tableToken: string, sessionId: string) {
+  try {
+    sessionStorage.setItem(USED_PREFIX + tableToken, sessionId)
+  } catch {
+    // Penyimpanan diblokir: pesanan hanya tidak diatribusikan ke chat.
+  }
 }
 
 function loadSession(tableToken: string): ChatSession | null {

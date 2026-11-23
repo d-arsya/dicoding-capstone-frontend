@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ChatbotError } from '#/lib/api/chatbot'
 import type { ChatSession } from '#/lib/api/chatbot'
 import { apiErrorMessage } from '#/lib/api/errors'
-import { sendWithSession } from './use-chatbot'
+import { chatSessionTokenForOrder, sendWithSession } from './use-chatbot'
+import { orderRequest } from './use-public-ordering'
 
 const session: ChatSession = {
   token: 'token',
@@ -82,5 +83,77 @@ describe('sendWithSession', () => {
     expect(apiErrorMessage(failure, 'Pesan belum terkirim.')).toBe(
       'Asisten sedang bermasalah. Anda tetap bisa memesan lewat menu.',
     )
+  })
+})
+
+describe('chat attribution for orders', () => {
+  const tableToken = 'table-token-123'
+  const order = {
+    customerPhone: '081234567890',
+    paymentMethod: 'cash' as const,
+    items: [{ menuItemId: 'menu-1', quantity: 1, optionChoiceIds: [] }],
+  }
+
+  beforeEach(() => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('sessionStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const storeSession = (value: ChatSession) =>
+    sessionStorage.setItem(
+      `tumbass:chat:v1:${tableToken}`,
+      JSON.stringify(value),
+    )
+
+  it('attributes an order only after a message was sent in that session', async () => {
+    storeSession(session)
+    expect(chatSessionTokenForOrder(tableToken)).toBeUndefined()
+
+    await sendWithSession(controls(), input, () => undefined, vi.fn())
+
+    expect(chatSessionTokenForOrder(tableToken)).toBe('token')
+  })
+
+  it('does not attribute a newer session that has not chatted yet', async () => {
+    storeSession(session)
+    await sendWithSession(controls(), input, () => undefined, vi.fn())
+    storeSession({ ...session, token: 'token-2', sessionId: 'session-2' })
+
+    expect(chatSessionTokenForOrder(tableToken)).toBeUndefined()
+  })
+
+  it('does not mark a session when sending fails', async () => {
+    storeSession(session)
+    const failing = vi
+      .fn()
+      .mockRejectedValue(new ChatbotError('RATE_LIMITED', 'x', 429))
+
+    await expect(
+      sendWithSession(controls(), input, () => undefined, failing),
+    ).rejects.toBeInstanceOf(ChatbotError)
+    expect(chatSessionTokenForOrder(tableToken)).toBeUndefined()
+  })
+
+  it('keeps the idempotency key when the chat token is renewed', async () => {
+    storeSession(session)
+    await sendWithSession(controls(), input, () => undefined, vi.fn())
+    const first = orderRequest(tableToken, order)
+    storeSession({ ...session, token: 'renewed-token' })
+    const retry = orderRequest(tableToken, order)
+
+    expect(first.body).toEqual({ ...order, chatSessionToken: 'token' })
+    expect(retry.body).toEqual({ ...order, chatSessionToken: 'renewed-token' })
+    expect(retry.idempotencyKey).toBe(first.idempotencyKey)
+  })
+
+  it('sends the plain order when the chat was never used', () => {
+    expect(orderRequest(tableToken, order).body).toEqual(order)
   })
 })

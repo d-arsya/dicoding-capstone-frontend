@@ -25,6 +25,7 @@ import {
   rememberOrder,
   savePendingProof,
 } from '#/features/customer-ordering/cart'
+import { chatSessionTokenForOrder } from './use-chatbot'
 
 const finalStatuses = new Set<PublicOrder['status']>(['delivered', 'expired'])
 
@@ -137,13 +138,29 @@ function sameRestaurantDay(createdAt: string, timezone: string) {
  * Reuses the idempotency key while the same cart is retried; on success the
  * key is dropped and the order is remembered on this device.
  */
+/**
+ * Body dan kunci idempotensi pesanan. Kunci dihitung dari isi pesanan saja:
+ * token chat bisa diperpanjang di antara dua percobaan kirim, dan pesanan yang
+ * sama tidak boleh tercipta dua kali.
+ */
+export function orderRequest(tableToken: string, input: CreateOrderInput) {
+  const idempotencyKey = checkoutAttempt(tableToken, input)
+  const chatSessionToken = chatSessionTokenForOrder(tableToken)
+  return {
+    idempotencyKey,
+    body: chatSessionToken ? { ...input, chatSessionToken } : input,
+  }
+}
+
 export function useCreatePublicOrder(
   tableToken: string,
   restaurantId: string | undefined,
 ) {
   return useMutation({
-    mutationFn: (input: CreateOrderInput) =>
-      createPublicOrder(tableToken, input, checkoutAttempt(tableToken, input)),
+    mutationFn: (input: CreateOrderInput) => {
+      const request = orderRequest(tableToken, input)
+      return createPublicOrder(tableToken, request.body, request.idempotencyKey)
+    },
     onSuccess: (order) => {
       clearCheckoutAttempt(tableToken)
       if (restaurantId) rememberOrder(restaurantId, order.trackingToken)
