@@ -33,11 +33,6 @@ export const restaurantConfigSchema = z.object({
         .min(5, 'Batas pembayaran minimal 5 menit.')
         .max(120, 'Batas pembayaran maksimal 120 menit.'),
     ),
-  chatbotEnabled: z.boolean().default(false),
-  chatbotKnowledge: z
-    .string()
-    .max(4000, 'Informasi pengetahuan maksimal 4000 karakter.')
-    .default(''),
 })
 
 export const taxRateSchema = z.object({
@@ -190,6 +185,8 @@ export const restaurantInfoSchema = z
     policyNote: optionalText('Catatan kebijakan', 300),
     facilities: z.array(z.string()),
     facilityNote: optionalText('Catatan fasilitas', 200),
+    // Disimpan lewat PATCH /restaurant-config, bukan bagian body info.
+    chatbotKnowledge: optionalText('Catatan lain', 4000),
   })
   .superRefine((value, context) => {
     const intervals: Array<{
@@ -244,30 +241,34 @@ export const restaurantInfoSchema = z
     })
   })
   .transform((value) => ({
-    weeklyHours: Object.fromEntries(
-      WEEKDAYS.flatMap(({ key }, index) => {
-        const day = value.days[index]
-        if (!day || day.mode === 'unset') return []
-        return [[key, day.mode === 'closed' ? [] : day.sessions]]
-      }),
-    ),
-    closures: value.closures,
-    wifiSsid: value.wifiSsid || null,
-    wifiPassword: value.wifiPassword || null,
-    wifiPasswordHidden: value.wifiPasswordHidden,
-    reservationAccepted: fromTriState(value.reservationAccepted),
-    reservationContact: value.reservationContact || null,
-    reservationNote: value.reservationNote,
-    halalStatus: value.halalStatus,
-    takeawayAvailable: fromTriState(value.takeawayAvailable),
-    outsideFoodAllowed: fromTriState(value.outsideFoodAllowed),
-    policyNote: value.policyNote,
-    facilities: value.facilities as Facility[],
-    facilityNote: value.facilityNote,
+    chatbotKnowledge: value.chatbotKnowledge,
+    info: {
+      weeklyHours: Object.fromEntries(
+        WEEKDAYS.flatMap(({ key }, index) => {
+          const day = value.days[index]
+          if (!day || day.mode === 'unset') return []
+          return [[key, day.mode === 'closed' ? [] : day.sessions]]
+        }),
+      ),
+      closures: value.closures,
+      wifiSsid: value.wifiSsid || null,
+      wifiPassword: value.wifiPassword || null,
+      wifiPasswordHidden: value.wifiPasswordHidden,
+      reservationAccepted: fromTriState(value.reservationAccepted),
+      reservationContact: value.reservationContact || null,
+      reservationNote: value.reservationNote,
+      halalStatus: value.halalStatus,
+      takeawayAvailable: fromTriState(value.takeawayAvailable),
+      outsideFoodAllowed: fromTriState(value.outsideFoodAllowed),
+      policyNote: value.policyNote,
+      facilities: value.facilities as Facility[],
+      facilityNote: value.facilityNote,
+    },
   }))
 
 export function restaurantInfoFormValues(
   info: RestaurantInfo,
+  chatbotKnowledge: string,
 ): RestaurantInfoFormValues {
   return {
     days: WEEKDAYS.map(({ key }) => {
@@ -291,6 +292,7 @@ export function restaurantInfoFormValues(
     policyNote: info.policyNote,
     facilities: [...info.facilities],
     facilityNote: info.facilityNote,
+    chatbotKnowledge,
   }
 }
 

@@ -82,35 +82,6 @@ describe('store settings schemas', () => {
     ).toBe(false)
   })
 
-  it('validates chatbotEnabled and chatbotKnowledge length limits', () => {
-    const config = {
-      name: 'Banyu Bening',
-      city: 'Salatiga',
-      timezone: 'Asia/Jakarta',
-      qrBaseUrl: 'https://banyubening.test/menu',
-      orderExpiryMinutes: '15',
-    }
-    const parsedDefault = restaurantConfigSchema.parse(config)
-    expect(parsedDefault.chatbotEnabled).toBe(false)
-    expect(parsedDefault.chatbotKnowledge).toBe('')
-
-    const parsedCustom = restaurantConfigSchema.parse({
-      ...config,
-      chatbotEnabled: true,
-      chatbotKnowledge: 'Jam buka 10.00-22.00',
-    })
-    expect(parsedCustom.chatbotEnabled).toBe(true)
-    expect(parsedCustom.chatbotKnowledge).toBe('Jam buka 10.00-22.00')
-
-    const longKnowledge = 'a'.repeat(4001)
-    expect(
-      restaurantConfigSchema.safeParse({
-        ...config,
-        chatbotKnowledge: longKnowledge,
-      }).success,
-    ).toBe(false)
-  })
-
   it('rejects an option group whose minimum exceeds its maximum', () => {
     const result = optionGroupSchema.safeParse({
       name: 'Ukuran',
@@ -142,6 +113,7 @@ describe('restaurant info schema', () => {
     policyNote: '',
     facilities: [],
     facilityNote: '',
+    chatbotKnowledge: '',
     ...overrides,
   })
   const withDays = (
@@ -173,11 +145,12 @@ describe('restaurant info schema', () => {
       }),
     )
 
-    expect(body.weeklyHours).toEqual({
+    expect(body.chatbotKnowledge).toBe('')
+    expect(body.info.weeklyHours).toEqual({
       mon: [{ open: '10:00', close: '22:00' }],
       tue: [],
     })
-    expect(body).toMatchObject({
+    expect(body.info).toMatchObject({
       wifiSsid: 'Resto-Guest',
       wifiPassword: null,
       reservationAccepted: true,
@@ -188,23 +161,26 @@ describe('restaurant info schema', () => {
   })
 
   it('round-trips API data back into form values', () => {
-    const values = restaurantInfoFormValues({
-      weeklyHours: { sat: [{ open: '16:00', close: '02:00' }], sun: [] },
-      closures: [{ date: '2026-12-25', note: 'Natal' }],
-      wifiSsid: null,
-      wifiPassword: null,
-      wifiPasswordHidden: true,
-      reservationAccepted: false,
-      reservationContact: null,
-      reservationNote: '',
-      halalStatus: 'yes',
-      takeawayAvailable: true,
-      outsideFoodAllowed: null,
-      policyNote: '',
-      facilities: ['toilet'],
-      facilityNote: '',
-      updatedAt: null,
-    })
+    const values = restaurantInfoFormValues(
+      {
+        weeklyHours: { sat: [{ open: '16:00', close: '02:00' }], sun: [] },
+        closures: [{ date: '2026-12-25', note: 'Natal' }],
+        wifiSsid: null,
+        wifiPassword: null,
+        wifiPasswordHidden: true,
+        reservationAccepted: false,
+        reservationContact: null,
+        reservationNote: '',
+        halalStatus: 'yes',
+        takeawayAvailable: true,
+        outsideFoodAllowed: null,
+        policyNote: '',
+        facilities: ['toilet'],
+        facilityNote: '',
+        updatedAt: null,
+      },
+      'Dapur tutup 21.30',
+    )
 
     expect(values.days[5]).toEqual({
       mode: 'open',
@@ -216,7 +192,15 @@ describe('restaurant info schema', () => {
       reservationAccepted: 'no',
       outsideFoodAllowed: 'unknown',
       wifiSsid: '',
+      chatbotKnowledge: 'Dapur tutup 21.30',
     })
+  })
+
+  it('keeps other notes for the assistant within 4000 characters', () => {
+    expect(paths(info({ chatbotKnowledge: 'a'.repeat(4000) }))).toEqual([])
+    expect(paths(info({ chatbotKnowledge: 'a'.repeat(4001) }))).toEqual([
+      'chatbotKnowledge',
+    ])
   })
 
   it('accepts overnight sessions and rejects overlaps like the backend', () => {

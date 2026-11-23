@@ -111,6 +111,18 @@ export async function putRestaurantInfo(input: RestaurantInfoInput) {
   return response.data.data
 }
 
+/** Info terstruktur dan "catatan lain" chatbot disimpan dari satu form. */
+export async function saveRestaurantInfo(input: {
+  info: RestaurantInfoInput
+  chatbotKnowledge?: string | undefined
+}) {
+  const info = await putRestaurantInfo(input.info)
+  if (input.chatbotKnowledge !== undefined) {
+    await updateRestaurantConfig({ chatbotKnowledge: input.chatbotKnowledge })
+  }
+  return info
+}
+
 export async function updateRestaurantConfig(input: RestaurantConfigInput) {
   const response = await apiMutation((csrf) =>
     apiClient.patch<ApiEnvelope<RestaurantConfig>>(

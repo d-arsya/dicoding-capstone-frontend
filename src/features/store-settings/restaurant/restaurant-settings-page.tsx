@@ -1,13 +1,12 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { getRouteApi, Link } from '@tanstack/react-router'
-import { BookOpen, Bot, ImageUp, Sparkles, Store } from 'lucide-react'
+import { getRouteApi } from '@tanstack/react-router'
+import { ImageUp, Store } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
-import { InputField, TextareaField } from '#/components/ui/input'
+import { InputField } from '#/components/ui/input'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
   useRemoveQrisImage,
@@ -16,7 +15,6 @@ import {
   useUpdateRestaurantConfig,
 } from '#/hooks/use-restaurant'
 import { apiErrorMessage } from '#/lib/api/errors'
-import { cn } from '#/lib/utils'
 import { restaurantConfigSchema } from '../store-settings.schema'
 import type {
   RestaurantConfigFormValues,
@@ -24,11 +22,6 @@ import type {
 } from '../store-settings.schema'
 
 const settingsRoute = getRouteApi('/settings')
-
-// Jam buka, Wi-Fi, reservasi, kebijakan, dan fasilitas diisi di halaman Info restoran.
-const KNOWLEDGE_TEMPLATE = `Dapur tutup (last order) 30 menit sebelum resto tutup.
-Pembayaran belum menerima kartu debit atau kartu kredit.
-Tingkat pedas bisa diminta saat memesan untuk menu yang punya pilihan level pedas.`
 
 export function RestaurantSettingsPage() {
   const { session } = settingsRoute.useRouteContext()
@@ -47,8 +40,6 @@ export function RestaurantSettingsPage() {
       timezone: 'Asia/Jakarta',
       qrBaseUrl: '',
       orderExpiryMinutes: '15',
-      chatbotEnabled: false,
-      chatbotKnowledge: '',
     },
     ...(config.data && {
       values: {
@@ -57,14 +48,10 @@ export function RestaurantSettingsPage() {
         timezone: config.data.timezone,
         qrBaseUrl: config.data.qrBaseUrl,
         orderExpiryMinutes: String(config.data.orderExpiryMinutes),
-        chatbotEnabled: config.data.chatbotEnabled,
-        chatbotKnowledge: config.data.chatbotKnowledge,
       },
     }),
   })
   const { errors } = form.formState
-  const chatbotEnabled = form.watch('chatbotEnabled')
-  const chatbotKnowledge = form.watch('chatbotKnowledge') ?? ''
   const save = useUpdateRestaurantConfig(tenantId)
   const qris = useReplaceQrisImage(tenantId)
   const removeQris = useRemoveQrisImage(tenantId)
@@ -158,115 +145,6 @@ export function RestaurantSettingsPage() {
                   error={errors.qrBaseUrl?.message}
                   {...form.register('qrBaseUrl')}
                 />
-              </div>
-
-              <div className="md:col-span-2 pt-4 border-t border-border">
-                <div className="rounded-2xl border border-border bg-muted/30 p-4 sm:p-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                        <Bot aria-hidden="true" className="size-5" />
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-[14px]">
-                            Asisten Pemesanan AI (Chatbot)
-                          </h3>
-                          <Badge
-                            variant={chatbotEnabled ? 'success' : 'neutral'}
-                          >
-                            {chatbotEnabled ? 'Aktif' : 'Nonaktif'}
-                          </Badge>
-                        </div>
-                        <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
-                          Mengaktifkan widget percakapan pintar di halaman menu
-                          QR meja. Pelanggan dapat memesan makanan, menanyakan
-                          opsi menu, dan informasi restoran secara interaktif.
-                        </p>
-                      </div>
-                    </div>
-                    <label
-                      htmlFor="chatbot-enabled-toggle"
-                      className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
-                      style={{
-                        backgroundColor: chatbotEnabled
-                          ? 'var(--primary)'
-                          : 'var(--muted)',
-                      }}
-                    >
-                      <input
-                        id="chatbot-enabled-toggle"
-                        type="checkbox"
-                        className="sr-only"
-                        {...form.register('chatbotEnabled')}
-                      />
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out',
-                          chatbotEnabled ? 'translate-x-5' : 'translate-x-0',
-                        )}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="mt-5 pt-4 border-t border-border">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                        <BookOpen className="size-4 text-primary" />
-                        <span>Catatan lain untuk chatbot</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium cursor-pointer self-start sm:self-auto"
-                        onClick={() => {
-                          form.setValue(
-                            'chatbotKnowledge',
-                            KNOWLEDGE_TEMPLATE,
-                            {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            },
-                          )
-                          toast.info('Contoh catatan lain dimuat ke form.')
-                        }}
-                      >
-                        <Sparkles className="size-3.5" />
-                        Gunakan Contoh Template Resto
-                      </button>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed mb-3">
-                      Hal lain yang perlu diketahui asisten AI. Jam buka, Wi-Fi,
-                      reservasi, kebijakan, dan fasilitas diisi di halaman{' '}
-                      <Link
-                        to="/settings/info"
-                        className="font-medium text-primary hover:underline"
-                      >
-                        Info restoran
-                      </Link>
-                      .
-                    </p>
-                    <TextareaField
-                      id="chatbot-knowledge"
-                      rows={8}
-                      placeholder="Mis. aturan dapur, menu musiman, atau hal lain yang sering ditanyakan pelanggan..."
-                      error={errors.chatbotKnowledge?.message}
-                      {...form.register('chatbotKnowledge')}
-                    />
-                    <div className="mt-1.5 flex justify-end">
-                      <span
-                        className={cn(
-                          'text-[11px]',
-                          chatbotKnowledge.length > 4000
-                            ? 'text-destructive font-medium'
-                            : 'text-muted-foreground',
-                        )}
-                      >
-                        {chatbotKnowledge.length} / 4.000 karakter
-                      </span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <div className="md:col-span-2 flex justify-end">
