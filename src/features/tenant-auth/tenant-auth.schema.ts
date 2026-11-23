@@ -1,8 +1,22 @@
 import { z } from 'zod'
+import { sanitizeTenantRedirect } from '#/lib/auth/tenant-route-guards'
 
 export const loginSchema = z.object({
   email: z.email('Masukkan email yang valid.'),
   password: z.string().min(8, 'Kata sandi minimal 8 karakter.'),
+})
+
+export const loginSearchSchema = z.object({
+  redirect: z
+    .unknown()
+    .optional()
+    .transform(sanitizeTenantRedirect)
+    .catch('/app'),
+  changed: z
+    .union([z.literal(true), z.literal('true')])
+    .transform(() => true as const)
+    .optional()
+    .catch(undefined),
 })
 
 export const changePasswordSchema = z

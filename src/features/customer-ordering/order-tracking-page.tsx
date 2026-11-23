@@ -309,8 +309,13 @@ function TrackingHeader({ invoiceNumber }: { invoiceNumber?: string }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-bold">Status pesanan</span>
-          <span className="block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-            Powered by Tumbass
+          <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <span>Powered by</span>
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-3 w-auto"
+            />
           </span>
         </span>
         {invoiceNumber ? (

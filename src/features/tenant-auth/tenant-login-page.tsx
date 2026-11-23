@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
-import { LockKeyhole, Store } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
 import { useHostContext } from '#/app/host-context'
@@ -42,13 +42,14 @@ export function TenantLoginPage({
       <section className="relative hidden overflow-hidden bg-primary p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute -top-32 -right-28 size-96 rounded-full bg-secondary/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-xl bg-secondary text-secondary-foreground">
-            <Store aria-hidden="true" className="size-5" />
+          <img
+            src="/logo/logo_white_transparent.png"
+            alt="Tumbass"
+            className="h-9 w-auto"
+          />
+          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/80">
+            Tenant workspace
           </span>
-          <div>
-            <p className="font-bold tracking-[0.15em]">TUMBASS</p>
-            <p className="text-[11px] text-white/60">Tenant workspace</p>
-          </div>
         </div>
         <div className="relative max-w-xl">
           <p className="text-[12px] font-bold tracking-[0.16em] text-secondary uppercase">
@@ -73,9 +74,11 @@ export function TenantLoginPage({
           className="w-full max-w-md rounded-[var(--radius-3xl)] border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-9"
         >
           <div className="mb-8 lg:hidden">
-            <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Store aria-hidden="true" className="size-5" />
-            </span>
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-8 w-auto"
+            />
           </div>
           <p className="text-[11px] font-bold tracking-[0.14em] text-warning-foreground uppercase">
             {host.tenant?.name}

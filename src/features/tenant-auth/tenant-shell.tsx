@@ -10,7 +10,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  Store,
   Users,
   X,
 } from 'lucide-react'
@@ -66,18 +65,15 @@ function TenantSidebarContent({
     <div className="flex h-full flex-col justify-between">
       <div>
         <div className="flex items-center justify-between pb-6 pt-2">
-          <div className="flex min-w-0 items-center gap-3 px-2">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary text-primary shadow-sm">
-              <Store aria-hidden="true" className="size-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold tracking-wider text-foreground">
-                TUMBASS
-              </p>
-              <p className="truncate text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                {tenantName}
-              </p>
-            </div>
+          <div className="flex min-w-0 flex-col gap-1 px-2">
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-7 w-auto max-w-[130px] object-contain object-left"
+            />
+            <p className="truncate text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+              {tenantName}
+            </p>
           </div>
 
           {showCloseButton ? (
@@ -229,17 +225,14 @@ export function TenantShell({ tenantName, user, children }: TenantShellProps) {
           </button>
 
           <div className="flex min-w-0 items-center gap-2">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-primary shadow-xs">
-              <Store aria-hidden="true" className="size-4" />
-            </div>
-            <div className="min-w-0 leading-tight">
-              <span className="block text-[12px] font-bold tracking-wider text-foreground">
-                TUMBASS
-              </span>
-              <span className="block truncate text-[9px] font-semibold tracking-wider text-muted-foreground uppercase">
-                {tenantName}
-              </span>
-            </div>
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-6 w-auto"
+            />
+            <span className="block truncate text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+              • {tenantName}
+            </span>
           </div>
         </div>
 

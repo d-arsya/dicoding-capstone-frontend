@@ -405,8 +405,13 @@ function BrandHeader({
           <span className="block truncate text-[14px] font-bold">
             {restaurantName ?? 'Tumbass'}
           </span>
-          <span className="block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-            Powered by Tumbass
+          <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <span>Powered by</span>
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-3 w-auto"
+            />
           </span>
         </span>
         {table ? (

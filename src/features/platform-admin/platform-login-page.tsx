@@ -1,6 +1,5 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Store } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
 import { usePlatformLogin } from '#/hooks/use-platform'
@@ -24,14 +23,13 @@ export function PlatformLoginPage() {
         onSubmit={submit}
         className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
       >
-        <div className="mb-6 flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-xl bg-primary text-white">
-            <Store className="size-5" />
-          </div>
+        <div className="mb-6 space-y-3">
+          <img
+            src="/logo/logo_color_transparent.png"
+            alt="Tumbass"
+            className="h-9 w-auto"
+          />
           <div>
-            <p className="text-[10px] font-bold tracking-[0.14em] text-warning-foreground uppercase">
-              Tumbass
-            </p>
             <h1 className="text-xl font-bold text-foreground">
               Platform Admin
             </h1>

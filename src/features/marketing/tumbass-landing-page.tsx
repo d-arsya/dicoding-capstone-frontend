@@ -3,7 +3,6 @@ import {
   BarChart3,
   CheckCircle2,
   QrCode,
-  Store,
   WalletCards,
 } from 'lucide-react'
 
@@ -39,18 +38,16 @@ export function TumbassLandingPage() {
     <main className="min-h-screen overflow-hidden bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-          <a href="#beranda" className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Store aria-hidden="true" className="size-5" />
-            </span>
-            <span>
-              <strong className="block text-[15px] tracking-[0.16em]">
-                TUMBASS
-              </strong>
-              <span className="block text-[10px] text-muted-foreground">
-                SaaS operasional restoran
-              </span>
-            </span>
+          <a
+            href="#beranda"
+            className="flex items-center gap-3 transition-opacity hover:opacity-90"
+            aria-label="Tumbass - SaaS operasional restoran"
+          >
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-8 w-auto sm:h-9"
+            />
           </a>
           <nav
             aria-label="Navigasi landing page"
@@ -240,8 +237,14 @@ export function TumbassLandingPage() {
       </section>
 
       <footer className="border-t border-border px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-[12px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-bold tracking-[0.12em] text-foreground">TUMBASS</p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 text-[12px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-6 w-auto"
+            />
+          </div>
           <p>SaaS operasional restoran.</p>
         </div>
       </footer>

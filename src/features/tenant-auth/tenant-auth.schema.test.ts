@@ -1,7 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { changePasswordSchema, loginSchema } from './tenant-auth.schema'
+import {
+  changePasswordSchema,
+  loginSchema,
+  loginSearchSchema,
+} from './tenant-auth.schema'
 
 describe('tenant auth schemas', () => {
+  it('parses login search params with defaults when empty or undefined', () => {
+    expect(loginSearchSchema.parse({})).toEqual({
+      redirect: '/app',
+      changed: undefined,
+    })
+    expect(loginSearchSchema.parse({ redirect: undefined })).toEqual({
+      redirect: '/app',
+      changed: undefined,
+    })
+    expect(loginSearchSchema.parse({ redirect: '/dashboard' })).toEqual({
+      redirect: '/dashboard',
+      changed: undefined,
+    })
+    expect(loginSearchSchema.parse({ redirect: 'https://evil.com' })).toEqual({
+      redirect: '/app',
+      changed: undefined,
+    })
+    expect(loginSearchSchema.parse({ changed: 'true' })).toEqual({
+      redirect: '/app',
+      changed: true,
+    })
+  })
+
   it('rejects a mismatched password confirmation on that field', () => {
     const result = changePasswordSchema.safeParse({
       currentPassword: 'sementara1',

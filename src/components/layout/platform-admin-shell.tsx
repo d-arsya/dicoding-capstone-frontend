@@ -47,18 +47,15 @@ function SidebarNavContent({
       <div>
         {/* Brand Header */}
         <div className="flex items-center justify-between pb-6 pt-2">
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary text-primary shadow-sm">
-              <Store className="size-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold tracking-wider text-white">
-                TUMBASS
-              </p>
-              <p className="text-[10px] font-semibold tracking-wider text-white/60">
-                PLATFORM CONSOLE
-              </p>
-            </div>
+          <div className="flex flex-col gap-1 px-2">
+            <img
+              src="/logo/logo_white_transparent.png"
+              alt="Tumbass"
+              className="h-7 w-auto max-w-[130px] object-contain object-left"
+            />
+            <p className="text-[10px] font-semibold tracking-wider text-white/60">
+              PLATFORM CONSOLE
+            </p>
           </div>
 
           {showCloseButton && (
@@ -188,18 +185,15 @@ export function PlatformAdminShell({
             <Menu className="size-5" />
           </button>
 
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-md bg-secondary text-primary font-bold shadow-xs">
-              <Store className="size-4" />
-            </div>
-            <div className="leading-tight">
-              <span className="block text-[12px] font-bold tracking-wider text-foreground">
-                TUMBASS
-              </span>
-              <span className="block text-[9px] font-semibold tracking-wider text-muted-foreground">
-                PLATFORM CONSOLE
-              </span>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo/logo_color_transparent.png"
+              alt="Tumbass"
+              className="h-6 w-auto"
+            />
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase">
+              Platform Console
+            </span>
           </div>
         </div>
 
