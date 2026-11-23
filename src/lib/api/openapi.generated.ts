@@ -386,6 +386,24 @@ export interface paths {
         patch: operations["updateRestaurantConfig"];
         trace?: never;
     };
+    "/api/v1/restaurant-config/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get structured restaurant info used by the chatbot */
+        get: operations["getRestaurantInfo"];
+        /** Replace structured restaurant info used by the chatbot */
+        put: operations["putRestaurantInfo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/restaurant-config/qris-image-upload": {
         parameters: {
             query?: never;
@@ -1383,6 +1401,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/tables/{tableToken}/chat/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get chat conversation history for this table session */
+        get: operations["getChatHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{tableToken}/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a message and stream the chatbot response via SSE */
+        post: operations["streamChatMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/internal/chatbot/context": {
         parameters: {
             query?: never;
@@ -1633,6 +1685,49 @@ export interface components {
             activeTaxRate: components["schemas"]["TaxRateResponseDto"] | null;
             createdAt: string;
             updatedAt: string;
+        };
+        OpeningSessionDto: {
+            /** @example 10:00 */
+            open: string;
+            /**
+             * @description Lebih kecil dari open berarti lewat tengah malam
+             * @example 22:00
+             */
+            close: string;
+        };
+        WeeklyHoursDto: {
+            mon?: components["schemas"]["OpeningSessionDto"][];
+            tue?: components["schemas"]["OpeningSessionDto"][];
+            wed?: components["schemas"]["OpeningSessionDto"][];
+            thu?: components["schemas"]["OpeningSessionDto"][];
+            fri?: components["schemas"]["OpeningSessionDto"][];
+            sat?: components["schemas"]["OpeningSessionDto"][];
+            sun?: components["schemas"]["OpeningSessionDto"][];
+        };
+        ClosureDto: {
+            /** @example 2026-12-25 */
+            date: string;
+            /** @example Natal */
+            note: string;
+        };
+        RestaurantInfoResponseDto: {
+            weeklyHours: components["schemas"]["WeeklyHoursDto"];
+            closures: components["schemas"]["ClosureDto"][];
+            wifiSsid: string | null;
+            wifiPassword: string | null;
+            wifiPasswordHidden: boolean;
+            reservationAccepted: boolean | null;
+            reservationContact: string | null;
+            reservationNote: string;
+            /** @enum {string} */
+            halalStatus: "yes" | "no" | "unknown";
+            takeawayAvailable: boolean | null;
+            outsideFoodAllowed: boolean | null;
+            policyNote: string;
+            facilities: ("parking" | "prayer_room" | "smoking_area" | "air_conditioning" | "power_outlets" | "toilet" | "kids_area" | "wheelchair_access")[];
+            facilityNote: string;
+            /** Format: date-time */
+            updatedAt: string | null;
         };
         QrisImageUploadResponseDto: {
             storageKey: string;
@@ -2203,8 +2298,58 @@ export interface components {
             /** Format: uuid */
             sessionId: string;
             expiresAt: string;
-            /** Format: uri */
-            chatbotUrl: string;
+        };
+        ChatHistoryMessageDto: {
+            /** @enum {string} */
+            peran: "pengguna" | "asisten";
+            teks: string;
+            kartu: {
+                judul?: string;
+                menuItemIds?: string[];
+            }[];
+        };
+        ChatHistoryResponseDto: {
+            pesan: components["schemas"]["ChatHistoryMessageDto"][];
+        };
+        ChatbotWifiDto: {
+            ssid: string;
+            /** @description null bila password disembunyikan pemilik */
+            password: string | null;
+            passwordHidden: boolean;
+        };
+        ChatbotReservationDto: {
+            accepted: boolean | null;
+            contact: string | null;
+            note: string;
+        };
+        ChatbotPoliciesDto: {
+            /** @enum {string} */
+            halal: "yes" | "no" | "unknown";
+            takeaway: boolean | null;
+            outsideFood: boolean | null;
+            note: string;
+        };
+        ChatbotRestaurantInfoDto: {
+            weeklyHours: components["schemas"]["WeeklyHoursDto"];
+            /** @description Libur khusus 30 hari ke depan */
+            upcomingClosures: components["schemas"]["ClosureDto"][];
+            wifi: components["schemas"]["ChatbotWifiDto"] | null;
+            reservation: components["schemas"]["ChatbotReservationDto"];
+            policies: components["schemas"]["ChatbotPoliciesDto"];
+            facilities: ("parking" | "prayer_room" | "smoking_area" | "air_conditioning" | "power_outlets" | "toilet" | "kids_area" | "wheelchair_access")[];
+            facilityNote: string;
+        };
+        ChatbotOpeningStatusDto: {
+            /** @description false bila jam buka belum diisi */
+            configured: boolean;
+            isOpen: boolean | null;
+            /** @example 2026-11-23T18:30:00+07:00 */
+            localNow: string;
+            closesAt: string | null;
+            nextOpenAt: string | null;
+            /** @enum {string|null} */
+            reason: "closure" | "outside_hours" | null;
+            closureNote: string | null;
         };
         ChatbotTenantDto: {
             name: string;
@@ -2218,8 +2363,10 @@ export interface components {
             priceIncludesTax: boolean;
             /** @example 1100 */
             taxRateBps: number;
-            /** @description Jam buka, kebijakan, dan FAQ tenant */
+            /** @description Catatan lain dari pemilik (teks bebas) */
             knowledge: string;
+            info: components["schemas"]["ChatbotRestaurantInfoDto"];
+            openingStatus: components["schemas"]["ChatbotOpeningStatusDto"];
         };
         ChatbotTableDto: {
             /** @example M01 */
@@ -3389,6 +3536,124 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["RestaurantConfigResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getRestaurantInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RestaurantInfoResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    putRestaurantInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    weeklyHours: {
+                        mon?: {
+                            open: string;
+                            close: string;
+                        }[];
+                        tue?: {
+                            open: string;
+                            close: string;
+                        }[];
+                        wed?: {
+                            open: string;
+                            close: string;
+                        }[];
+                        thu?: {
+                            open: string;
+                            close: string;
+                        }[];
+                        fri?: {
+                            open: string;
+                            close: string;
+                        }[];
+                        sat?: {
+                            open: string;
+                            close: string;
+                        }[];
+                        sun?: {
+                            open: string;
+                            close: string;
+                        }[];
+                    };
+                    closures: {
+                        /** Format: date */
+                        date: string;
+                        /** @default  */
+                        note?: string;
+                    }[];
+                    wifiSsid: string | null;
+                    wifiPassword: string | null;
+                    wifiPasswordHidden: boolean;
+                    reservationAccepted: boolean | null;
+                    reservationContact: string | null;
+                    reservationNote: string;
+                    /** @enum {string} */
+                    halalStatus: "yes" | "no" | "unknown";
+                    takeawayAvailable: boolean | null;
+                    outsideFoodAllowed: boolean | null;
+                    policyNote: string;
+                    facilities: ("parking" | "prayer_room" | "smoking_area" | "air_conditioning" | "power_outlets" | "toilet" | "kids_area" | "wheelchair_access")[];
+                    facilityNote: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RestaurantInfoResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -6165,6 +6430,76 @@ export interface operations {
                         } | unknown[] | string) | null;
                     };
                 };
+            };
+        };
+    };
+    getChatHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ChatHistoryResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    streamChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                    /** @default [] */
+                    cart?: {
+                        id: string;
+                        menuItemId: string;
+                        optionChoiceIds: string[];
+                        note: string;
+                        quantity: number;
+                    }[];
+                    quickReplyId?: string;
+                    /** Format: uuid */
+                    clientMessageId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

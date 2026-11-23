@@ -3,8 +3,10 @@ import {
   cancelTaxRate,
   createTaxRate,
   getRestaurantConfig,
+  getRestaurantInfo,
   listTaxRates,
   masterDataKeys,
+  putRestaurantInfo,
   removeQrisImage,
   replaceQrisImage,
   updateRestaurantConfig,
@@ -30,6 +32,22 @@ export function useUpdateRestaurantConfig(tenantId: string) {
   return useMutation({
     mutationFn: updateRestaurantConfig,
     onSuccess: invalidate,
+  })
+}
+
+export function useRestaurantInfo(tenantId: string) {
+  return useQuery({
+    queryKey: masterDataKeys.restaurantInfo(tenantId),
+    queryFn: getRestaurantInfo,
+  })
+}
+
+export function usePutRestaurantInfo(tenantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: putRestaurantInfo,
+    onSuccess: (info) =>
+      queryClient.setQueryData(masterDataKeys.restaurantInfo(tenantId), info),
   })
 }
 

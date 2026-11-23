@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import { BookOpen, Bot, ImageUp, Sparkles, Store } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '#/components/ui/badge'
@@ -25,13 +25,9 @@ import type {
 
 const settingsRoute = getRouteApi('/settings')
 
-const KNOWLEDGE_TEMPLATE = `Jam operasional: Senin-Jumat 10.00-22.00, Sabtu-Minggu 09.00-23.00 WIB. Dapur tutup (last order) 30 menit sebelum resto tutup.
-Pembayaran: Melayani pembayaran tunai di kasir dan QRIS (dinamis/statis). Saat ini belum menerima pembayaran kartu debit atau kartu kredit.
-Fasilitas restoran: Tersedia mushola bersih dengan tempat wudhu, toilet pria/wanita terpisah, area makan indoor & outdoor, serta area parkir luas untuk motor dan mobil.
-Konektivitas Wi-Fi: Tersedia Wi-Fi gratis untuk pelanggan dengan nama jaringan (SSID) BanyuBening-Guest. Kata sandi dapat ditanyakan langsung ke kasir saat memesan.
-Kehalalan & Kualitas: Seluruh menu makanan dan minuman 100% halal, bebas alkohol, dan tidak menggunakan bahan olahan babi atau minyak babi (no pork, no lard).
-Pemesanan Takeaway / Bawa Pulang: Pesanan dapat dibawa pulang (takeaway). Kemasan makanan dan minuman menggunakan kemasan food-grade dengan biaya kemasan standar yang dihitung kasir saat pembayaran.
-Reservasi Meja & Rombongan: Melayani reservasi meja untuk keluarga atau rombongan (lebih dari 10 orang). Reservasi dapat dilakukan melalui WhatsApp resmi resto (tanyakan nomor kontak resmi ke kasir/staf kami).
+// Jam buka, Wi-Fi, reservasi, kebijakan, dan fasilitas diisi di halaman Info restoran.
+const KNOWLEDGE_TEMPLATE = `Dapur tutup (last order) 30 menit sebelum resto tutup.
+Pembayaran belum menerima kartu debit atau kartu kredit.
 Tingkat pedas bisa diminta saat memesan untuk menu yang punya pilihan level pedas.`
 
 export function RestaurantSettingsPage() {
@@ -218,7 +214,7 @@ export function RestaurantSettingsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                       <div className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
                         <BookOpen className="size-4 text-primary" />
-                        <span>Basis Pengetahuan Restoran (Knowledge Base)</span>
+                        <span>Catatan lain untuk chatbot</span>
                       </div>
                       <button
                         type="button"
@@ -232,9 +228,7 @@ export function RestaurantSettingsPage() {
                               shouldDirty: true,
                             },
                           )
-                          toast.info(
-                            'Template basis pengetahuan Banyu Bening telah dimuat ke form.',
-                          )
+                          toast.info('Contoh catatan lain dimuat ke form.')
                         }}
                       >
                         <Sparkles className="size-3.5" />
@@ -242,15 +236,20 @@ export function RestaurantSettingsPage() {
                       </button>
                     </div>
                     <p className="text-[11px] text-muted-foreground leading-relaxed mb-3">
-                      Informasi yang dibaca oleh asisten AI saat menjawab
-                      pertanyaan pelanggan (jam buka, metode pembayaran, Wi-Fi,
-                      fasilitas mushola/parkir, kehalalan, takeaway, dan
-                      reservasi).
+                      Hal lain yang perlu diketahui asisten AI. Jam buka, Wi-Fi,
+                      reservasi, kebijakan, dan fasilitas diisi di halaman{' '}
+                      <Link
+                        to="/settings/info"
+                        className="font-medium text-primary hover:underline"
+                      >
+                        Info restoran
+                      </Link>
+                      .
                     </p>
                     <TextareaField
                       id="chatbot-knowledge"
                       rows={8}
-                      placeholder="Tuliskan informasi jam operasional, metode pembayaran, fasilitas, Wi-Fi, kebijakan halal, reservasi, dan aturan pesan bawa pulang..."
+                      placeholder="Mis. aturan dapur, menu musiman, atau hal lain yang sering ditanyakan pelanggan..."
                       error={errors.chatbotKnowledge?.message}
                       {...form.register('chatbotKnowledge')}
                     />
