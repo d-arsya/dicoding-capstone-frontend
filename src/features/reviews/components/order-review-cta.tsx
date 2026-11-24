@@ -65,14 +65,12 @@ export function OrderReviewCta({
   if (dismissed) return null
 
   return (
-    <Card className="overflow-hidden border-0 bg-[#1B2A4A] p-6 text-center text-white shadow-sm">
-      <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-amber-400/20 text-amber-300">
-        <Star className="size-5 fill-amber-300 text-amber-300" />
+    <Card className="overflow-hidden border-0 bg-primary p-6 text-center text-primary-foreground shadow-sm">
+      <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-white/15 text-warning">
+        <Star className="size-5 fill-warning text-warning" />
       </div>
-      <h2 className="mt-3 text-[18px] font-bold tracking-tight">
-        {copy.ctaTitle}
-      </h2>
-      <p className="mx-auto mt-1.5 max-w-sm text-[12px] leading-5 text-white/75">
+      <h2 className="mt-3 text-lg font-bold tracking-tight">{copy.ctaTitle}</h2>
+      <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-primary-foreground/80">
         {copy.ctaSubtitle}
       </p>
 
@@ -97,13 +95,13 @@ export function OrderReviewCta({
                 })
               }
               aria-label={`${star} / 5`}
-              className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/10 transition-transform hover:scale-105 hover:border-amber-300 hover:bg-amber-400/20 active:scale-95"
+              className="flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 transition-transform hover:scale-105 hover:border-warning hover:bg-white/20 active:scale-95"
             >
               <Star
                 className={
                   active
-                    ? 'size-5 fill-amber-300 text-amber-300'
-                    : 'size-5 text-white/80'
+                    ? 'size-5 fill-warning text-warning'
+                    : 'size-5 text-primary-foreground/85'
                 }
               />
             </button>
@@ -116,7 +114,7 @@ export function OrderReviewCta({
         variant="ghost"
         size="sm"
         onClick={() => setDismissed(true)}
-        className="mt-4 text-[12px] text-white/70 hover:bg-white/10 hover:text-white"
+        className="mt-4 text-xs text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground"
       >
         {copy.maybeLater}
       </Button>

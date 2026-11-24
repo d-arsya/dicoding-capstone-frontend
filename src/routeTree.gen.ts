@@ -31,6 +31,7 @@ import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAdminsRouteImport } from './routes/platform/admins'
 import { Route as PlatformAssistantRouteImport } from './routes/platform/assistant'
 import { Route as PlatformAuditLogRouteImport } from './routes/platform/audit-log'
+import { Route as PlatformSentimentRouteImport } from './routes/platform/sentiment'
 import { Route as PlatformTenantsRouteImport } from './routes/platform/tenants'
 import { Route as ReceiptOrderIdRouteImport } from './routes/receipt/$orderId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -51,6 +52,7 @@ import { Route as InventoryWarehouseIndexRouteImport } from './routes/inventory/
 import { Route as InventoryWarehouseIngredientIdRouteImport } from './routes/inventory/warehouse/$ingredientId'
 import { Route as OrdersOrderTokenReviewRouteImport } from './routes/orders/$orderToken_.review'
 import { Route as PlatformAssistantTenantIdRouteImport } from './routes/platform/assistant_.$tenantId'
+import { Route as PlatformSentimentTenantIdRouteImport } from './routes/platform/sentiment_.$tenantId'
 import { Route as PlatformTenantsTenantIdRouteImport } from './routes/platform/tenants_.$tenantId'
 import { Route as SettingsProductsIndexRouteImport } from './routes/settings/products/index'
 import { Route as SettingsProductsProductIdRouteImport } from './routes/settings/products/$productId'
@@ -168,6 +170,11 @@ const PlatformAuditLogRoute = PlatformAuditLogRouteImport.update({
   path: '/audit-log',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const PlatformSentimentRoute = PlatformSentimentRouteImport.update({
+  id: '/sentiment',
+  path: '/sentiment',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
 const PlatformTenantsRoute = PlatformTenantsRouteImport.update({
   id: '/tenants',
   path: '/tenants',
@@ -274,6 +281,12 @@ const PlatformAssistantTenantIdRoute =
     path: '/assistant/$tenantId',
     getParentRoute: () => PlatformRouteRoute,
   } as any)
+const PlatformSentimentTenantIdRoute =
+  PlatformSentimentTenantIdRouteImport.update({
+    id: '/sentiment_/$tenantId',
+    path: '/sentiment/$tenantId',
+    getParentRoute: () => PlatformRouteRoute,
+  } as any)
 const PlatformTenantsTenantIdRoute = PlatformTenantsTenantIdRouteImport.update({
   id: '/tenants_/$tenantId',
   path: '/tenants/$tenantId',
@@ -326,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/assistant': typeof PlatformAssistantRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
+  '/platform/sentiment': typeof PlatformSentimentRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/info': typeof SettingsInfoRoute
@@ -343,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
   '/orders/$orderToken/review': typeof OrdersOrderTokenReviewRoute
   '/platform/assistant/$tenantId': typeof PlatformAssistantTenantIdRoute
+  '/platform/sentiment/$tenantId': typeof PlatformSentimentTenantIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
@@ -372,6 +387,7 @@ export interface FileRoutesByTo {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/assistant': typeof PlatformAssistantRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
+  '/platform/sentiment': typeof PlatformSentimentRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/info': typeof SettingsInfoRoute
@@ -389,6 +405,7 @@ export interface FileRoutesByTo {
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
   '/orders/$orderToken/review': typeof OrdersOrderTokenReviewRoute
   '/platform/assistant/$tenantId': typeof PlatformAssistantTenantIdRoute
+  '/platform/sentiment/$tenantId': typeof PlatformSentimentTenantIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
@@ -423,6 +440,7 @@ export interface FileRoutesById {
   '/platform/admins': typeof PlatformAdminsRoute
   '/platform/assistant': typeof PlatformAssistantRoute
   '/platform/audit-log': typeof PlatformAuditLogRoute
+  '/platform/sentiment': typeof PlatformSentimentRoute
   '/platform/tenants': typeof PlatformTenantsRoute
   '/receipt/$orderId': typeof ReceiptOrderIdRoute
   '/settings/info': typeof SettingsInfoRoute
@@ -440,6 +458,7 @@ export interface FileRoutesById {
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
   '/orders/$orderToken_/review': typeof OrdersOrderTokenReviewRoute
   '/platform/assistant_/$tenantId': typeof PlatformAssistantTenantIdRoute
+  '/platform/sentiment_/$tenantId': typeof PlatformSentimentTenantIdRoute
   '/platform/tenants_/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
   '/settings/products/new': typeof SettingsProductsNewRoute
@@ -475,6 +494,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/assistant'
     | '/platform/audit-log'
+    | '/platform/sentiment'
     | '/platform/tenants'
     | '/receipt/$orderId'
     | '/settings/info'
@@ -492,6 +512,7 @@ export interface FileRouteTypes {
     | '/inventory/warehouse/$ingredientId'
     | '/orders/$orderToken/review'
     | '/platform/assistant/$tenantId'
+    | '/platform/sentiment/$tenantId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
@@ -521,6 +542,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/assistant'
     | '/platform/audit-log'
+    | '/platform/sentiment'
     | '/platform/tenants'
     | '/receipt/$orderId'
     | '/settings/info'
@@ -538,6 +560,7 @@ export interface FileRouteTypes {
     | '/inventory/warehouse/$ingredientId'
     | '/orders/$orderToken/review'
     | '/platform/assistant/$tenantId'
+    | '/platform/sentiment/$tenantId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
@@ -571,6 +594,7 @@ export interface FileRouteTypes {
     | '/platform/admins'
     | '/platform/assistant'
     | '/platform/audit-log'
+    | '/platform/sentiment'
     | '/platform/tenants'
     | '/receipt/$orderId'
     | '/settings/info'
@@ -588,6 +612,7 @@ export interface FileRouteTypes {
     | '/inventory/warehouse/$ingredientId'
     | '/orders/$orderToken_/review'
     | '/platform/assistant_/$tenantId'
+    | '/platform/sentiment_/$tenantId'
     | '/platform/tenants_/$tenantId'
     | '/settings/products/$productId'
     | '/settings/products/new'
@@ -777,6 +802,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformAuditLogRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/sentiment': {
+      id: '/platform/sentiment'
+      path: '/sentiment'
+      fullPath: '/platform/sentiment'
+      preLoaderRoute: typeof PlatformSentimentRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/platform/tenants': {
       id: '/platform/tenants'
       path: '/tenants'
@@ -917,6 +949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformAssistantTenantIdRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/sentiment_/$tenantId': {
+      id: '/platform/sentiment_/$tenantId'
+      path: '/sentiment/$tenantId'
+      fullPath: '/platform/sentiment/$tenantId'
+      preLoaderRoute: typeof PlatformSentimentTenantIdRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/platform/tenants_/$tenantId': {
       id: '/platform/tenants_/$tenantId'
       path: '/tenants/$tenantId'
@@ -1018,9 +1057,11 @@ interface PlatformRouteRouteChildren {
   PlatformAdminsRoute: typeof PlatformAdminsRoute
   PlatformAssistantRoute: typeof PlatformAssistantRoute
   PlatformAuditLogRoute: typeof PlatformAuditLogRoute
+  PlatformSentimentRoute: typeof PlatformSentimentRoute
   PlatformTenantsRoute: typeof PlatformTenantsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   PlatformAssistantTenantIdRoute: typeof PlatformAssistantTenantIdRoute
+  PlatformSentimentTenantIdRoute: typeof PlatformSentimentTenantIdRoute
   PlatformTenantsTenantIdRoute: typeof PlatformTenantsTenantIdRoute
 }
 
@@ -1028,9 +1069,11 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformAdminsRoute: PlatformAdminsRoute,
   PlatformAssistantRoute: PlatformAssistantRoute,
   PlatformAuditLogRoute: PlatformAuditLogRoute,
+  PlatformSentimentRoute: PlatformSentimentRoute,
   PlatformTenantsRoute: PlatformTenantsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   PlatformAssistantTenantIdRoute: PlatformAssistantTenantIdRoute,
+  PlatformSentimentTenantIdRoute: PlatformSentimentTenantIdRoute,
   PlatformTenantsTenantIdRoute: PlatformTenantsTenantIdRoute,
 }
 

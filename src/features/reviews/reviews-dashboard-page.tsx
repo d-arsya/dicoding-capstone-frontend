@@ -2,17 +2,25 @@ import { useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import {
   AlertTriangle,
+  CalendarDays,
   CheckCircle2,
   Download,
   RefreshCw,
+  Smile,
   Star,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
-import { Card } from '#/components/ui/card'
+import { Card, CardContent } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
 import { Skeleton } from '#/components/ui/skeleton'
+import {
+  MetricCard,
+  Panel,
+} from '#/features/owner-dashboard/components/report-blocks'
+import { integer } from '#/features/owner-dashboard/reporting-format'
 import {
   useExportLabeledReviews,
   useRetryReviewSentiment,
@@ -41,9 +49,9 @@ const SENTIMENT_OPTIONS: ReadonlyArray<{
   label: string
   dotClass: string
 }> = [
-  { value: 'positive', label: 'Positif', dotClass: 'bg-emerald-500' },
-  { value: 'neutral', label: 'Netral', dotClass: 'bg-amber-500' },
-  { value: 'negative', label: 'Negatif', dotClass: 'bg-rose-500' },
+  { value: 'positive', label: 'Positif', dotClass: 'bg-success-foreground' },
+  { value: 'neutral', label: 'Netral', dotClass: 'bg-warning-foreground' },
+  { value: 'negative', label: 'Negatif', dotClass: 'bg-danger-foreground' },
 ]
 
 export function ReviewsDashboardPage({
@@ -131,15 +139,18 @@ export function ReviewsDashboardPage({
       : null
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex flex-col gap-4 py-2 sm:gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Tenant / Ulasan
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Ulasan Pelanggan
           </h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            Pantau kepuasan pelanggan, cek prediksi sentimen ragu, dan koreksi
-            label manual untuk melatih ulang model AI.
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
+            Pantau kepuasan pelanggan, periksa prediksi sentimen ragu, dan
+            koreksi label manual untuk melatih ulang model AI.
           </p>
         </div>
 
@@ -149,40 +160,67 @@ export function ReviewsDashboardPage({
           loading={exportLabeled.isPending}
           onClick={handleExportCsv}
         >
-          <Download className="size-4" />
+          <Download />
           Ekspor Dataset CSV
         </Button>
-      </div>
+      </header>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard
-          label="Sentimen Positif"
-          value={positivePct !== null ? `${positivePct}%` : '—'}
-          loading={summary.isPending}
-        />
-        <KpiCard
-          label="Minggu Ini"
-          value={summary.data ? String(summary.data.thisWeekReviews) : '—'}
-          loading={summary.isPending}
-        />
-        <KpiCard
-          label="Rata-rata Rating"
-          value={
-            summary.data?.averageRating !== null &&
-            summary.data?.averageRating !== undefined
-              ? `${summary.data.averageRating.toFixed(1)} ★`
-              : '—'
-          }
-          loading={summary.isPending}
-        />
-        <KpiCard
-          label="Perlu Dicek"
-          value={summary.data ? String(summary.data.needsReviewCount) : '—'}
-          accent="warning"
-          loading={summary.isPending}
-        />
-      </div>
+      {summary.isPending ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="h-28 rounded-2xl" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label="Sentimen positif"
+            value={positivePct !== null ? `${positivePct}%` : '—'}
+            note={
+              summary.data
+                ? `${integer.format(summary.data.positiveCount)} positif · ${integer.format(summary.data.negativeCount)} negatif`
+                : 'Belum ada data'
+            }
+            icon={<Smile />}
+          />
+          <MetricCard
+            label="Ulasan minggu ini"
+            value={
+              summary.data ? integer.format(summary.data.thisWeekReviews) : '—'
+            }
+            note={
+              summary.data
+                ? `Total ${integer.format(summary.data.totalReviews)} ulasan`
+                : '7 hari terakhir'
+            }
+            icon={<CalendarDays />}
+          />
+          <MetricCard
+            label="Rata-rata rating"
+            value={
+              summary.data?.averageRating !== null &&
+              summary.data?.averageRating !== undefined
+                ? `${summary.data.averageRating.toFixed(1)} / 5`
+                : '—'
+            }
+            note={
+              summary.data
+                ? `${integer.format(summary.data.manualLabeledCount)} dikoreksi manual`
+                : 'Skala 1 sampai 5'
+            }
+            icon={<Star />}
+          />
+          <MetricCard
+            label="Perlu dicek"
+            value={
+              summary.data ? integer.format(summary.data.needsReviewCount) : '—'
+            }
+            note="Keyakinan AI di zona ragu"
+            icon={<AlertTriangle />}
+          />
+        </div>
+      )}
 
       {/* Filter Pills */}
       <div className="flex flex-wrap items-center gap-2">
@@ -195,26 +233,22 @@ export function ReviewsDashboardPage({
             { key: 'neutral', label: 'Netral' },
           ] as const
         ).map((item) => (
-          <button
+          <Button
             key={item.key}
             type="button"
+            size="sm"
+            variant={filter === item.key ? 'primary' : 'outline'}
             onClick={() => {
               setFilter(item.key)
               setPage(1)
             }}
-            className={cn(
-              'rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors',
-              filter === item.key
-                ? 'border-[#1B2A4A] bg-[#1B2A4A] text-white'
-                : 'border-border bg-card text-foreground hover:bg-muted',
-            )}
           >
             {item.label}
-          </button>
+          </Button>
         ))}
       </div>
 
-      {/* Master-Detail Layout: Desktop 2 kolom (list + Fix Label panel), Mobile 1 kolom + bottom sheet */}
+      {/* Master-Detail Layout */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-3">
           {reviews.isPending ? (
@@ -226,17 +260,14 @@ export function ReviewsDashboardPage({
           ) : reviews.isError ? (
             <FeedbackState
               variant="error"
-              title="Gagal memuat ulasan"
+              title="Daftar ulasan belum dapat dimuat"
               description={apiErrorMessage(
                 reviews.error,
-                'Daftar ulasan belum dapat dimuat saat ini.',
+                'Periksa koneksi lalu coba lagi.',
               )}
               action={
-                <Button
-                  variant="outline"
-                  onClick={() => void reviews.refetch()}
-                >
-                  <RefreshCw className="size-4" /> Coba lagi
+                <Button size="sm" onClick={() => void reviews.refetch()}>
+                  <RefreshCw /> Coba lagi
                 </Button>
               }
             />
@@ -255,89 +286,88 @@ export function ReviewsDashboardPage({
                     key={item.id}
                     onClick={() => openEditor(item)}
                     className={cn(
-                      'cursor-pointer p-4 shadow-none transition-colors hover:border-[#1B2A4A]/40',
+                      'cursor-pointer transition-colors hover:border-primary/40',
                       isSelected &&
-                        'border-[#1B2A4A] bg-[#1B2A4A]/[0.03] ring-1 ring-[#1B2A4A]/20',
+                        'border-primary bg-primary-soft/20 ring-1 ring-primary/30',
                     )}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[12px]">
-                        <span className="inline-flex items-center gap-1 font-bold text-foreground">
-                          <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                          {item.rating}
-                        </span>
-                        {item.tableCode ? (
-                          <span className="font-semibold text-foreground">
-                            {item.tableCode}
+                    <CardContent className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="inline-flex items-center gap-1 font-bold text-foreground">
+                            <Star className="size-3.5 fill-warning text-warning" />
+                            {item.rating}
                           </span>
-                        ) : null}
-                        <span className="text-muted-foreground">
-                          {formatReviewTime(item.createdAt)}
-                        </span>
-                      </div>
-                      <SentimentBadge item={item} />
-                    </div>
-
-                    {item.comment ? (
-                      <p className="mt-2.5 text-[13px] leading-relaxed text-foreground">
-                        {item.comment}
-                      </p>
-                    ) : (
-                      <p className="mt-2 text-[12px] italic text-muted-foreground">
-                        Tanpa komentar tertulis
-                      </p>
-                    )}
-
-                    {item.tags.length > 0 ? (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {item.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
-                          >
-                            {copy.tags[tag]}
+                          {item.tableCode ? (
+                            <span className="font-semibold text-foreground">
+                              {item.tableCode}
+                            </span>
+                          ) : null}
+                          <span className="text-muted-foreground">
+                            {formatReviewTime(item.createdAt)}
                           </span>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        {item.aiNeedsReview && !item.manualSentiment ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-amber-700">
-                            <AlertTriangle className="size-3.5" />
-                            Keyakinan rendah · periksa label
-                          </span>
-                        ) : item.manualSentiment ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-                            <CheckCircle2 className="size-3.5" />
-                            Label manual tersimpan
-                          </span>
-                        ) : null}
+                        </div>
+                        <SentimentBadge item={item} />
                       </div>
 
-                      {canRelabel && item.aiStatus === 'failed' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          loading={retryAi.isPending}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleRetryAi(item.id)
-                          }}
-                        >
-                          <RefreshCw className="size-3.5" />
-                          Ulangi AI
-                        </Button>
+                      {item.comment ? (
+                        <p className="text-sm leading-relaxed text-foreground">
+                          {item.comment}
+                        </p>
+                      ) : (
+                        <p className="text-xs italic text-muted-foreground">
+                          Tanpa komentar tertulis
+                        </p>
+                      )}
+
+                      {item.tags.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.tags.map((tag) => (
+                            <Badge key={tag} variant="neutral" showDot={false}>
+                              {copy.tags[tag]}
+                            </Badge>
+                          ))}
+                        </div>
                       ) : null}
-                    </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
+                        <div>
+                          {item.aiNeedsReview && !item.manualSentiment ? (
+                            <span className="inline-flex items-center gap-1 font-medium text-warning-foreground">
+                              <AlertTriangle className="size-3.5" />
+                              Keyakinan rendah · periksa label
+                            </span>
+                          ) : item.manualSentiment ? (
+                            <span className="inline-flex items-center gap-1 font-medium text-success-foreground">
+                              <CheckCircle2 className="size-3.5" />
+                              Label manual tersimpan
+                            </span>
+                          ) : null}
+                        </div>
+
+                        {canRelabel && item.aiStatus === 'failed' ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            loading={retryAi.isPending}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleRetryAi(item.id)
+                            }}
+                          >
+                            <RefreshCw />
+                            Ulangi AI
+                          </Button>
+                        ) : null}
+                      </div>
+                    </CardContent>
                   </Card>
                 )
               })}
 
               {reviews.data.meta.total > reviews.data.meta.limit ? (
-                <div className="flex items-center justify-between pt-2 text-[12px] text-muted-foreground">
+                <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
                   <span>
                     Halaman {reviews.data.meta.page} dari{' '}
                     {Math.ceil(
@@ -374,7 +404,15 @@ export function ReviewsDashboardPage({
         {/* Desktop Side Panel: Fix Label */}
         <aside className="hidden lg:block">
           {selectedReview ? (
-            <Card className="sticky top-6 p-5 shadow-none">
+            <Panel
+              title={canRelabel ? 'Perbaiki Label' : 'Detail Sentimen'}
+              meta={
+                selectedReview.invoiceNumber
+                  ? `Order #${selectedReview.invoiceNumber}`
+                  : undefined
+              }
+              className="sticky top-6"
+            >
               <FixLabelContent
                 review={selectedReview}
                 canRelabel={canRelabel}
@@ -384,18 +422,18 @@ export function ReviewsDashboardPage({
                 saving={setManual.isPending}
                 onClose={() => setSelectedReview(null)}
               />
-            </Card>
+            </Panel>
           ) : (
-            <Card className="p-6 text-center shadow-none">
-              <p className="text-[13px] font-semibold text-foreground">
-                Pilih ulasan untuk diperiksa
-              </p>
-              <p className="mt-1 text-[12px] text-muted-foreground">
+            <Panel
+              title="Detail & Koreksi Label"
+              meta={canRelabel ? 'Mode Admin' : 'Mode baca saja (Owner)'}
+            >
+              <p className="text-sm text-muted-foreground">
                 {canRelabel
-                  ? 'Klik salah satu ulasan di sebelah kiri untuk melihat detail prediksi AI dan memperbaiki label manual.'
-                  : 'Klik salah satu ulasan di sebelah kiri untuk melihat detail prediksi AI (mode baca saja untuk Owner).'}
+                  ? 'Pilih salah satu ulasan di sebelah kiri untuk melihat detail prediksi AI dan memperbaiki label manual.'
+                  : 'Pilih salah satu ulasan di sebelah kiri untuk melihat detail prediksi AI.'}
               </p>
-            </Card>
+            </Panel>
           )}
         </aside>
       </div>
@@ -419,6 +457,7 @@ export function ReviewsDashboardPage({
                 onSave={handleSaveLabel}
                 saving={setManual.isPending}
                 onClose={() => setSelectedReview(null)}
+                showMobileHeader
               />
             ) : null}
           </Dialog.Popup>
@@ -436,6 +475,7 @@ function FixLabelContent({
   onSave,
   saving,
   onClose,
+  showMobileHeader = false,
 }: {
   review: ReviewItem
   canRelabel: boolean
@@ -444,6 +484,7 @@ function FixLabelContent({
   onSave: () => void
   saving: boolean
   onClose: () => void
+  showMobileHeader?: boolean
 }) {
   const aiPct =
     review.aiConfidence !== null ? Math.round(review.aiConfidence * 100) : null
@@ -453,33 +494,35 @@ function FixLabelContent({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[16px] font-bold">
-          {canRelabel ? 'Perbaiki Label' : 'Detail Sentimen'}
-        </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup"
-          className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <X className="size-4" />
-        </button>
-      </div>
+      {showMobileHeader ? (
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold">
+            {canRelabel ? 'Perbaiki Label' : 'Detail Sentimen'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      ) : null}
 
-      <div className="rounded-xl bg-muted/60 p-3.5 text-[12px]">
+      <div className="rounded-2xl bg-muted p-3.5 text-xs">
         <p className="text-muted-foreground">
           {review.tableCode ? `${review.tableCode} · ` : ''}
           {review.rating} bintang · AI: {aiLabelText}
           {aiPct !== null ? ` (${aiPct}%)` : ''}
         </p>
-        <p className="mt-1.5 text-[13px] font-medium text-foreground">
+        <p className="mt-1.5 text-sm font-medium text-foreground">
           {review.comment ?? 'Tanpa komentar tertulis'}
         </p>
       </div>
 
       <div>
-        <p className="text-[12px] font-semibold text-foreground">
+        <p className="text-xs font-semibold text-foreground">
           Sentimen yang benar
         </p>
         <div className="mt-2 grid grid-cols-3 gap-2">
@@ -492,9 +535,9 @@ function FixLabelContent({
                 disabled={!canRelabel}
                 onClick={() => onSelectSentiment(option.value)}
                 className={cn(
-                  'flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition-colors',
+                  'flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors',
                   active
-                    ? 'border-[#1B2A4A] bg-[#1B2A4A]/5 text-[#1B2A4A] ring-1 ring-[#1B2A4A]'
+                    ? 'border-primary bg-primary-soft text-primary ring-1 ring-primary'
                     : 'border-border bg-card text-foreground hover:bg-muted',
                   !canRelabel && 'cursor-not-allowed opacity-70',
                 )}
@@ -507,22 +550,29 @@ function FixLabelContent({
         </div>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         Disimpan sebagai label manual dan dipakai untuk melatih ulang model
         sentimen. Rating bintang pelanggan tidak berubah.
       </p>
 
       {canRelabel ? (
-        <Button
-          type="button"
-          loading={saving}
-          onClick={onSave}
-          className="h-10 w-full bg-[#1B2A4A] text-white hover:bg-[#1B2A4A]/90"
-        >
-          Simpan Label
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            loading={saving}
+            onClick={onSave}
+            className="flex-1"
+          >
+            Simpan Label
+          </Button>
+          {!showMobileHeader ? (
+            <Button type="button" variant="outline" onClick={onClose}>
+              Tutup
+            </Button>
+          ) : null}
+        </div>
       ) : (
-        <p className="rounded-lg bg-muted px-3 py-2 text-center text-[11px] font-medium text-muted-foreground">
+        <p className="rounded-xl bg-muted px-3 py-2 text-center text-xs font-medium text-muted-foreground">
           Hanya Admin yang dapat mengubah label manual.
         </p>
       )}
@@ -534,13 +584,13 @@ function SentimentBadge({ item }: { item: ReviewItem }) {
   const effective = item.effectiveSentiment
   if (!effective) {
     return (
-      <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+      <Badge variant={item.aiStatus === 'failed' ? 'danger' : 'neutral'}>
         {item.aiStatus === 'pending'
           ? 'Menunggu AI'
           : item.aiStatus === 'failed'
             ? 'AI Gagal'
             : 'Tanpa Label'}
-      </span>
+      </Badge>
     )
   }
 
@@ -552,61 +602,25 @@ function SentimentBadge({ item }: { item: ReviewItem }) {
 
   if (item.aiNeedsReview && !item.manualSentiment) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-        <AlertTriangle className="size-3" />
+      <Badge variant="warning">
         {label}
         {pct}
-      </span>
+      </Badge>
     )
   }
 
-  const color =
+  const variant =
     effective === 'positive'
-      ? 'bg-emerald-100 text-emerald-800'
+      ? 'success'
       : effective === 'negative'
-        ? 'bg-rose-100 text-rose-800'
-        : 'bg-amber-100 text-amber-800'
+        ? 'danger'
+        : 'warning'
 
   return (
-    <span
-      className={cn(
-        'rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
-        color,
-      )}
-    >
+    <Badge variant={variant}>
       {label}
       {item.manualSentiment ? ' · Manual' : pct}
-    </span>
-  )
-}
-
-function KpiCard({
-  label,
-  value,
-  accent,
-  loading,
-}: {
-  label: string
-  value: string
-  accent?: 'warning'
-  loading?: boolean
-}) {
-  return (
-    <Card
-      className={cn(
-        'p-4 shadow-none',
-        accent === 'warning' && 'border-amber-200 bg-amber-50/70',
-      )}
-    >
-      {loading ? (
-        <Skeleton className="h-7 w-16" />
-      ) : (
-        <p className="text-[22px] font-bold tracking-tight text-foreground">
-          {value}
-        </p>
-      )}
-      <p className="mt-1 text-[12px] text-muted-foreground">{label}</p>
-    </Card>
+    </Badge>
   )
 }
 
