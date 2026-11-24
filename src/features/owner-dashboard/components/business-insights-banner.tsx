@@ -201,9 +201,7 @@ export function BusinessInsightsBanner({ data }: BusinessInsightsBannerProps) {
                       </>
                     ) : null}
                     . Pembayaran digital QRIS berkontribusi{' '}
-                    <strong className="text-foreground">
-                      {qrisSharePct}%
-                    </strong>{' '}
+                    <strong className="text-foreground">{qrisSharePct}%</strong>{' '}
                     dari total penerimaan.
                     {inventory.criticalCount > 0 ? (
                       <>

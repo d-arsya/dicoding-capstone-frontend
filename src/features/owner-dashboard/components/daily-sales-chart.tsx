@@ -49,7 +49,9 @@ export function DailySalesChart({
     let runningProfit = 0
     let runningOrders = 0
     return points.map((point) => {
-      const estimatedProfit = Math.round(point.salesBeforeTax * grossMarginRatio)
+      const estimatedProfit = Math.round(
+        point.salesBeforeTax * grossMarginRatio,
+      )
       runningSales += point.salesBeforeTax
       runningProfit += estimatedProfit
       runningOrders += point.paidOrderCount
@@ -227,9 +229,7 @@ export function DailySalesChart({
               tick={mutedText}
               width={48}
               tickFormatter={(value: number) =>
-                mode === 'orders'
-                  ? integer.format(value)
-                  : compactRupiah(value)
+                mode === 'orders' ? integer.format(value) : compactRupiah(value)
               }
             />
             {mode === 'orders' ? (

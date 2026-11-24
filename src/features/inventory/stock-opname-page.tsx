@@ -115,45 +115,47 @@ export function StockOpnamePage() {
           <StockOpnameAnalyticsPanel opnames={query.data.items} />
           <div className="grid gap-3 sm:grid-cols-2">
             {query.data.items.map((item) => (
-            <Link
-              key={item.id}
-              to="/inventory/stock-opname/$opnameId"
-              params={{ opnameId: item.id }}
-              className="rounded-[var(--radius-2xl)] outline-none focus-visible:ring-3 focus-visible:ring-ring/25"
-            >
-              <Card className="h-full transition-colors hover:border-primary/50">
-                <CardHeader className="flex-row items-start justify-between gap-3">
-                  <div>
-                    <CardTitle>{formatDateTime(item.startedAt)}</CardTitle>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {item.scope === 'full' ? 'Semua bahan' : 'Bahan terpilih'}{' '}
-                      · {item.totals.ingredientCount} bahan
+              <Link
+                key={item.id}
+                to="/inventory/stock-opname/$opnameId"
+                params={{ opnameId: item.id }}
+                className="rounded-[var(--radius-2xl)] outline-none focus-visible:ring-3 focus-visible:ring-ring/25"
+              >
+                <Card className="h-full transition-colors hover:border-primary/50">
+                  <CardHeader className="flex-row items-start justify-between gap-3">
+                    <div>
+                      <CardTitle>{formatDateTime(item.startedAt)}</CardTitle>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {item.scope === 'full'
+                          ? 'Semua bahan'
+                          : 'Bahan terpilih'}{' '}
+                        · {item.totals.ingredientCount} bahan
+                      </p>
+                    </div>
+                    <Badge variant={opnameStatusBadge(item.status)}>
+                      {opnameStatusLabels[item.status]}
+                    </Badge>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Dihitung</p>
+                      <p className="font-semibold">
+                        {item.totals.countedCount}/{item.totals.ingredientCount}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Selisih</p>
+                      <p className="font-semibold">
+                        {item.totals.adjustedCount} bahan
+                      </p>
+                    </div>
+                    <p className="col-span-2 text-xs text-muted-foreground">
+                      Dimulai oleh {item.startedBy.displayName}
                     </p>
-                  </div>
-                  <Badge variant={opnameStatusBadge(item.status)}>
-                    {opnameStatusLabels[item.status]}
-                  </Badge>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Dihitung</p>
-                    <p className="font-semibold">
-                      {item.totals.countedCount}/{item.totals.ingredientCount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Selisih</p>
-                    <p className="font-semibold">
-                      {item.totals.adjustedCount} bahan
-                    </p>
-                  </div>
-                  <p className="col-span-2 text-xs text-muted-foreground">
-                    Dimulai oleh {item.startedBy.displayName}
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
           </div>
         </>
       )}

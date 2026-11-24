@@ -138,8 +138,7 @@ export function WarehouseAnalyticsPanel({ tenantId }: { tenantId: string }) {
                 content={({ active, payload }) => {
                   const row = active
                     ? (payload[0]?.payload as
-                        | (typeof stats.distData)[number]
-                        | undefined)
+                        (typeof stats.distData)[number] | undefined)
                     : undefined
                   return row ? (
                     <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-[var(--shadow-soft)]">
@@ -290,7 +289,8 @@ export function RestockForecastAnalyticsPanel({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle>
-              Simulasi Forecasting Kebutuhan Bahan 7 Hari &amp; Safety Stock (ML)
+              Simulasi Forecasting Kebutuhan Bahan 7 Hari &amp; Safety Stock
+              (ML)
             </CardTitle>
             <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
               Random Forest · WAPE 26,6% · SLA 95%
@@ -385,8 +385,7 @@ export function RestockForecastAnalyticsPanel({
               content={({ active, payload }) => {
                 const row = active
                   ? (payload[0]?.payload as
-                      | (typeof forecastRows)[number]
-                      | undefined)
+                      (typeof forecastRows)[number] | undefined)
                   : undefined
                 return row ? (
                   <div className="min-w-52 space-y-1.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-[var(--shadow-soft)]">
@@ -584,8 +583,7 @@ export function ExpiryRiskAnalyticsPanel({
                 content={({ active, payload }) => {
                   const row = active
                     ? (payload[0]?.payload as
-                        | (typeof analysis.buckets)[number]
-                        | undefined)
+                        (typeof analysis.buckets)[number] | undefined)
                     : undefined
                   return row ? (
                     <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-[var(--shadow-soft)]">
@@ -690,9 +688,14 @@ export function PurchasesAnalyticsPanel({
           </p>
         </div>
         <div className="text-right text-xs">
-          <span className="text-muted-foreground">Total Belanja Tercatat: </span>
+          <span className="text-muted-foreground">
+            Total Belanja Tercatat:{' '}
+          </span>
           <strong className="text-sm">{formatRupiah(totalSpend)}</strong>
-          <span className="text-muted-foreground"> ({totalItems} baris bahan)</span>
+          <span className="text-muted-foreground">
+            {' '}
+            ({totalItems} baris bahan)
+          </span>
         </div>
       </CardHeader>
       <CardContent>
@@ -733,8 +736,7 @@ export function PurchasesAnalyticsPanel({
               content={({ active, payload }) => {
                 const row = active
                   ? (payload[0]?.payload as
-                      | (typeof chartData)[number]
-                      | undefined)
+                      (typeof chartData)[number] | undefined)
                   : undefined
                 return row ? (
                   <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-[var(--shadow-soft)]">
@@ -773,14 +775,8 @@ export function StockOpnameAnalyticsPanel({
 }) {
   if (opnames.length === 0) return null
 
-  const totalCounted = opnames.reduce(
-    (a, o) => a + o.totals.countedCount,
-    0,
-  )
-  const totalAdjusted = opnames.reduce(
-    (a, o) => a + o.totals.adjustedCount,
-    0,
-  )
+  const totalCounted = opnames.reduce((a, o) => a + o.totals.countedCount, 0)
+  const totalAdjusted = opnames.reduce((a, o) => a + o.totals.adjustedCount, 0)
   const accuracyPct =
     totalCounted > 0
       ? Math.round(((totalCounted - totalAdjusted) / totalCounted) * 1000) / 10

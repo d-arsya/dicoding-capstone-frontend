@@ -93,52 +93,52 @@ export function PurchasesPage() {
           <PurchasesAnalyticsPanel purchases={query.data.items} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {query.data.items.map((purchase) => (
-            <Card key={purchase.id}>
-              <CardHeader className="flex-row items-start justify-between">
-                <div>
-                  <CardTitle>
-                    {purchase.referenceNumber || 'Tanpa nomor referensi'}
-                  </CardTitle>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {purchase.supplierName || 'Tanpa pemasok'}
+              <Card key={purchase.id}>
+                <CardHeader className="flex-row items-start justify-between">
+                  <div>
+                    <CardTitle>
+                      {purchase.referenceNumber || 'Tanpa nomor referensi'}
+                    </CardTitle>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {purchase.supplierName || 'Tanpa pemasok'}
+                    </p>
+                  </div>
+                  <Badge
+                    variant={
+                      purchase.status === 'received'
+                        ? 'success'
+                        : purchase.status === 'cancelled'
+                          ? 'danger'
+                          : 'warning'
+                    }
+                  >
+                    {purchaseLabels[purchase.status]}
+                  </Badge>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm">
+                    {formatDate(purchase.purchasedOn)} · {purchase.items.length}{' '}
+                    bahan
                   </p>
-                </div>
-                <Badge
-                  variant={
-                    purchase.status === 'received'
-                      ? 'success'
-                      : purchase.status === 'cancelled'
-                        ? 'danger'
-                        : 'warning'
-                  }
-                >
-                  {purchaseLabels[purchase.status]}
-                </Badge>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm">
-                  {formatDate(purchase.purchasedOn)} · {purchase.items.length}{' '}
-                  bahan
-                </p>
-                <p className="text-lg font-bold">
-                  {formatRupiah(purchase.totalCost)}
-                </p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  nativeButton={false}
-                  render={
-                    <Link
-                      to="/inventory/purchases/$purchaseId"
-                      params={{ purchaseId: purchase.id }}
-                    />
-                  }
-                >
-                  Lihat detail
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                  <p className="text-lg font-bold">
+                    {formatRupiah(purchase.totalCost)}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to="/inventory/purchases/$purchaseId"
+                        params={{ purchaseId: purchase.id }}
+                      />
+                    }
+                  >
+                    Lihat detail
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </>
       )}

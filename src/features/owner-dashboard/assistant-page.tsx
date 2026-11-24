@@ -112,10 +112,7 @@ export function AssistantContent({ data }: { data: ReportingAssistant }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
-        <Panel
-          title="Tren interaksi & konversi harian"
-          meta={period}
-        >
+        <Panel title="Tren interaksi & konversi harian" meta={period}>
           <AssistantDailyTrendChart daily={data.daily} />
         </Panel>
         <Panel

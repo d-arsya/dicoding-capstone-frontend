@@ -27,7 +27,7 @@ export function TopMenuChart({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
-           Kontribusi Pareto Top {sorted.length}
+          Kontribusi Pareto Top {sorted.length}
         </span>
         <div
           className="inline-flex rounded-xl bg-muted p-0.5 text-[11px]"
@@ -74,7 +74,10 @@ export function TopMenuChart({
               : 0
 
           return (
-            <div key={`${item.menuItemId}-${item.menuName}`} className="space-y-1">
+            <div
+              key={`${item.menuItemId}-${item.menuName}`}
+              className="space-y-1"
+            >
               <div className="flex items-baseline justify-between gap-2 text-xs">
                 <span className="truncate font-semibold">
                   {index + 1}. {item.menuName}

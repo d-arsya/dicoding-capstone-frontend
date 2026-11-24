@@ -63,7 +63,8 @@ export function PaymentMixChart({
               isAnimationActive={false}
               content={({ active, payload }) => {
                 const row = active
-                  ? (payload[0]?.payload as (typeof chartData)[number] | undefined)
+                  ? (payload[0]?.payload as
+                      (typeof chartData)[number] | undefined)
                   : undefined
                 return row ? (
                   <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-[var(--shadow-soft)]">

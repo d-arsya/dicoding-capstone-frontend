@@ -57,7 +57,7 @@ export function AssistantDailyTrendChart({
             [
               ['funnel_trend', 'Percakapan & Order'],
               ['items_added', 'Item Masuk Keranjang'],
-              ['cost_trend', 'Biaya LLM ($)']
+              ['cost_trend', 'Biaya LLM ($)'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -121,13 +121,7 @@ export function AssistantDailyTrendChart({
             style={{ width: '100%', height: '100%' }}
           >
             <defs>
-              <linearGradient
-                id={`${gradId}-conv`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
+              <linearGradient id={`${gradId}-conv`} x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="5%"
                   stopColor="var(--chart-1)"
@@ -139,13 +133,7 @@ export function AssistantDailyTrendChart({
                   stopOpacity={0.02}
                 />
               </linearGradient>
-              <linearGradient
-                id={`${gradId}-cost`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
+              <linearGradient id={`${gradId}-cost`} x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="5%"
                   stopColor="var(--chart-4)"
@@ -170,7 +158,9 @@ export function AssistantDailyTrendChart({
               axisLine={{ stroke: 'var(--border)' }}
               tick={mutedText}
               tickFormatter={(d: string) =>
-                daily.length === 1 ? dateOnly(d) : `${d.slice(8)}/${d.slice(5, 7)}`
+                daily.length === 1
+                  ? dateOnly(d)
+                  : `${d.slice(8)}/${d.slice(5, 7)}`
               }
             />
             <YAxis
@@ -196,7 +186,9 @@ export function AssistantDailyTrendChart({
                     </p>
                     <div className="space-y-1 border-t border-border/70 pt-1.5">
                       <div className="flex justify-between gap-4">
-                        <span className="text-muted-foreground">Percakapan</span>
+                        <span className="text-muted-foreground">
+                          Percakapan
+                        </span>
                         <span className="font-semibold">
                           {integer.format(pt.conversations)} sesi
                         </span>
@@ -369,8 +361,7 @@ export function AssistantHourlyLoadChart({
   )
 
   const totalMessages = hourly.reduce((a, b) => a + b, 0)
-  const peakPoint =
-    [...points].sort((a, b) => b.value - a.value)[0] ?? null
+  const peakPoint = [...points].sort((a, b) => b.value - a.value)[0] ?? null
   const lunchShare =
     totalMessages > 0
       ? Math.round(
@@ -649,7 +640,10 @@ export function AssistantLatencyReliabilityPanel({
         {latencyBars.map((bar) => {
           const widthPct =
             bar.ms !== null
-              ? Math.min(100, Math.max(8, Math.round((bar.ms / maxGaugeMs) * 100)))
+              ? Math.min(
+                  100,
+                  Math.max(8, Math.round((bar.ms / maxGaugeMs) * 100)),
+                )
               : 0
           return (
             <div key={bar.label} className="space-y-1">
@@ -683,7 +677,9 @@ export function AssistantLatencyReliabilityPanel({
         </div>
         <div>
           <p className="text-[11px] text-muted-foreground">Terputus</p>
-          <p className="mt-0.5 font-bold">{integer.format(totals.abortedTurns)}</p>
+          <p className="mt-0.5 font-bold">
+            {integer.format(totals.abortedTurns)}
+          </p>
         </div>
         <div>
           <p className="text-[11px] text-muted-foreground">Gagal</p>
@@ -708,9 +704,7 @@ export function AssistantTokenEconomicsPanel({
   const avgTokensPerMsg =
     totals.messages > 0 ? Math.round(totalTokens / totals.messages) : 0
   const costPerOrder =
-    totals.sessionsWithOrder > 0
-      ? totals.costUsd / totals.sessionsWithOrder
-      : 0
+    totals.sessionsWithOrder > 0 ? totals.costUsd / totals.sessionsWithOrder : 0
 
   return (
     <div className="space-y-4">

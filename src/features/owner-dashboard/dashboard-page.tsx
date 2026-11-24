@@ -148,13 +148,19 @@ function DashboardContent({
       ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title="Tren penjualan & profitabilitas harian" meta={periodLabel(data)}>
+        <Panel
+          title="Tren penjualan & profitabilitas harian"
+          meta={periodLabel(data)}
+        >
           <DailySalesChart
             points={finance.dailySales}
             grossMarginRatio={grossMarginRatio}
           />
         </Panel>
-        <Panel title="Proporsi metode pembayaran" meta="Distribusi Tunai vs QRIS">
+        <Panel
+          title="Proporsi metode pembayaran"
+          meta="Distribusi Tunai vs QRIS"
+        >
           <PaymentMixChart
             items={finance.paymentBreakdown}
             totalCollected={finance.totalCollected}
