@@ -126,7 +126,7 @@ export function BusinessInsightsBanner({ data }: BusinessInsightsBannerProps) {
       for (let i = 1; i < rows.length; i++) {
         const cols = rows[i]!.split(',').map((c) => c.trim())
         if (dateIdx >= 0 && cols[dateIdx]) {
-          dates.push(cols[dateIdx]!.slice(0, 10))
+          dates.push(cols[dateIdx].slice(0, 10))
         }
         const salesVal =
           salesIdx >= 0 ? Number(cols[salesIdx]?.replace(/[^0-9.-]/g, '')) : 0
