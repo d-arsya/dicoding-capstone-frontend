@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Bot, Info, LogOut, Menu, Store, X } from 'lucide-react'
+import { Bot, Info, LogOut, Menu, Star, Store, X } from 'lucide-react'
 import { Avatar } from '#/components/ui/avatar'
 import { cn } from '#/lib/utils'
 import { usePlatformLogout } from '#/hooks/use-platform'
@@ -22,6 +22,7 @@ interface NavItem {
 const navItems: readonly NavItem[] = [
   { label: 'Tenants', href: '/platform/tenants', icon: Store },
   { label: 'Asisten AI', href: '/platform/assistant', icon: Bot },
+  { label: 'Sentimen AI', href: '/platform/sentiment', icon: Star },
 ]
 
 interface SidebarNavContentProps {
@@ -85,7 +86,9 @@ function SidebarNavContent({
                 (currentPath === '/platform' ||
                   currentPath.startsWith('/platform/tenants'))) ||
               (item.href === '/platform/assistant' &&
-                currentPath.startsWith('/platform/assistant'))
+                currentPath.startsWith('/platform/assistant')) ||
+              (item.href === '/platform/sentiment' &&
+                currentPath.startsWith('/platform/sentiment'))
             const Icon = item.icon
 
             return (

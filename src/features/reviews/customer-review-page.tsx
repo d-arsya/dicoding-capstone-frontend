@@ -212,9 +212,7 @@ export function CustomerReviewPage({
 
           <div className="mt-6">
             <Link to="/orders/$orderToken" params={{ orderToken }}>
-              <Button className="w-full max-w-xs bg-[#1B2A4A] text-white hover:bg-[#1B2A4A]/90">
-                {copy.backToOrder}
-              </Button>
+              <Button className="w-full max-w-xs">{copy.backToOrder}</Button>
             </Link>
           </div>
         </main>
@@ -296,9 +294,9 @@ export function CustomerReviewPage({
                       onClick={() => toggleTag(tag)}
                       aria-pressed={selected}
                       className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors',
+                        'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                         selected
-                          ? 'border-[#1B2A4A] bg-[#1B2A4A] text-white'
+                          ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-card text-foreground hover:bg-muted',
                       )}
                     >
@@ -356,7 +354,7 @@ export function CustomerReviewPage({
               <Button
                 type="submit"
                 loading={submitReview.isPending}
-                className="h-11 w-full bg-[#1B2A4A] text-white hover:bg-[#1B2A4A]/90"
+                className="h-11 w-full"
               >
                 <Send className="size-4" />
                 {copy.sendReview}
@@ -399,12 +397,12 @@ function ReviewTopBar({
               <ArrowLeft className="size-4" />
             </Link>
           ) : (
-            <span className="flex size-9 items-center justify-center rounded-full bg-[#1B2A4A] text-amber-300">
+            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Leaf className="size-4" />
             </span>
           )}
           {tableLabel ? (
-            <span className="rounded-full bg-muted px-3 py-1 text-[12px] font-semibold text-foreground">
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground">
               {tableLabel}
             </span>
           ) : null}
@@ -423,7 +421,7 @@ function ReviewTopBar({
               className={cn(
                 'rounded-full px-2.5 py-1 uppercase transition-colors',
                 locale === code
-                  ? 'bg-[#1B2A4A] text-white'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
