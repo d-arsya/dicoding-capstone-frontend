@@ -2,7 +2,13 @@ import { Bot, MessagesSquare, ShoppingBag, Wallet } from 'lucide-react'
 import { useReportingAssistant } from '#/hooks/use-reporting'
 import { apiErrorMessage } from '#/lib/api/errors'
 import type { ReportingAssistant } from '#/lib/api/reporting'
-import { CountBarChart } from './components/count-bar-chart'
+import {
+  AssistantConversionFunnel,
+  AssistantDailyTrendChart,
+  AssistantHourlyLoadChart,
+  AssistantLatencyReliabilityPanel,
+  AssistantTokenEconomicsPanel,
+} from './components/assistant-analytics-charts'
 import {
   MetricCard,
   Panel,
@@ -17,7 +23,7 @@ import {
   ReportError,
   ReportLoading,
 } from './components/report-states'
-import { dateOnly, integer, percent, seconds, usd } from './reporting-format'
+import { dateOnly, integer, percent, usd } from './reporting-format'
 import {
   ASSISTANT_RETENTION_DAYS,
   resolveAssistantRange,
@@ -105,99 +111,43 @@ export function AssistantContent({ data }: { data: ReportingAssistant }) {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Panel title="Percakapan per hari" meta={period}>
-          <CountBarChart
-            caption="Percakapan dengan asisten per hari"
-            valueLabel="percakapan"
-            points={data.daily.map((day) => ({
-              key: day.date,
-              tick: day.date.slice(8),
-              title: dateOnly(day.date),
-              value: day.conversations,
-            }))}
-          />
+      <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
+        <Panel
+          title="Tren interaksi & konversi harian"
+          meta={period}
+        >
+          <AssistantDailyTrendChart daily={data.daily} />
         </Panel>
         <Panel
-          title="Jam tersibuk"
+          title="Distribusi beban jam tersibuk (24 jam)"
           meta="Pesan pelanggan per jam (waktu resto)"
         >
-          <CountBarChart
-            caption="Pesan pelanggan per jam"
-            valueLabel="pesan"
-            fit
-            tickEvery={3}
-            points={data.hourly.map((value, hour) => ({
-              key: String(hour),
-              tick: String(hour),
-              title: `${String(hour).padStart(2, '0')}.00–${String(hour).padStart(2, '0')}.59`,
-              value,
-            }))}
-          />
+          <AssistantHourlyLoadChart hourly={data.hourly} />
         </Panel>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <Panel title="Dampak ke pesanan">
-          <ValueRow
-            label="Item ditambahkan lewat chat"
-            value={integer.format(totals.itemsAdded)}
-          />
-          <ValueRow
-            label="Percakapan berakhir dengan pesanan"
-            note="Pesanan kedaluwarsa atau dibatalkan tidak dihitung"
-            value={integer.format(totals.sessionsWithOrder)}
-          />
-          <ValueRow
-            label="Tingkat konversi"
-            value={percent(totals.conversionBps)}
-            strong
-          />
+        <Panel
+          title="Corong konversi pemesanan AI (Funnel)"
+          meta="Dari interaksi pesan hingga menjadi order"
+        >
+          <AssistantConversionFunnel totals={totals} />
           <p className="text-xs leading-5 text-muted-foreground">
             Item yang ditambahkan dengan tombol pada kartu menu di chat tercatat
             sebagai pesanan biasa, bukan item lewat chat.
           </p>
         </Panel>
-        <Panel title="Kualitas layanan">
-          <ValueRow
-            label="Teks pertama muncul"
-            note="Median · 95% percakapan"
-            value={`${seconds(totals.firstTextP50Ms)} · ${seconds(totals.firstTextP95Ms)}`}
-          />
-          <ValueRow
-            label="Durasi balasan lengkap"
-            note="95% percakapan"
-            value={seconds(totals.turnP95Ms)}
-          />
-          <ValueRow
-            label="Balasan gagal"
-            note={`${integer.format(totals.failedTurns)} giliran`}
-            value={percent(totals.failureBps)}
-            tone={totals.failedTurns > 0 ? 'warning' : undefined}
-          />
-          <ValueRow
-            label="Terputus sebelum selesai"
-            value={integer.format(totals.abortedTurns)}
-          />
-          <ValueRow
-            label="Pesan dari tombol cepat"
-            value={integer.format(totals.quickReplyMessages)}
-          />
+        <Panel
+          title="Distribusi latensi (p50 vs p95) & reliabilitas"
+          meta="Kualitas layanan streaming SSE"
+        >
+          <AssistantLatencyReliabilityPanel totals={totals} />
         </Panel>
-        <Panel title="Biaya LLM" meta="Estimasi dari harga per token">
-          <ValueRow
-            label="Token masuk"
-            value={integer.format(totals.tokensIn)}
-          />
-          <ValueRow
-            label="Token keluar"
-            value={integer.format(totals.tokensOut)}
-          />
-          <ValueRow
-            label="Total biaya"
-            value={usd.format(totals.costUsd)}
-            strong
-          />
+        <Panel
+          title="Ekonomi token & efisiensi biaya LLM"
+          meta="Estimasi dari harga per token"
+        >
+          <AssistantTokenEconomicsPanel totals={totals} />
           <p className="text-xs leading-5 text-muted-foreground">
             Tagihan sebenarnya mengikuti akun penyedia LLM. Batas anggaran
             dipasang di akun penyedia.

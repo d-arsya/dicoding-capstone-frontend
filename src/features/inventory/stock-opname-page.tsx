@@ -14,6 +14,7 @@ import { TablePagination } from '#/components/ui/table'
 import { useIngredients } from '#/hooks/use-inventory'
 import { useCreateStockOpname, useStockOpnames } from '#/hooks/use-stock-opname'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { StockOpnameAnalyticsPanel } from './components/inventory-analytics-charts'
 import { InventoryLoadError, InventoryLoading } from './components/query-states'
 import { stockOpnameStartSchema } from './inventory.schema'
 import type { StockOpnameStartValues } from './inventory.schema'
@@ -110,8 +111,10 @@ export function StockOpnamePage() {
           }
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {query.data.items.map((item) => (
+        <>
+          <StockOpnameAnalyticsPanel opnames={query.data.items} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {query.data.items.map((item) => (
             <Link
               key={item.id}
               to="/inventory/stock-opname/$opnameId"
@@ -151,7 +154,8 @@ export function StockOpnamePage() {
               </Card>
             </Link>
           ))}
-        </div>
+          </div>
+        </>
       )}
 
       {query.data && query.data.meta.total > PAGE_SIZE ? (

@@ -20,6 +20,7 @@ import {
 } from '#/hooks/use-inventory'
 import type { Ingredient, IngredientListInput } from '#/lib/api/inventory'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { WarehouseAnalyticsPanel } from './components/inventory-analytics-charts'
 import { InventoryLoadError, InventoryLoading } from './components/query-states'
 import { ingredientSchema } from './inventory.schema'
 import type { IngredientFormValues, IngredientValues } from './inventory.schema'
@@ -74,6 +75,7 @@ export function WarehousePage() {
           ) : undefined
         }
       />
+      <WarehouseAnalyticsPanel tenantId={tenantId} />
       <Card>
         <CardContent className="grid gap-3 md:grid-cols-4">
           <SearchInput

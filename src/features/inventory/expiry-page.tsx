@@ -3,6 +3,7 @@ import { PageHeader } from '#/components/layout/page-header'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { useIngredients, useStockBatches } from '#/hooks/use-inventory'
 import type { StockBatch } from '#/lib/api/inventory'
+import { ExpiryRiskAnalyticsPanel } from './components/inventory-analytics-charts'
 import { InventoryLoadError, InventoryLoading } from './components/query-states'
 import { formatDate } from './inventory-format'
 import { useInventorySession } from './use-inventory-session'
@@ -46,6 +47,11 @@ export function ExpiryPage() {
         crumbs={[{ label: 'Inventori' }, { label: 'Kedaluwarsa' }]}
         title="Kedaluwarsa"
         subtitle="Batch ini hanya dapat dilihat; backend belum menyediakan aksi discard."
+      />
+      <ExpiryRiskAnalyticsPanel
+        expiredBatches={expired.data.items}
+        upcomingBatches={upcoming.data.items}
+        ingredientNames={ingredientNames}
       />
       <div className="grid gap-5 lg:grid-cols-2">
         <BatchList

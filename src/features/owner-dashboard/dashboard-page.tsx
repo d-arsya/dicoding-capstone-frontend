@@ -9,7 +9,9 @@ import { useReportingOverview } from '#/hooks/use-reporting'
 import { apiErrorMessage } from '#/lib/api/errors'
 import type { ReportingOverview } from '#/lib/api/reporting'
 import { AssistantSummaryPanel } from './assistant-page'
+import { BusinessInsightsBanner } from './components/business-insights-banner'
 import { DailySalesChart } from './components/daily-sales-chart'
+import { PaymentMixChart } from './components/payment-mix-chart'
 import {
   MetricCard,
   MiniMetric,
@@ -25,6 +27,7 @@ import {
   ReportError,
   ReportLoading,
 } from './components/report-states'
+import { TopMenuChart } from './components/top-menu-chart'
 import {
   dateOnly,
   dateTime,
@@ -91,6 +94,11 @@ function DashboardContent({
   timezone,
 }: DashboardContentProps) {
   const { finance } = data
+  const grossMarginRatio =
+    finance.hpp.coveredSalesBeforeTax > 0
+      ? finance.hpp.estimatedGrossProfit / finance.hpp.coveredSalesBeforeTax
+      : 0.64
+
   return (
     <div className="space-y-5">
       {finance.paidOrderCount === 0 ? (
@@ -99,6 +107,9 @@ function DashboardContent({
           menampilkan kondisi saat ini.
         </div>
       ) : null}
+
+      <BusinessInsightsBanner data={data} />
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Penjualan sebelum pajak"
@@ -137,18 +148,17 @@ function DashboardContent({
       ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title="Penjualan harian" meta={periodLabel(data)}>
-          <DailySalesChart points={finance.dailySales} />
+        <Panel title="Tren penjualan & profitabilitas harian" meta={periodLabel(data)}>
+          <DailySalesChart
+            points={finance.dailySales}
+            grossMarginRatio={grossMarginRatio}
+          />
         </Panel>
-        <Panel title="Metode pembayaran">
-          {finance.paymentBreakdown.map((item) => (
-            <ValueRow
-              key={item.method}
-              label={item.method === 'cash' ? 'Tunai' : 'QRIS'}
-              note={`${item.orderCount} transaksi`}
-              value={rupiah.format(item.amount)}
-            />
-          ))}
+        <Panel title="Proporsi metode pembayaran" meta="Distribusi Tunai vs QRIS">
+          <PaymentMixChart
+            items={finance.paymentBreakdown}
+            totalCollected={finance.totalCollected}
+          />
           <ReportLink to="/dashboard/finance" search={search}>
             Lihat rincian keuangan →
           </ReportLink>
@@ -156,16 +166,12 @@ function DashboardContent({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-4">
-        <Panel title="Menu terlaris" meta="Berdasarkan jumlah terjual">
+        <Panel title="Menu terlaris" meta="Analisis Pareto & kontribusi omzet">
           {data.topItems.length ? (
-            data.topItems.map((item, index) => (
-              <ValueRow
-                key={`${item.menuItemId}-${item.menuName}`}
-                label={`${index + 1}. ${item.menuName}`}
-                note={`${integer.format(item.quantity)} terjual`}
-                value={rupiah.format(item.salesBeforeTax)}
-              />
-            ))
+            <TopMenuChart
+              items={data.topItems}
+              totalSalesBeforeTax={finance.salesBeforeTax}
+            />
           ) : (
             <PanelEmpty text="Belum ada menu terjual pada periode ini." />
           )}

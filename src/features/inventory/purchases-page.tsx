@@ -12,6 +12,7 @@ import { TablePagination } from '#/components/ui/table'
 import { usePurchases } from '#/hooks/use-inventory'
 import type { PurchaseListInput } from '#/lib/api/inventory'
 import { formatRupiah } from '#/lib/format'
+import { PurchasesAnalyticsPanel } from './components/inventory-analytics-charts'
 import { InventoryLoadError, InventoryLoading } from './components/query-states'
 import { PAGE_SIZE, formatDate, purchaseLabels } from './inventory-format'
 import { useInventorySession } from './use-inventory-session'
@@ -88,8 +89,10 @@ export function PurchasesPage() {
           description="Pembelian yang sesuai filter akan tampil di sini."
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {query.data.items.map((purchase) => (
+        <>
+          <PurchasesAnalyticsPanel purchases={query.data.items} />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {query.data.items.map((purchase) => (
             <Card key={purchase.id}>
               <CardHeader className="flex-row items-start justify-between">
                 <div>
@@ -136,7 +139,8 @@ export function PurchasesPage() {
               </CardContent>
             </Card>
           ))}
-        </div>
+          </div>
+        </>
       )}
       {query.data && query.data.meta.total > PAGE_SIZE ? (
         <TablePagination
