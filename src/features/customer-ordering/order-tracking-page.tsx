@@ -24,6 +24,7 @@ import {
 } from '#/hooks/use-public-ordering'
 import type { PublicOrder } from '#/lib/api/public-ordering'
 import { apiErrorMessage } from '#/lib/api/errors'
+import { OrderReviewCta } from '#/features/reviews/components/order-review-cta'
 import { QrisPayment } from './components/qris-payment'
 import { rupiah } from './customer-format'
 
@@ -154,6 +155,11 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
               onFile={(file) => proof.mutate(file)}
             />
           ) : null}
+
+          <OrderReviewCta
+            orderToken={orderToken}
+            isPaid={value.paymentStatus === 'paid'}
+          />
 
           <Card className="p-5 shadow-none">
             <h2 className="text-[16px] font-bold">Rincian pesanan</h2>

@@ -18,6 +18,7 @@ import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as InventoryRouteRouteImport } from './routes/inventory/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlatformRouteRouteImport } from './routes/platform/route'
+import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
@@ -48,6 +49,7 @@ import { Route as InventoryStockOpnameIndexRouteImport } from './routes/inventor
 import { Route as InventoryStockOpnameOpnameIdRouteImport } from './routes/inventory/stock-opname/$opnameId'
 import { Route as InventoryWarehouseIndexRouteImport } from './routes/inventory/warehouse/index'
 import { Route as InventoryWarehouseIngredientIdRouteImport } from './routes/inventory/warehouse/$ingredientId'
+import { Route as OrdersOrderTokenReviewRouteImport } from './routes/orders/$orderToken_.review'
 import { Route as PlatformAssistantTenantIdRouteImport } from './routes/platform/assistant_.$tenantId'
 import { Route as PlatformTenantsTenantIdRouteImport } from './routes/platform/tenants_.$tenantId'
 import { Route as SettingsProductsIndexRouteImport } from './routes/settings/products/index'
@@ -99,6 +101,11 @@ const LoginRoute = LoginRouteImport.update({
 const PlatformRouteRoute = PlatformRouteRouteImport.update({
   id: '/platform',
   path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
@@ -256,6 +263,11 @@ const InventoryWarehouseIngredientIdRoute =
     path: '/warehouse/$ingredientId',
     getParentRoute: () => InventoryRouteRoute,
   } as any)
+const OrdersOrderTokenReviewRoute = OrdersOrderTokenReviewRouteImport.update({
+  id: '/orders/$orderToken_/review',
+  path: '/orders/$orderToken/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformAssistantTenantIdRoute =
   PlatformAssistantTenantIdRouteImport.update({
     id: '/assistant_/$tenantId',
@@ -305,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
+  '/reviews': typeof ReviewsRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
   '/dashboard/shifts': typeof DashboardShiftsRoute
@@ -328,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
   '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
+  '/orders/$orderToken/review': typeof OrdersOrderTokenReviewRoute
   '/platform/assistant/$tenantId': typeof PlatformAssistantTenantIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
@@ -349,6 +363,7 @@ export interface FileRoutesByTo {
   '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
+  '/reviews': typeof ReviewsRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
   '/dashboard/shifts': typeof DashboardShiftsRoute
@@ -372,6 +387,7 @@ export interface FileRoutesByTo {
   '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
   '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
+  '/orders/$orderToken/review': typeof OrdersOrderTokenReviewRoute
   '/platform/assistant/$tenantId': typeof PlatformAssistantTenantIdRoute
   '/platform/tenants/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
@@ -398,6 +414,7 @@ export interface FileRoutesById {
   '/cashier': typeof CashierRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
+  '/reviews': typeof ReviewsRoute
   '/staff': typeof StaffRoute
   '/dashboard/finance': typeof DashboardFinanceRoute
   '/dashboard/shifts': typeof DashboardShiftsRoute
@@ -421,6 +438,7 @@ export interface FileRoutesById {
   '/inventory/restock/drafts': typeof InventoryRestockDraftsRoute
   '/inventory/stock-opname/$opnameId': typeof InventoryStockOpnameOpnameIdRoute
   '/inventory/warehouse/$ingredientId': typeof InventoryWarehouseIngredientIdRoute
+  '/orders/$orderToken_/review': typeof OrdersOrderTokenReviewRoute
   '/platform/assistant_/$tenantId': typeof PlatformAssistantTenantIdRoute
   '/platform/tenants_/$tenantId': typeof PlatformTenantsTenantIdRoute
   '/settings/products/$productId': typeof SettingsProductsProductIdRoute
@@ -448,6 +466,7 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/change-password'
     | '/login'
+    | '/reviews'
     | '/staff'
     | '/dashboard/finance'
     | '/dashboard/shifts'
@@ -471,6 +490,7 @@ export interface FileRouteTypes {
     | '/inventory/restock/drafts'
     | '/inventory/stock-opname/$opnameId'
     | '/inventory/warehouse/$ingredientId'
+    | '/orders/$orderToken/review'
     | '/platform/assistant/$tenantId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
@@ -492,6 +512,7 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/change-password'
     | '/login'
+    | '/reviews'
     | '/staff'
     | '/dashboard/finance'
     | '/dashboard/shifts'
@@ -515,6 +536,7 @@ export interface FileRouteTypes {
     | '/inventory/restock/drafts'
     | '/inventory/stock-opname/$opnameId'
     | '/inventory/warehouse/$ingredientId'
+    | '/orders/$orderToken/review'
     | '/platform/assistant/$tenantId'
     | '/platform/tenants/$tenantId'
     | '/settings/products/$productId'
@@ -540,6 +562,7 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/change-password'
     | '/login'
+    | '/reviews'
     | '/staff'
     | '/dashboard/finance'
     | '/dashboard/shifts'
@@ -563,6 +586,7 @@ export interface FileRouteTypes {
     | '/inventory/restock/drafts'
     | '/inventory/stock-opname/$opnameId'
     | '/inventory/warehouse/$ingredientId'
+    | '/orders/$orderToken_/review'
     | '/platform/assistant_/$tenantId'
     | '/platform/tenants_/$tenantId'
     | '/settings/products/$productId'
@@ -589,10 +613,12 @@ export interface RootRouteChildren {
   CashierRoute: typeof CashierRoute
   ChangePasswordRoute: typeof ChangePasswordRoute
   LoginRoute: typeof LoginRoute
+  ReviewsRoute: typeof ReviewsRoute
   StaffRoute: typeof StaffRoute
   MenuTableTokenRoute: typeof MenuTableTokenRoute
   OrdersOrderTokenRoute: typeof OrdersOrderTokenRoute
   ReceiptOrderIdRoute: typeof ReceiptOrderIdRoute
+  OrdersOrderTokenReviewRoute: typeof OrdersOrderTokenReviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -658,6 +684,13 @@ declare module '@tanstack/react-router' {
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -870,6 +903,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InventoryWarehouseIngredientIdRouteImport
       parentRoute: typeof InventoryRouteRoute
     }
+    '/orders/$orderToken_/review': {
+      id: '/orders/$orderToken_/review'
+      path: '/orders/$orderToken/review'
+      fullPath: '/orders/$orderToken/review'
+      preLoaderRoute: typeof OrdersOrderTokenReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/platform/assistant_/$tenantId': {
       id: '/platform/assistant_/$tenantId'
       path: '/assistant/$tenantId'
@@ -1037,10 +1077,12 @@ const rootRouteChildren: RootRouteChildren = {
   CashierRoute: CashierRoute,
   ChangePasswordRoute: ChangePasswordRoute,
   LoginRoute: LoginRoute,
+  ReviewsRoute: ReviewsRoute,
   StaffRoute: StaffRoute,
   MenuTableTokenRoute: MenuTableTokenRoute,
   OrdersOrderTokenRoute: OrdersOrderTokenRoute,
   ReceiptOrderIdRoute: ReceiptOrderIdRoute,
+  OrdersOrderTokenReviewRoute: OrdersOrderTokenReviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

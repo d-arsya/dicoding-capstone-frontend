@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  Star,
   Users,
   X,
 } from 'lucide-react'
@@ -33,6 +34,7 @@ interface TenantNavItem {
     | '/app'
     | '/dashboard'
     | '/assistant'
+    | '/reviews'
     | '/cashier'
     | '/inventory/purchases'
     | '/staff'
@@ -71,7 +73,7 @@ function TenantSidebarContent({
             <img
               src="/logo/logo_color_transparent.png"
               alt="Tumbass"
-              className="h-7 w-auto max-w-[130px] object-contain object-left"
+              className="h-7 w-auto max-w-32.5 object-contain object-left"
             />
             <p className="truncate text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
               {tenantName}
@@ -192,6 +194,9 @@ export function TenantShell({ tenantName, user, children }: TenantShellProps) {
       : []),
     ...(canManageStaff
       ? ([{ href: '/assistant', label: 'Asisten AI', icon: Bot }] as const)
+      : []),
+    ...(canManageStaff
+      ? ([{ href: '/reviews', label: 'Ulasan', icon: Star }] as const)
       : []),
     ...(canManageStaff
       ? ([{ href: '/staff', label: 'Kelola staf', icon: Users }] as const)
