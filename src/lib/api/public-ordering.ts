@@ -13,17 +13,12 @@ export type PublicTable = components['schemas']['PublicTableResponseDto']
 export type PublicOrder = components['schemas']['OrderResponseDto']
 export type PaymentProof = components['schemas']['PaymentProofResponseDto']
 export type MenuItem = components['schemas']['MenuItemResponseDto']
+export type PublicPaymentMethod =
+  components['schemas']['PublicPaymentMethodResponseDto']
 export type CreateOrderInput = BodyOf<operations['createPublicOrder']>
 
-export interface PublicCatalog extends Omit<
-  GeneratedCatalog,
-  'taxRate' | 'paymentMethods'
-> {
+export interface PublicCatalog extends Omit<GeneratedCatalog, 'taxRate'> {
   taxRate: { rateBps: number; effectiveFrom: string }
-  paymentMethods: Array<{
-    method: 'cash' | 'qris'
-    enabled: boolean
-  }>
 }
 
 export interface RealtimeCredentials extends Omit<

@@ -38,7 +38,7 @@ export function QrisPayment({
         <span>
           <h2 className="text-[15px] font-bold">Pembayaran QRIS</h2>
           <p className="text-[11px] text-muted-foreground">
-            Bayar tepat {rupiah.format(order.grandTotal)}
+            Bayar tepat {rupiah.format(order.payment.chargedAmount)}
           </p>
         </span>
       </div>

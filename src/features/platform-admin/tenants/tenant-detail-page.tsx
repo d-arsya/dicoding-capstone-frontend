@@ -251,7 +251,7 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
           </div>
 
           {settlements.data ? (
-            <div className="grid gap-3 border-t border-border bg-muted/20 p-5 sm:grid-cols-4">
+            <div className="grid gap-3 border-t border-border bg-muted/20 p-5 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-xl border border-border bg-card p-3">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase">
                   Total Penjualan QRIS
@@ -262,7 +262,23 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
               </div>
               <div className="rounded-xl border border-border bg-card p-3">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase">
-                  Potongan MDR (0.7%)
+                  Total MDR Provider (0,7%)
+                </span>
+                <p className="mt-1 text-lg font-bold text-warning-foreground">
+                  {rupiah.format(settlements.data.totalProviderMdr)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  MDR Ditanggung Pelanggan
+                </span>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {rupiah.format(settlements.data.totalCustomerFees)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  MDR Dipotong dari Merchant
                 </span>
                 <p className="mt-1 text-lg font-bold text-warning-foreground">
                   {rupiah.format(settlements.data.totalMdrDeducted)}

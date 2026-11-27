@@ -1800,23 +1800,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/webhooks/{type}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Menerima webhook publik pihak ketiga berdasarkan tipe */
-        post: operations["WebhooksController_handleWebhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2113,6 +2096,10 @@ export interface components {
         PlatformTenantSettlementSummaryResponseDto: {
             /** @example 10000000 */
             totalGrossSales: number;
+            /** @example 70000 */
+            totalProviderMdr: number;
+            /** @example 35000 */
+            totalCustomerFees: number;
             /** @example 70000 */
             totalMdrDeducted: number;
             /** @example 9930000 */
@@ -2575,6 +2562,10 @@ export interface components {
             /** @example 10000000 */
             totalGrossSales: number;
             /** @example 70000 */
+            totalProviderMdr: number;
+            /** @example 35000 */
+            totalCustomerFees: number;
+            /** @example 70000 */
             totalMdrDeducted: number;
             /** @example 9930000 */
             totalNetPayable: number;
@@ -2670,6 +2661,17 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        PublicPaymentMethodResponseDto: {
+            /** @enum {string} */
+            method: "cash" | "qris";
+            enabled: boolean;
+            /** @enum {string|null} */
+            qrisMode: "manual_proof" | "midtrans" | null;
+            /** @enum {string|null} */
+            mdrHandling: "absorb" | "pass_to_customer" | null;
+            /** @example 70 */
+            mdrRateBps: number;
+        };
         PublicCatalogCategoryResponseDto: {
             /** Format: uuid */
             id: string;
@@ -2690,11 +2692,7 @@ export interface components {
             /** Format: uri */
             qrBaseUrl: string;
             priceIncludesTax: boolean;
-            paymentMethods: {
-                /** @enum {string} */
-                method?: "cash" | "qris";
-                enabled?: boolean;
-            }[];
+            paymentMethods: components["schemas"]["PublicPaymentMethodResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             categories: components["schemas"]["PublicCatalogCategoryResponseDto"][];
             taxRate: Record<string, never>;
@@ -2985,6 +2983,24 @@ export interface components {
             note: string | null;
             options: components["schemas"]["OrderOptionResponseDto"][];
         };
+        OrderPaymentSummaryResponseDto: {
+            /** @enum {string} */
+            provider: "manual" | "midtrans";
+            /** @enum {string|null} */
+            qrisMode: "manual_proof" | "midtrans" | null;
+            /** @enum {string|null} */
+            mdrHandling: "absorb" | "pass_to_customer" | null;
+            /** @example 70 */
+            mdrRateBps: number;
+            /** @example 100000 */
+            baseAmount: number;
+            /** @example 705 */
+            customerFeeAmount: number;
+            /** @example 100705 */
+            chargedAmount: number;
+            /** @example 705 */
+            providerMdrAmount: number;
+        };
         PaymentProofResponseDto: {
             /** Format: uuid */
             id: string;
@@ -3030,6 +3046,7 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            payment: components["schemas"]["OrderPaymentSummaryResponseDto"];
             proofAttempts: components["schemas"]["PaymentProofResponseDto"][];
             canResubmitPaymentProof: boolean;
             /** @example 12000 */
@@ -3124,6 +3141,7 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            payment: components["schemas"]["OrderPaymentSummaryResponseDto"];
             proofAttempts: components["schemas"]["PaymentProofResponseDto"][];
             canResubmitPaymentProof: boolean;
             /** @example 12000 */
@@ -7944,26 +7962,23 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    order_id: string;
+                    status_code: string;
+                    gross_amount: string;
+                    signature_key: string;
+                    transaction_status: string;
+                    transaction_id: string;
+                    payment_type?: string;
+                    fraud_status?: string;
+                    settlement_time?: string;
+                    custom_field1?: string;
                 };
-                content?: never;
             };
         };
-    };
-    WebhooksController_handleWebhook: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                type: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             200: {
                 headers: {

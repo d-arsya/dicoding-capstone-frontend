@@ -27,18 +27,11 @@ export function MenuList({
   onCategoryChange,
   onSelect,
 }: MenuListProps) {
-  const query = search.trim().toLocaleLowerCase('id')
-  const visibleItems = categories
-    .flatMap((category) => category.items)
-    .filter((item) => {
-      const matchesCategory =
-        !activeCategory || item.categoryId === activeCategory
-      const matchesSearch =
-        !query ||
-        item.name.toLocaleLowerCase('id').includes(query) ||
-        item.description?.toLocaleLowerCase('id').includes(query)
-      return matchesCategory && matchesSearch
-    })
+  const visibleItems = filterVisibleMenuItems(
+    categories,
+    search,
+    activeCategory,
+  )
 
   return (
     <>
@@ -100,6 +93,25 @@ export function MenuList({
       )}
     </>
   )
+}
+
+export function filterVisibleMenuItems(
+  categories: PublicCatalog['categories'],
+  search: string,
+  activeCategory: string | null,
+) {
+  const query = search.trim().toLocaleLowerCase('id-ID')
+  return categories
+    .flatMap((category) => category.items)
+    .filter((item) => {
+      if (query) {
+        return (
+          item.name.toLocaleLowerCase('id-ID').includes(query) ||
+          Boolean(item.description?.toLocaleLowerCase('id-ID').includes(query))
+        )
+      }
+      return !activeCategory || item.categoryId === activeCategory
+    })
 }
 
 type MenuCardProps = {

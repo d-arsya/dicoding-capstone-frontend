@@ -613,7 +613,7 @@ export function RestaurantSettingsPage() {
           </div>
         ) : payouts.data ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Card className="p-4 shadow-none">
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Total Penjualan QRIS
@@ -628,13 +628,37 @@ export function RestaurantSettingsPage() {
 
               <Card className="p-4 shadow-none">
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                  Potongan MDR (0.7%)
+                  Total MDR Provider (0,7%)
+                </p>
+                <p className="mt-1 text-2xl font-bold text-warning-foreground">
+                  {rupiah.format(payouts.data.summary.totalProviderMdr)}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Seluruh biaya pemrosesan Midtrans
+                </p>
+              </Card>
+
+              <Card className="p-4 shadow-none">
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  MDR Ditanggung Pelanggan
+                </p>
+                <p className="mt-1 text-2xl font-bold text-foreground">
+                  {rupiah.format(payouts.data.summary.totalCustomerFees)}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Biaya yang menutup potongan MDR
+                </p>
+              </Card>
+
+              <Card className="p-4 shadow-none">
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  MDR Ditanggung Merchant
                 </p>
                 <p className="mt-1 text-2xl font-bold text-warning-foreground">
                   {rupiah.format(payouts.data.summary.totalMdrDeducted)}
                 </p>
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  MDR yang ditanggung restoran
+                  Dipotong dari saldo payable restoran
                 </p>
               </Card>
 
@@ -658,7 +682,7 @@ export function RestaurantSettingsPage() {
                   {rupiah.format(payouts.data.summary.totalPaidOut)}
                 </p>
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  Termasuk biaya transfer transfer
+                  Termasuk biaya transfer
                 </p>
               </Card>
             </div>

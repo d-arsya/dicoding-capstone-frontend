@@ -1,4 +1,6 @@
 import { apiClient } from './client'
+import type { BodyOf, QueryOf } from './client'
+import type { components, operations } from './openapi.generated'
 
 interface ApiEnvelope<T> {
   data: T
@@ -13,86 +15,21 @@ interface PaginatedEnvelope<T> {
   }
 }
 
-export type ReviewSentimentLabel = 'positive' | 'neutral' | 'negative'
-export type ReviewAiStatus = 'pending' | 'completed' | 'skipped' | 'failed'
-export type ReviewTag =
-  | 'slow_service'
-  | 'tasty'
-  | 'friendly_staff'
-  | 'cold_food'
-  | 'good_value'
-  | 'cozy_place'
-
-export interface PublicReview {
-  id: string
-  orderId: string
-  rating: number
-  tags: ReviewTag[]
-  comment: string | null
-  createdAt: string
-}
-
-export interface ReviewItem {
-  id: string
-  orderId: string
-  invoiceNumber: string | null
-  tableCode: string | null
-  rating: number
-  tags: ReviewTag[]
-  comment: string | null
-  effectiveSentiment: ReviewSentimentLabel | null
-  aiSentiment: ReviewSentimentLabel | null
-  aiProbPositive: number | null
-  aiConfidence: number | null
-  aiNeedsReview: boolean
-  aiModelVersion: string | null
-  aiStatus: ReviewAiStatus
-  aiScoredAt: string | null
-  aiError: string | null
-  manualSentiment: ReviewSentimentLabel | null
-  manualLabeledBy: string | null
-  manualLabeledAt: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ReviewSummary {
-  totalReviews: number
-  thisWeekReviews: number
-  averageRating: number | null
-  positiveCount: number
-  neutralCount: number
-  negativeCount: number
-  unscoredCount: number
-  needsReviewCount: number
-  manualLabeledCount: number
-}
-
-export interface ReviewExportRow {
-  reviewId: string
-  rating: number
-  comment: string | null
-  manualSentiment: ReviewSentimentLabel
-  aiSentiment: ReviewSentimentLabel | null
-  aiProbPositive: number | null
-  aiModelVersion: string | null
-  manualLabeledAt: string
-}
-
-export interface CreatePublicReviewInput {
-  rating: number
-  tags: ReviewTag[]
-  comment?: string
-}
-
-export interface ListReviewsParams {
-  page?: number
-  pageSize?: number
-  sentiment?: ReviewSentimentLabel
-  needsReview?: boolean
-  aiStatus?: ReviewAiStatus
-  rating?: number
-}
+export type PublicReview = components['schemas']['PublicReviewResponseDto']
+export type ReviewItem = components['schemas']['ReviewItemResponseDto']
+export type ReviewSummary = components['schemas']['ReviewSummaryResponseDto']
+export type ReviewExportRow = components['schemas']['ReviewExportRowDto']
+export type ReviewTag = PublicReview['tags'][number]
+export type ReviewSentimentLabel = NonNullable<ReviewItem['effectiveSentiment']>
+export type ReviewAiStatus = ReviewItem['aiStatus']
+export type CreatePublicReviewInput = BodyOf<
+  operations['createPublicOrderReview']
+>
+type GeneratedListReviewsParams = QueryOf<operations['listReviews']>
+export type ListReviewsParams = Omit<
+  GeneratedListReviewsParams,
+  'needsReview'
+> & { needsReview?: boolean | undefined }
 
 export const reviewKeys = {
   all: ['reviews'] as const,
@@ -106,7 +43,7 @@ export async function getPublicOrderReview(orderToken: string) {
   const response = await apiClient.get<ApiEnvelope<PublicReview | null>>(
     `/api/v1/public/orders/${encodeURIComponent(orderToken)}/review`,
   )
-  return response.data.data
+  return response.data.data ? normalizePublicReview(response.data.data) : null
 }
 
 export async function createPublicOrderReview(
@@ -117,7 +54,7 @@ export async function createPublicOrderReview(
     `/api/v1/public/orders/${encodeURIComponent(orderToken)}/review`,
     input,
   )
-  return response.data.data
+  return normalizePublicReview(response.data.data)
 }
 
 export async function listReviews(params: ListReviewsParams = {}) {
@@ -135,7 +72,37 @@ export async function listReviews(params: ListReviewsParams = {}) {
     '/api/v1/reviews',
     { params: query },
   )
-  return response.data
+  return {
+    ...response.data,
+    data: response.data.data.map(normalizeReviewItem),
+  }
+}
+
+const reviewTags = new Set<ReviewTag>([
+  'slow_service',
+  'tasty',
+  'friendly_staff',
+  'cold_food',
+  'good_value',
+  'cozy_place',
+])
+
+export function normalizePublicReview(review: PublicReview): PublicReview {
+  return { ...review, tags: normalizeTags(review) }
+}
+
+function normalizeReviewItem(review: ReviewItem): ReviewItem {
+  return { ...review, tags: normalizeTags(review) }
+}
+
+function normalizeTags(review: { tags: ReviewTag[] }): ReviewTag[] {
+  const tags: unknown = (review as { tags?: unknown }).tags
+  return Array.isArray(tags)
+    ? tags.filter(
+        (tag): tag is ReviewTag =>
+          typeof tag === 'string' && reviewTags.has(tag as ReviewTag),
+      )
+    : []
 }
 
 export async function getReviewsSummary() {
@@ -153,14 +120,14 @@ export async function setReviewManualSentiment(
     `/api/v1/reviews/${encodeURIComponent(reviewId)}/sentiment`,
     { sentiment },
   )
-  return response.data.data
+  return normalizeReviewItem(response.data.data)
 }
 
 export async function retryReviewSentiment(reviewId: string) {
   const response = await apiClient.post<ApiEnvelope<ReviewItem>>(
     `/api/v1/reviews/${encodeURIComponent(reviewId)}/retry-sentiment`,
   )
-  return response.data.data
+  return normalizeReviewItem(response.data.data)
 }
 
 export async function exportLabeledReviews() {

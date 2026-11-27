@@ -77,7 +77,9 @@ export function CustomerReviewPage({
     )
   }
 
-  if (order.isPending || existingReview.isPending) {
+  const reviewEnabled = order.data?.paymentStatus === 'paid'
+
+  if (order.isPending || (reviewEnabled && existingReview.isPending)) {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar
@@ -106,6 +108,32 @@ export function CustomerReviewPage({
           variant="error"
           title="Pesanan tidak ditemukan"
           description="Tautan pesanan tidak valid atau sudah tidak berlaku."
+        />
+      </div>
+    )
+  }
+
+  if (reviewEnabled && existingReview.isError) {
+    return (
+      <div className="min-h-screen bg-background">
+        <ReviewTopBar
+          orderToken={orderToken}
+          locale={locale}
+          onLocaleChange={setLocale}
+        />
+        <FeedbackState
+          className="mx-auto mt-16 max-w-md px-4"
+          variant="error"
+          title="Ulasan belum dapat dibuka"
+          description="Status ulasan belum dapat diperiksa. Coba lagi agar ulasan tidak terkirim dua kali."
+          action={
+            <Button
+              variant="outline"
+              onClick={() => void existingReview.refetch()}
+            >
+              Coba lagi
+            </Button>
+          }
         />
       </div>
     )

@@ -87,6 +87,14 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
   const value = order.data
   const status = statusCopy(value)
   const latestProof = value.proofAttempts.at(-1)
+  const showMidtransQris =
+    value.payment.qrisMode === 'midtrans' &&
+    value.paymentStatus === 'pending_payment'
+  const showManualQris =
+    value.payment.qrisMode === 'manual_proof' &&
+    ['pending_proof', 'pending_verification', 'rejected'].includes(
+      value.paymentStatus,
+    )
 
   return (
     <PublicTrackingPage>
@@ -140,25 +148,23 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
             </Alert>
           ) : null}
 
-          {value.paymentMethod === 'qris' ? (
-            value.qris?.mode === 'midtrans' ? (
-              <MidtransQrisPayment order={value} />
-            ) : (
-              <QrisPayment
-                order={value}
-                latestProof={latestProof}
-                uploading={proof.isPending}
-                error={
-                  proof.isError
-                    ? apiErrorMessage(
-                        proof.error,
-                        'Bukti pembayaran belum dapat dikirim.',
-                      )
-                    : null
-                }
-                onFile={(file) => proof.mutate(file)}
-              />
-            )
+          {showMidtransQris ? <MidtransQrisPayment order={value} /> : null}
+
+          {showManualQris ? (
+            <QrisPayment
+              order={value}
+              latestProof={latestProof}
+              uploading={proof.isPending}
+              error={
+                proof.isError
+                  ? apiErrorMessage(
+                      proof.error,
+                      'Bukti pembayaran belum dapat dikirim.',
+                    )
+                  : null
+              }
+              onFile={(file) => proof.mutate(file)}
+            />
           ) : null}
 
           <OrderReviewCta
@@ -209,16 +215,16 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
                 label={`Pajak ${(value.taxRateBps / 100).toLocaleString('id-ID')}%`}
                 value={value.taxAmount}
               />
-              {value.qris?.mdrFee ? (
+              {value.payment.customerFeeAmount > 0 ? (
                 <MoneyRow
-                  label="Biaya Layanan QRIS (0.7%)"
-                  value={value.qris.mdrFee}
+                  label="Biaya layanan QRIS (0,7%)"
+                  value={value.payment.customerFeeAmount}
                 />
               ) : null}
               <div className="border-t border-border pt-3">
                 <MoneyRow
                   label="Total"
-                  value={value.grandTotal + (value.qris?.mdrFee ?? 0)}
+                  value={value.payment.chargedAmount}
                   strong
                 />
               </div>
