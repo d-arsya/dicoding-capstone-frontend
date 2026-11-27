@@ -487,7 +487,7 @@ function FixLabelContent({
   showMobileHeader?: boolean
 }) {
   const aiPct =
-    review.aiConfidence !== null ? Math.round(review.aiConfidence * 100) : null
+    review.aiConfidence != null ? Math.round(review.aiConfidence * 100) : null
   const aiLabelText = review.aiSentiment
     ? REVIEW_COPY.id.sentiments[review.aiSentiment]
     : 'Belum dinilai'
@@ -595,7 +595,7 @@ function SentimentBadge({ item }: { item: ReviewItem }) {
   }
 
   const pct =
-    !item.manualSentiment && item.aiConfidence !== null
+    !item.manualSentiment && item.aiConfidence != null
       ? ` ${Math.round(item.aiConfidence * 100)}%`
       : ''
   const label = REVIEW_COPY.id.sentiments[effective]
@@ -644,8 +644,8 @@ function downloadCsv(rows: ReviewExportRow[]) {
     'ai_model_version',
     'manual_labeled_at',
   ]
-  const escape = (value: string | number | null) => {
-    const str = value === null ? '' : String(value)
+  const escape = (value: string | number | null | undefined) => {
+    const str = value == null ? '' : String(value)
     return `"${str.replace(/"/g, '""')}"`
   }
   const lines = [

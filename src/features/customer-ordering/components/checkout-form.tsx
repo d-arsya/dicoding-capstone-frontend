@@ -7,10 +7,11 @@ import { Button } from '#/components/ui/button'
 import { InputField } from '#/components/ui/input'
 import { rupiah } from '../customer-format'
 import type { CheckoutValues } from '../customer-ordering.schema'
+import type { PublicPaymentMethod } from '#/lib/api/public-ordering'
 
 type CheckoutFormProps = {
   form: UseFormReturn<CheckoutValues>
-  qrisEnabled: boolean
+  qrisMethod: PublicPaymentMethod | undefined
   error: string | null
   submitting: boolean
   disabled: boolean
@@ -25,7 +26,7 @@ type CheckoutFormProps = {
  */
 export function CheckoutForm({
   form,
-  qrisEnabled,
+  qrisMethod,
   error,
   submitting,
   disabled,
@@ -86,12 +87,17 @@ export function CheckoutForm({
               />
               <PaymentButton
                 selected={field.value === 'qris'}
-                disabled={!qrisEnabled}
+                disabled={!qrisMethod?.enabled}
                 icon={<QrCode />}
                 label="QRIS"
                 description={
-                  qrisEnabled ? 'Scan lalu unggah bukti' : 'Belum tersedia'
+                  !qrisMethod?.enabled
+                    ? 'Belum tersedia'
+                    : qrisMethod.qrisMode === 'midtrans'
+                      ? ''
+                      : 'Scan lalu unggah bukti'
                 }
+                detail={qrisDetail(qrisMethod)}
                 onClick={() => field.onChange('qris')}
               />
             </div>
@@ -100,15 +106,21 @@ export function CheckoutForm({
       />
 
       <Alert className="mt-4" variant="info">
-        <AlertTitle>
+        <AlertTitle className="col-span-2">
           {paymentMethod === 'cash'
             ? 'Bayar ke kasir'
-            : 'Lanjutkan pembayaran QRIS'}
+            : qrisMethod?.qrisMode === 'midtrans'
+              ? 'Pembayaran QRIS otomatis'
+              : 'Lanjutkan pembayaran QRIS'}
         </AlertTitle>
-        <AlertDescription>
+        <AlertDescription className="-ml-3">
           {paymentMethod === 'cash'
             ? 'Setelah pesanan dibuat, tunjukkan nomor pesanan kepada kasir.'
-            : 'QR restoran dan unggah bukti tersedia setelah pesanan dibuat.'}
+            : qrisMethod?.qrisMode === 'midtrans'
+              ? qrisMethod.mdrHandling === 'pass_to_customer'
+                ? 'Biaya MDR 0,7% ditambahkan dengan gross-up. Nominal tepat ditampilkan setelah pesanan dibuat.'
+                : 'QR dinamis tersedia setelah pesanan dibuat dan pembayaran terverifikasi otomatis.'
+              : 'QR restoran dan unggah bukti tersedia setelah pesanan dibuat.'}
         </AlertDescription>
       </Alert>
 
@@ -137,6 +149,7 @@ type PaymentButtonProps = {
   icon: ReactNode
   label: string
   description: string
+  detail?: string | undefined
   onClick: () => void
 }
 
@@ -146,6 +159,7 @@ function PaymentButton({
   icon,
   label,
   description,
+  detail,
   onClick,
 }: PaymentButtonProps) {
   return (
@@ -165,6 +179,18 @@ function PaymentButton({
       <span className="block text-[10px] text-muted-foreground">
         {description}
       </span>
+      {detail ? (
+        <span className="mt-1 block text-[10px] font-medium text-foreground">
+          {detail}
+        </span>
+      ) : null}
     </button>
   )
+}
+
+function qrisDetail(method: PublicPaymentMethod | undefined) {
+  if (!method?.enabled || method.qrisMode !== 'midtrans') return undefined
+  return method.mdrHandling === 'pass_to_customer'
+    ? 'MDR 0,7% dibebankan ke pelanggan'
+    : 'MDR 0,7% ditanggung merchant'
 }

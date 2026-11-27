@@ -25,6 +25,7 @@ import {
 import type { PublicOrder } from '#/lib/api/public-ordering'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { OrderReviewCta } from '#/features/reviews/components/order-review-cta'
+import { MidtransQrisPayment } from './components/midtrans-qris-payment'
 import { QrisPayment } from './components/qris-payment'
 import { rupiah } from './customer-format'
 
@@ -86,6 +87,14 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
   const value = order.data
   const status = statusCopy(value)
   const latestProof = value.proofAttempts.at(-1)
+  const showMidtransQris =
+    value.payment.qrisMode === 'midtrans' &&
+    value.paymentStatus === 'pending_payment'
+  const showManualQris =
+    value.payment.qrisMode === 'manual_proof' &&
+    ['pending_proof', 'pending_verification', 'rejected'].includes(
+      value.paymentStatus,
+    )
 
   return (
     <PublicTrackingPage>
@@ -139,7 +148,9 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
             </Alert>
           ) : null}
 
-          {value.paymentMethod === 'qris' ? (
+          {showMidtransQris ? <MidtransQrisPayment order={value} /> : null}
+
+          {showManualQris ? (
             <QrisPayment
               order={value}
               latestProof={latestProof}
@@ -204,8 +215,18 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
                 label={`Pajak ${(value.taxRateBps / 100).toLocaleString('id-ID')}%`}
                 value={value.taxAmount}
               />
+              {value.payment.customerFeeAmount > 0 ? (
+                <MoneyRow
+                  label="Biaya layanan QRIS (0,7%)"
+                  value={value.payment.customerFeeAmount}
+                />
+              ) : null}
               <div className="border-t border-border pt-3">
-                <MoneyRow label="Total" value={value.grandTotal} strong />
+                <MoneyRow
+                  label="Total"
+                  value={value.payment.chargedAmount}
+                  strong
+                />
               </div>
             </div>
           </Card>

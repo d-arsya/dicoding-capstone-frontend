@@ -1,4 +1,4 @@
-import { CheckCircle2, Utensils } from 'lucide-react'
+import { Banknote, CheckCircle2, Utensils } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
@@ -179,6 +179,26 @@ export function OrderDetailPanel({
               onClick={() => onConfirmCash(order.id)}
             >
               <CheckCircle2 /> Konfirmasi pembayaran tunai
+            </Button>
+          </ActionPanel>
+        ) : null}
+
+        {order.paymentMethod === 'qris' &&
+        order.paymentStatus === 'pending_payment' &&
+        !pendingProof ? (
+          <ActionPanel
+            title="Menunggu QRIS otomatis (Midtrans)"
+            description="Pelanggan membayar via QRIS Midtrans. Jika pelanggan ingin beralih bayar tunai di kasir, Anda dapat mengonfirmasinya di sini."
+          >
+            <Button
+              className="w-full"
+              variant="outline"
+              loading={actionPending}
+              disabled={!shiftOpen}
+              onClick={() => onConfirmCash(order.id)}
+            >
+              <Banknote className="size-4" /> Beralih &amp; Konfirmasi Bayar
+              Tunai
             </Button>
           </ActionPanel>
         ) : null}

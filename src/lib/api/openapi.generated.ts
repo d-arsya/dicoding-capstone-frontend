@@ -120,6 +120,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/sentiment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get sentiment & AI model health overview across tenants (aggregates only) */
+        get: operations["getPlatformSentimentOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sentiment/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get sentiment aggregates for one tenant (audited, no comment text) */
+        get: operations["getPlatformSentimentTenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sentiment/reload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger sentiment model hot-reload from S3 (audited) */
+        post: operations["reloadPlatformSentimentModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tenants/summary": {
         parameters: {
             query?: never;
@@ -226,6 +277,41 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["PlatformController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{id}/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ringkasan saldo payable & settlement Midtrans platform */
+        get: operations["PlatformController_getTenantSettlements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{id}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Riwayat payout manual tenant */
+        get: operations["PlatformController_listPayouts"];
+        put?: never;
+        /** Mencatat payout manual dan bukti transfer ke tenant */
+        post: operations["PlatformController_recordPayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -568,6 +654,23 @@ export interface paths {
         put?: never;
         /** Cancel a future tax rate */
         post: operations["cancelTaxRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/restaurant-config/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Melihat ringkasan penyelesaian dan riwayat transfer dana (Payouts) */
+        get: operations["getTenantPayouts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1053,6 +1156,109 @@ export interface paths {
         /** Replace a menu recipe */
         put: operations["replaceMenuRecipe"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/orders/{orderToken}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get submitted customer review for an order */
+        get: operations["getPublicOrderReview"];
+        put?: never;
+        /** Submit a customer review for a paid order */
+        post: operations["createPublicOrderReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tenant customer reviews with sentiment filters */
+        get: operations["listReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get tenant review and sentiment summary */
+        get: operations["getReviewsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export manually labeled reviews for model retraining */
+        get: operations["exportLabeledReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{id}/sentiment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set or clear manual sentiment label for a review (Admin only) */
+        patch: operations["setReviewManualSentiment"];
+        trace?: never;
+    };
+    "/api/v1/reviews/{id}/retry-sentiment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-enqueue AI sentiment scoring for a review (Admin only) */
+        post: operations["retryReviewSentiment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1557,6 +1763,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/ping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liveness ping shallow
+         * @description Pemeriksaan ringan untuk probe latensi tanpa dependensi eksternal.
+         */
+        get: operations["HealthController_ping"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/midtrans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Menerima notifikasi webhook Midtrans (Public/Unauthenticated) */
+        post: operations["WebhooksController_handleMidtransWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1764,6 +2007,73 @@ export interface components {
             hourly: number[];
             tenant: components["schemas"]["PlatformAssistantTenantRefDto"];
         };
+        PlatformSentimentModelHealthDto: {
+            configured: boolean;
+            ready: boolean;
+            modelVersion?: string | null;
+        };
+        PlatformSentimentTotalsDto: {
+            totalReviews: number;
+            thisWeekReviews: number;
+            averageRating?: number | null;
+            positiveCount: number;
+            neutralCount: number;
+            negativeCount: number;
+            unscoredCount: number;
+            needsReviewCount: number;
+            failedCount: number;
+            manualLabeledCount: number;
+            overrideCount: number;
+            overrideRate?: number | null;
+        };
+        PlatformSentimentVersionDto: {
+            modelVersion: string;
+            totalScored: number;
+            manualLabeledCount: number;
+            overrideCount: number;
+            overrideRate?: number | null;
+        };
+        PlatformSentimentTenantRowDto: {
+            tenantId: string;
+            tenantName: string;
+            slug: string;
+            totalReviews: number;
+            averageRating?: number | null;
+            positiveCount: number;
+            neutralCount: number;
+            negativeCount: number;
+            needsReviewCount: number;
+            failedCount: number;
+            manualLabeledCount: number;
+            overrideCount: number;
+            overrideRate?: number | null;
+        };
+        PlatformSentimentOverviewResponseDto: {
+            days: number;
+            modelHealth: components["schemas"]["PlatformSentimentModelHealthDto"];
+            totals: components["schemas"]["PlatformSentimentTotalsDto"];
+            byModelVersion: components["schemas"]["PlatformSentimentVersionDto"][];
+            tenants: components["schemas"]["PlatformSentimentTenantRowDto"][];
+        };
+        PlatformSentimentRatingBucketDto: {
+            rating: number;
+            count: number;
+        };
+        PlatformSentimentTenantDetailResponseDto: {
+            days: number;
+            tenantId: string;
+            tenantName: string;
+            slug: string;
+            totals: components["schemas"]["PlatformSentimentTotalsDto"];
+            ratingDistribution: components["schemas"]["PlatformSentimentRatingBucketDto"][];
+            byModelVersion: components["schemas"]["PlatformSentimentVersionDto"][];
+        };
+        PlatformSentimentReloadResponseDto: {
+            /** @enum {string} */
+            status: "reloaded";
+            modelVersion: string;
+            source: string;
+        };
         PlatformTenantSummaryResponseDto: {
             total: number;
             active: number;
@@ -1780,6 +2090,47 @@ export interface components {
             metadata: {
                 [key: string]: unknown;
             };
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PlatformTenantSettlementSummaryResponseDto: {
+            /** @example 10000000 */
+            totalGrossSales: number;
+            /** @example 70000 */
+            totalProviderMdr: number;
+            /** @example 35000 */
+            totalCustomerFees: number;
+            /** @example 70000 */
+            totalMdrDeducted: number;
+            /** @example 9930000 */
+            totalNetPayable: number;
+            /** @example 5000000 */
+            totalPaidOut: number;
+            /** @example 4930000 */
+            remainingPayableBalance: number;
+        };
+        PlatformTenantPayoutResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tenantId: string;
+            /** @example 1000000 */
+            transferAmount: number;
+            /** @example 2500 */
+            disbursementFee: number;
+            /** @example 1002500 */
+            totalDeducted: number;
+            /** @example 2026-11-27 */
+            transferDate: string;
+            proofUrl: string;
+            /** @example BCA */
+            bankName: string;
+            /** @example 1234567890 */
+            accountNumber: string;
+            /** @example Banyu Bening Resto */
+            accountHolderName: string;
+            referenceNumber: string | null;
+            notes: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -2116,11 +2467,18 @@ export interface components {
             bestSellers: string[];
         };
         QrisInstructionResponseDto: {
+            /**
+             * @default manual_proof
+             * @enum {string}
+             */
+            mode: "manual_proof" | "midtrans";
             /** Format: uri */
             qrisUrl: string;
             /** Format: date-time */
             expiresAt: string;
             payload: string;
+            /** @example 350 */
+            mdrFee: number | null;
         };
         TaxRateResponseDto: {
             /** Format: uuid */
@@ -2147,6 +2505,25 @@ export interface components {
             orderExpiryMinutes: number;
             chatbotEnabled: boolean;
             chatbotKnowledge: string;
+            /**
+             * @default manual_proof
+             * @enum {string}
+             */
+            qrisMode: "manual_proof" | "midtrans";
+            /**
+             * @default platform
+             * @enum {string}
+             */
+            midtransCredentialMode: "platform" | "custom";
+            midtransServerKeyMasked: string | null;
+            midtransClientKey: string | null;
+            /** @default false */
+            midtransIsProduction: boolean;
+            /**
+             * @default absorb
+             * @enum {string}
+             */
+            qrisMdrHandling: "absorb" | "pass_to_customer";
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             activeTaxRate: components["schemas"]["TaxRateResponseDto"] | null;
             createdAt: string;
@@ -2180,6 +2557,49 @@ export interface components {
             headers: Record<string, never>;
             /** Format: date-time */
             expiresAt: string;
+        };
+        TenantPayoutSummaryResponseDto: {
+            /** @example 10000000 */
+            totalGrossSales: number;
+            /** @example 70000 */
+            totalProviderMdr: number;
+            /** @example 35000 */
+            totalCustomerFees: number;
+            /** @example 70000 */
+            totalMdrDeducted: number;
+            /** @example 9930000 */
+            totalNetPayable: number;
+            /** @example 5000000 */
+            totalPaidOut: number;
+            /** @example 4930000 */
+            remainingPayableBalance: number;
+        };
+        TenantPayoutItemResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1000000 */
+            transferAmount: number;
+            /** @example 2500 */
+            disbursementFee: number;
+            /** @example 1002500 */
+            totalDeducted: number;
+            /** @example 2026-11-27 */
+            transferDate: string;
+            proofUrl: string;
+            /** @example BCA */
+            bankName: string;
+            /** @example 1234567890 */
+            accountNumber: string;
+            /** @example Banyu Bening */
+            accountHolderName: string;
+            referenceNumber: string | null;
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TenantPayoutsOverviewResponseDto: {
+            summary: components["schemas"]["TenantPayoutSummaryResponseDto"];
+            payouts: components["schemas"]["TenantPayoutItemResponseDto"][];
         };
         CategoryResponseDto: {
             /** Format: uuid */
@@ -2241,6 +2661,17 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        PublicPaymentMethodResponseDto: {
+            /** @enum {string} */
+            method: "cash" | "qris";
+            enabled: boolean;
+            /** @enum {string|null} */
+            qrisMode: "manual_proof" | "midtrans" | null;
+            /** @enum {string|null} */
+            mdrHandling: "absorb" | "pass_to_customer" | null;
+            /** @example 70 */
+            mdrRateBps: number;
+        };
         PublicCatalogCategoryResponseDto: {
             /** Format: uuid */
             id: string;
@@ -2261,11 +2692,7 @@ export interface components {
             /** Format: uri */
             qrBaseUrl: string;
             priceIncludesTax: boolean;
-            paymentMethods: {
-                /** @enum {string} */
-                method?: "cash" | "qris";
-                enabled?: boolean;
-            }[];
+            paymentMethods: components["schemas"]["PublicPaymentMethodResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
             categories: components["schemas"]["PublicCatalogCategoryResponseDto"][];
             taxRate: Record<string, never>;
@@ -2434,6 +2861,64 @@ export interface components {
             optionAdjustments: components["schemas"]["RecipeAdjustmentResponseDto"][];
             inventoryTracked: boolean;
         };
+        PublicReviewResponseDto: {
+            id: string;
+            orderId: string;
+            rating: number;
+            tags: ("slow_service" | "tasty" | "friendly_staff" | "cold_food" | "good_value" | "cozy_place")[];
+            comment?: string | null;
+            createdAt: string;
+        };
+        ReviewItemResponseDto: {
+            id: string;
+            orderId: string;
+            invoiceNumber?: string | null;
+            tableCode?: string | null;
+            rating: number;
+            tags: ("slow_service" | "tasty" | "friendly_staff" | "cold_food" | "good_value" | "cozy_place")[];
+            comment?: string | null;
+            /** @enum {string|null} */
+            effectiveSentiment?: "positive" | "neutral" | "negative" | null;
+            /** @enum {string|null} */
+            aiSentiment?: "positive" | "neutral" | "negative" | null;
+            aiProbPositive?: number | null;
+            aiConfidence?: number | null;
+            aiNeedsReview: boolean;
+            aiModelVersion?: string | null;
+            /** @enum {string} */
+            aiStatus: "pending" | "completed" | "skipped" | "failed";
+            aiScoredAt?: string | null;
+            aiError?: string | null;
+            /** @enum {string|null} */
+            manualSentiment?: "positive" | "neutral" | "negative" | null;
+            manualLabeledBy?: string | null;
+            manualLabeledAt?: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        ReviewSummaryResponseDto: {
+            totalReviews: number;
+            thisWeekReviews: number;
+            averageRating?: number | null;
+            positiveCount: number;
+            neutralCount: number;
+            negativeCount: number;
+            unscoredCount: number;
+            needsReviewCount: number;
+            manualLabeledCount: number;
+        };
+        ReviewExportRowDto: {
+            reviewId: string;
+            rating: number;
+            comment?: string | null;
+            /** @enum {string} */
+            manualSentiment: "positive" | "neutral" | "negative";
+            /** @enum {string|null} */
+            aiSentiment?: "positive" | "neutral" | "negative" | null;
+            aiProbPositive?: number | null;
+            aiModelVersion?: string | null;
+            manualLabeledAt: string;
+        };
         StaffResponseDto: {
             /** Format: uuid */
             id: string;
@@ -2498,6 +2983,24 @@ export interface components {
             note: string | null;
             options: components["schemas"]["OrderOptionResponseDto"][];
         };
+        OrderPaymentSummaryResponseDto: {
+            /** @enum {string} */
+            provider: "manual" | "midtrans";
+            /** @enum {string|null} */
+            qrisMode: "manual_proof" | "midtrans" | null;
+            /** @enum {string|null} */
+            mdrHandling: "absorb" | "pass_to_customer" | null;
+            /** @example 70 */
+            mdrRateBps: number;
+            /** @example 100000 */
+            baseAmount: number;
+            /** @example 705 */
+            customerFeeAmount: number;
+            /** @example 100705 */
+            chargedAmount: number;
+            /** @example 705 */
+            providerMdrAmount: number;
+        };
         PaymentProofResponseDto: {
             /** Format: uuid */
             id: string;
@@ -2543,6 +3046,7 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            payment: components["schemas"]["OrderPaymentSummaryResponseDto"];
             proofAttempts: components["schemas"]["PaymentProofResponseDto"][];
             canResubmitPaymentProof: boolean;
             /** @example 12000 */
@@ -2637,6 +3141,7 @@ export interface components {
             createdAt: string;
             items: components["schemas"]["OrderItemResponseDto"][];
             qris: components["schemas"]["QrisInstructionResponseDto"] | null;
+            payment: components["schemas"]["OrderPaymentSummaryResponseDto"];
             proofAttempts: components["schemas"]["PaymentProofResponseDto"][];
             canResubmitPaymentProof: boolean;
             /** @example 12000 */
@@ -2774,6 +3279,7 @@ export interface components {
             centrifugo: components["schemas"]["IntegrationHealthDto"];
             s3: components["schemas"]["IntegrationHealthDto"];
             waha: components["schemas"]["IntegrationHealthDto"];
+            ai: components["schemas"]["IntegrationHealthDto"];
         };
         HealthDataDto: {
             /**
@@ -3037,6 +3543,108 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["PlatformAssistantTenantResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPlatformSentimentOverview: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformSentimentOverviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPlatformSentimentTenant: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformSentimentTenantDetailResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    reloadPlatformSentimentModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformSentimentReloadResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -3337,6 +3945,107 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["PlatformTenantResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    PlatformController_getTenantSettlements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformTenantSettlementSummaryResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    PlatformController_listPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformTenantPayoutResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    PlatformController_recordPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PlatformTenantPayoutResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -3840,6 +4549,15 @@ export interface operations {
                     orderExpiryMinutes?: number;
                     chatbotEnabled?: boolean;
                     chatbotKnowledge?: string;
+                    /** @enum {string} */
+                    qrisMode?: "manual_proof" | "midtrans";
+                    /** @enum {string} */
+                    midtransCredentialMode?: "platform" | "custom";
+                    midtransServerKey?: string | null;
+                    midtransClientKey?: string | null;
+                    midtransIsProduction?: boolean;
+                    /** @enum {string} */
+                    qrisMdrHandling?: "absorb" | "pass_to_customer";
                 };
             };
         };
@@ -4192,6 +4910,38 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["TaxRateResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getTenantPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["TenantPayoutsOverviewResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -5721,6 +6471,258 @@ export interface operations {
             };
         };
     };
+    getPublicOrderReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PublicReviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    createPublicOrderReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number;
+                    tags?: ("slow_service" | "tasty" | "friendly_staff" | "cold_food" | "good_value" | "cozy_place")[];
+                    comment?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["PublicReviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listReviews: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                sentiment?: "positive" | "neutral" | "negative";
+                needsReview?: "true" | "false";
+                aiStatus?: "pending" | "completed" | "skipped" | "failed";
+                rating?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReviewItemResponseDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getReviewsSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReviewSummaryResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    exportLabeledReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReviewExportRowDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    setReviewManualSentiment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string|null} */
+                    sentiment: "positive" | "neutral" | "negative" | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReviewItemResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    retryReviewSentiment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReviewItemResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     StaffController_list: {
         parameters: {
             query?: {
@@ -6933,6 +7935,56 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HealthResponseDto"];
                 };
+            };
+        };
+    };
+    HealthController_ping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebhooksController_handleMidtransWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    order_id: string;
+                    status_code: string;
+                    gross_amount: string;
+                    signature_key: string;
+                    transaction_status: string;
+                    transaction_id: string;
+                    payment_type?: string;
+                    fraud_status?: string;
+                    settlement_time?: string;
+                    custom_field1?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CheckCircle2, Star } from 'lucide-react'
+import { CheckCircle2, RefreshCw, Star } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { usePublicOrderReview } from '#/hooks/use-reviews'
@@ -25,6 +25,24 @@ export function OrderReviewCta({
   const copy = REVIEW_COPY[locale]
 
   if (!isPaid || review.isPending) return null
+
+  if (review.isError) {
+    return (
+      <Card className="flex items-center justify-between gap-4 p-4 shadow-none">
+        <p className="text-[12px] text-muted-foreground">
+          Status ulasan belum dapat diperiksa.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => void review.refetch()}
+        >
+          <RefreshCw /> Coba lagi
+        </Button>
+      </Card>
+    )
+  }
 
   if (review.data) {
     return (

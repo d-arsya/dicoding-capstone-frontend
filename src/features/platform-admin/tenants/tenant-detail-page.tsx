@@ -8,13 +8,16 @@ import {
   Check,
   CirclePlay,
   Copy,
+  ExternalLink,
   Globe2,
   KeyRound,
   Pencil,
+  Plus,
   PowerOff,
   RefreshCw,
   ShieldCheck,
   UserRoundPen,
+  Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '#/components/ui/badge'
@@ -22,33 +25,58 @@ import { Button, buttonVariants } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
 import { Skeleton } from '#/components/ui/skeleton'
-import { TablePagination } from '#/components/ui/table'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TablePagination,
+  TableRow,
+} from '#/components/ui/table'
 import {
   usePlatformTenant,
   usePlatformTenantActivity,
+  usePlatformTenantPayouts,
+  usePlatformTenantSettlements,
 } from '#/hooks/use-platform'
 import type { PlatformTenant, PlatformTenantActivity } from '#/lib/api/platform'
 import { cn } from '#/lib/utils'
 import {
   EditTenantModal,
   EditTenantOwnerModal,
+  RecordPayoutModal,
   ResetOwnerCredentialsModal,
   TenantStatusModal,
 } from '../components/tenant-modals'
 import { TenantStatusBadge } from '../components/tenant-status-badge'
 
 const ACTIVITY_PAGE_SIZE = 8
+const PAYOUT_PAGE_SIZE = 5
+
+const rupiah = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+})
 
 export function TenantDetailPage({ tenantId }: { tenantId: string }) {
   const [activityPage, setActivityPage] = useState(1)
+  const [payoutPage, setPayoutPage] = useState(1)
   const [modal, setModal] = useState<
-    'edit' | 'owner' | 'credentials' | 'status' | null
+    'edit' | 'owner' | 'credentials' | 'status' | 'payout' | null
   >(null)
   const tenant = usePlatformTenant(tenantId)
   const activity = usePlatformTenantActivity(
     tenantId,
     activityPage,
     ACTIVITY_PAGE_SIZE,
+  )
+  const settlements = usePlatformTenantSettlements(tenantId)
+  const payouts = usePlatformTenantPayouts(
+    tenantId,
+    payoutPage,
+    PAYOUT_PAGE_SIZE,
   )
 
   if (tenant.isPending) {
@@ -206,6 +234,161 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
 
       <Card>
         <CardContent className="p-0">
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <SectionTitle
+                icon={<Wallet className="text-primary" />}
+                title="Penyelesaian & Payout (Transfer Manual)"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Ringkasan saldo transaksi online Midtrans dan pencatatan
+                transfer dana ke rekening tenant.
+              </p>
+            </div>
+            <Button size="sm" onClick={() => setModal('payout')}>
+              <Plus className="size-4" /> Catat Payout Baru
+            </Button>
+          </div>
+
+          {settlements.data ? (
+            <div className="grid gap-3 border-t border-border bg-muted/20 p-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  Total Penjualan QRIS
+                </span>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {rupiah.format(settlements.data.totalGrossSales)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  Total MDR Provider (0,7%)
+                </span>
+                <p className="mt-1 text-lg font-bold text-warning-foreground">
+                  {rupiah.format(settlements.data.totalProviderMdr)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  MDR Ditanggung Pelanggan
+                </span>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {rupiah.format(settlements.data.totalCustomerFees)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  MDR Dipotong dari Merchant
+                </span>
+                <p className="mt-1 text-lg font-bold text-warning-foreground">
+                  {rupiah.format(settlements.data.totalMdrDeducted)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <span className="text-[11px] font-semibold text-primary uppercase">
+                  Saldo Siap Payout
+                </span>
+                <p className="mt-1 text-lg font-bold text-primary">
+                  {rupiah.format(settlements.data.remainingPayableBalance)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  Total Dana Ditransfer
+                </span>
+                <p className="mt-1 text-lg font-bold text-success">
+                  {rupiah.format(settlements.data.totalPaidOut)}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          {payouts.isPending ? (
+            <div className="space-y-3 border-t border-border p-5">
+              <Skeleton className="h-12 rounded-xl" />
+            </div>
+          ) : null}
+
+          {payouts.data?.items.length === 0 ? (
+            <p className="border-t border-border p-6 text-center text-sm text-muted-foreground">
+              Belum ada riwayat transfer dana payout untuk tenant ini.
+            </p>
+          ) : null}
+
+          {payouts.data?.items.length ? (
+            <>
+              <Table className="border-t border-border">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Tanggal</TableHead>
+                    <TableHead>Nominal Transfer</TableHead>
+                    <TableHead>Biaya Transfer</TableHead>
+                    <TableHead>Total Dipotong</TableHead>
+                    <TableHead>Rekening Tujuan</TableHead>
+                    <TableHead>Bukti</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payouts.data.items.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="font-medium">
+                        {item.transferDate}
+                      </TableCell>
+                      <TableCell className="font-semibold text-success">
+                        {rupiah.format(item.transferAmount)}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {rupiah.format(item.disbursementFee)}
+                      </TableCell>
+                      <TableCell className="font-semibold">
+                        {rupiah.format(item.totalDeducted)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-medium">
+                          {item.bankName} · {item.accountNumber}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          a.n. {item.accountHolderName}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {item.proofUrl ? (
+                          <a
+                            href={item.proofUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary underline"
+                          >
+                            Bukti <ExternalLink className="size-3" />
+                          </a>
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground">
+                            -
+                          </span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <TablePagination
+                currentPage={payoutPage}
+                totalPages={Math.max(
+                  1,
+                  Math.ceil(payouts.data.meta.total / PAYOUT_PAGE_SIZE),
+                )}
+                totalItems={payouts.data.meta.total}
+                pageSize={PAYOUT_PAGE_SIZE}
+                onPageChange={setPayoutPage}
+                itemLabel="payout"
+              />
+            </>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-0">
           <div className="p-5 sm:p-6">
             <SectionTitle icon={<Activity />} title="Aktivitas platform" />
             <p className="mt-1 text-xs text-muted-foreground">
@@ -297,6 +480,18 @@ export function TenantDetailPage({ tenantId }: { tenantId: string }) {
           key={`${data.id}-${nextStatus}`}
           tenant={data}
           nextStatus={nextStatus}
+          open={true}
+          onOpenChange={(open) => {
+            if (!open) setModal(null)
+          }}
+          onSuccess={(message) => toast.success(message)}
+        />
+      ) : null}
+      {modal === 'payout' ? (
+        <RecordPayoutModal
+          key={`${data.id}-payout`}
+          tenantId={data.id}
+          tenantName={data.name}
           open={true}
           onOpenChange={(open) => {
             if (!open) setModal(null)

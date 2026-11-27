@@ -124,8 +124,8 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
 
   const itemCount = lines.reduce((total, line) => total + line.quantity, 0)
   const totals = calculateTotals(lines, catalog.data)
-  const qrisEnabled = catalog.data.paymentMethods.some(
-    (method) => method.method === 'qris' && method.enabled,
+  const qrisMethod = catalog.data.paymentMethods.find(
+    (method) => method.method === 'qris',
   )
   const openOrder = (trackingToken: string) =>
     void navigate({
@@ -267,7 +267,7 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
     >
       <CheckoutForm
         form={checkoutForm}
-        qrisEnabled={qrisEnabled}
+        qrisMethod={qrisMethod}
         error={
           createOrder.isError
             ? apiErrorMessage(
@@ -326,9 +326,12 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
               categories={catalog.data.categories}
               lines={lines}
               search={search}
-              activeCategory={activeCategory}
+              activeCategory={search.trim() ? null : activeCategory}
               onSearchChange={setSearch}
-              onCategoryChange={setActiveCategory}
+              onCategoryChange={(categoryId) => {
+                setSearch('')
+                setActiveCategory(categoryId)
+              }}
               onSelect={(item) => {
                 setEditingLine(null)
                 setSelectedItem(item)

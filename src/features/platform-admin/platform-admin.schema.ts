@@ -61,6 +61,29 @@ export const editTenantOwnerSchema = z.object({
 
 export const resetOwnerCredentialsSchema = z.object({ password, pin })
 
+export const recordPayoutSchema = z.object({
+  transferAmount: z
+    .string()
+    .min(1, 'Jumlah transfer wajib diisi.')
+    .regex(/^\d+$/, 'Jumlah transfer harus angka bulat.')
+    .transform(Number)
+    .pipe(z.number().min(1000, 'Minimal transfer Rp 1.000.')),
+  disbursementFee: z
+    .string()
+    .regex(/^\d*$/, 'Biaya transfer harus angka bulat.')
+    .transform((val) => (val ? Number(val) : 0))
+    .pipe(z.number().min(0, 'Biaya transfer tidak boleh negatif.')),
+  transferDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal YYYY-MM-DD.'),
+  proofStorageKey: requiredText('Kunci bukti transfer', 255),
+  bankName: requiredText('Nama bank', 64),
+  accountNumber: requiredText('Nomor rekening', 64),
+  accountHolderName: requiredText('Nama pemilik rekening', 120),
+  referenceNumber: z.string().max(100).optional(),
+  notes: z.string().max(500).optional(),
+})
+
 export type PlatformLoginValues = z.infer<typeof platformLoginSchema>
 export type CreateTenantFormValues = z.input<typeof createTenantSchema>
 export type CreateTenantValues = z.infer<typeof createTenantSchema>
@@ -70,3 +93,5 @@ export type EditTenantOwnerValues = z.infer<typeof editTenantOwnerSchema>
 export type ResetOwnerCredentialsValues = z.infer<
   typeof resetOwnerCredentialsSchema
 >
+export type RecordPayoutFormValues = z.input<typeof recordPayoutSchema>
+export type RecordPayoutValues = z.infer<typeof recordPayoutSchema>

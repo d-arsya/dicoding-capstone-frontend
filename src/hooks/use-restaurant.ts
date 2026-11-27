@@ -4,6 +4,7 @@ import {
   createTaxRate,
   getRestaurantConfig,
   getRestaurantInfo,
+  getTenantPayouts,
   listTaxRates,
   masterDataKeys,
   removeQrisImage,
@@ -96,4 +97,11 @@ export function useCreateTaxRate(tenantId: string) {
 export function useCancelTaxRate(tenantId: string) {
   const invalidate = useInvalidateTaxes(tenantId)
   return useMutation({ mutationFn: cancelTaxRate, onSuccess: invalidate })
+}
+
+export function useTenantPayouts(tenantId: string) {
+  return useQuery({
+    queryKey: masterDataKeys.payouts(tenantId),
+    queryFn: getTenantPayouts,
+  })
 }
