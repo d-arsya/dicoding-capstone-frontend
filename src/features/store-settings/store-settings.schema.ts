@@ -33,6 +33,12 @@ export const restaurantConfigSchema = z.object({
         .min(5, 'Batas pembayaran minimal 5 menit.')
         .max(120, 'Batas pembayaran maksimal 120 menit.'),
     ),
+  qrisMode: z.enum(['manual_proof', 'midtrans']).default('manual_proof'),
+  midtransCredentialMode: z.enum(['platform', 'custom']).default('platform'),
+  midtransServerKey: z.string().max(255).optional(),
+  midtransClientKey: z.string().max(255).optional(),
+  midtransIsProduction: z.boolean().default(false),
+  qrisMdrHandling: z.enum(['absorb', 'pass_to_customer']).default('absorb'),
 })
 
 export const taxRateSchema = z.object({

@@ -11,13 +11,16 @@ import {
   getPlatformSession,
   getPlatformTenant,
   getPlatformTenantActivity,
+  getPlatformTenantSettlements,
   getPlatformTenantSummary,
+  listPlatformTenantPayouts,
   listPlatformTenants,
   loginPlatform,
   logoutPlatform,
   platformAssistantKeys,
   platformSessionKeys,
   platformTenantKeys,
+  recordPlatformTenantPayout,
   resetPlatformTenantOwnerCredentials,
   setPlatformTenantStatus,
   updatePlatformTenant,
@@ -26,6 +29,7 @@ import {
 import type {
   ListPlatformTenantsInput,
   PlatformAssistantUsageInput,
+  RecordPlatformTenantPayoutInput,
   ResetTenantOwnerCredentialsInput,
   UpdateTenantInput,
   UpdateTenantOwnerInput,
@@ -168,5 +172,42 @@ export function useSetPlatformTenantStatus() {
     mutationFn: (input: { id: string; status: 'active' | 'inactive' }) =>
       setPlatformTenantStatus(input.id, input.status),
     onSuccess: invalidate,
+  })
+}
+
+export function usePlatformTenantSettlements(tenantId: string) {
+  return useQuery({
+    queryKey: platformTenantKeys.settlements(tenantId),
+    queryFn: () => getPlatformTenantSettlements(tenantId),
+  })
+}
+
+export function usePlatformTenantPayouts(
+  tenantId: string,
+  page: number,
+  limit: number,
+) {
+  return useQuery({
+    queryKey: platformTenantKeys.payouts(tenantId, page, limit),
+    queryFn: () => listPlatformTenantPayouts(tenantId, page, limit),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useRecordPlatformTenantPayout(tenantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: RecordPlatformTenantPayoutInput) =>
+      recordPlatformTenantPayout(tenantId, input),
+    onSuccess: () => {
+      void Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: platformTenantKeys.settlements(tenantId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: platformTenantKeys.detail(tenantId),
+        }),
+      ])
+    },
   })
 }

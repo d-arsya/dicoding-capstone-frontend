@@ -108,6 +108,23 @@ export interface ResetTenantOwnerCredentialsInput {
   pin: string
 }
 
+export type PlatformTenantSettlementSummary =
+  components['schemas']['PlatformTenantSettlementSummaryResponseDto']
+export type PlatformTenantPayout =
+  components['schemas']['PlatformTenantPayoutResponseDto']
+
+export interface RecordPlatformTenantPayoutInput {
+  transferAmount: number
+  disbursementFee: number
+  transferDate: string
+  proofStorageKey: string
+  bankName: string
+  accountNumber: string
+  accountHolderName: string
+  referenceNumber?: string | undefined
+  notes?: string | undefined
+}
+
 export const platformSessionKeys = {
   current: () => ['platform-session'] as const,
 }
@@ -159,6 +176,10 @@ export const platformTenantKeys = {
   detail: (id: string) => [...platformTenantKeys.details(), id] as const,
   activity: (id: string, page: number, limit: number) =>
     [...platformTenantKeys.detail(id), 'activity', { page, limit }] as const,
+  settlements: (id: string) =>
+    [...platformTenantKeys.detail(id), 'settlements'] as const,
+  payouts: (id: string, page: number, limit: number) =>
+    [...platformTenantKeys.detail(id), 'payouts', { page, limit }] as const,
 }
 
 export async function getPlatformSession() {
@@ -303,6 +324,46 @@ export async function setPlatformTenantStatus(
     apiClient.post<ApiEnvelope<PlatformTenant>>(
       `/api/v1/platform/tenants/${id}/${status === 'active' ? 'activate' : 'deactivate'}`,
       {},
+      { headers: { 'X-CSRF-Token': csrf } },
+    ),
+  )
+  return response.data.data
+}
+
+export async function getPlatformTenantSettlements(tenantId: string) {
+  const response = await apiClient.get<
+    ApiEnvelope<PlatformTenantSettlementSummary>
+  >(`/api/v1/platform/tenants/${encodeURIComponent(tenantId)}/settlements`)
+  return response.data.data
+}
+
+export async function listPlatformTenantPayouts(
+  tenantId: string,
+  page: number,
+  limit: number,
+): Promise<PaginatedData<PlatformTenantPayout>> {
+  const response = await apiClient.get<ApiEnvelope<PlatformTenantPayout[]>>(
+    `/api/v1/platform/tenants/${encodeURIComponent(tenantId)}/payouts`,
+    { params: { page, limit } },
+  )
+  return {
+    items: response.data.data,
+    meta: response.data.meta ?? {
+      page,
+      limit,
+      total: response.data.data.length,
+    },
+  }
+}
+
+export async function recordPlatformTenantPayout(
+  tenantId: string,
+  input: RecordPlatformTenantPayoutInput,
+) {
+  const response = await apiMutation((csrf) =>
+    apiClient.post<ApiEnvelope<PlatformTenantPayout>>(
+      `/api/v1/platform/tenants/${encodeURIComponent(tenantId)}/payouts`,
+      input,
       { headers: { 'X-CSRF-Token': csrf } },
     ),
   )

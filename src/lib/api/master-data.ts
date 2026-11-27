@@ -24,6 +24,12 @@ export type MenuOptionGroup =
 export type MenuOptionChoice =
   components['schemas']['MenuOptionChoiceResponseDto']
 export type RestaurantTable = components['schemas']['TableResponseDto']
+export type TenantPayoutsOverview =
+  components['schemas']['TenantPayoutsOverviewResponseDto']
+export type TenantPayoutItem =
+  components['schemas']['TenantPayoutItemResponseDto']
+export type TenantPayoutSummary =
+  components['schemas']['TenantPayoutSummaryResponseDto']
 
 export type RestaurantConfigInput = BodyOf<operations['updateRestaurantConfig']>
 export type RestaurantInfoInput = BodyOf<operations['putRestaurantInfo']>
@@ -84,11 +90,20 @@ export const masterDataKeys = {
     [...masterDataKeys.all(tenantId), 'tables'] as const,
   tables: (tenantId: string, input: ListInput) =>
     [...masterDataKeys.tableLists(tenantId), input] as const,
+  payouts: (tenantId: string) =>
+    [...masterDataKeys.all(tenantId), 'payouts'] as const,
 }
 
 export async function getRestaurantConfig() {
   const response = await apiClient.get<ApiEnvelope<RestaurantConfig>>(
     '/api/v1/restaurant-config',
+  )
+  return response.data.data
+}
+
+export async function getTenantPayouts() {
+  const response = await apiClient.get<ApiEnvelope<TenantPayoutsOverview>>(
+    '/api/v1/restaurant-config/payouts',
   )
   return response.data.data
 }

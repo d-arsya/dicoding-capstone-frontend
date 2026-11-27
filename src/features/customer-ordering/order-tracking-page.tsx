@@ -25,6 +25,7 @@ import {
 import type { PublicOrder } from '#/lib/api/public-ordering'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { OrderReviewCta } from '#/features/reviews/components/order-review-cta'
+import { MidtransQrisPayment } from './components/midtrans-qris-payment'
 import { QrisPayment } from './components/qris-payment'
 import { rupiah } from './customer-format'
 
@@ -140,20 +141,24 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
           ) : null}
 
           {value.paymentMethod === 'qris' ? (
-            <QrisPayment
-              order={value}
-              latestProof={latestProof}
-              uploading={proof.isPending}
-              error={
-                proof.isError
-                  ? apiErrorMessage(
-                      proof.error,
-                      'Bukti pembayaran belum dapat dikirim.',
-                    )
-                  : null
-              }
-              onFile={(file) => proof.mutate(file)}
-            />
+            value.qris?.mode === 'midtrans' ? (
+              <MidtransQrisPayment order={value} />
+            ) : (
+              <QrisPayment
+                order={value}
+                latestProof={latestProof}
+                uploading={proof.isPending}
+                error={
+                  proof.isError
+                    ? apiErrorMessage(
+                        proof.error,
+                        'Bukti pembayaran belum dapat dikirim.',
+                      )
+                    : null
+                }
+                onFile={(file) => proof.mutate(file)}
+              />
+            )
           ) : null}
 
           <OrderReviewCta
@@ -204,8 +209,18 @@ export function OrderTrackingPage({ orderToken }: OrderTrackingPageProps) {
                 label={`Pajak ${(value.taxRateBps / 100).toLocaleString('id-ID')}%`}
                 value={value.taxAmount}
               />
+              {value.qris?.mdrFee ? (
+                <MoneyRow
+                  label="Biaya Layanan QRIS (0.7%)"
+                  value={value.qris.mdrFee}
+                />
+              ) : null}
               <div className="border-t border-border pt-3">
-                <MoneyRow label="Total" value={value.grandTotal} strong />
+                <MoneyRow
+                  label="Total"
+                  value={value.grandTotal + (value.qris?.mdrFee ?? 0)}
+                  strong
+                />
               </div>
             </div>
           </Card>

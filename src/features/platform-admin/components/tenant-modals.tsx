@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
   PowerOff,
+  Receipt,
   Save,
   UserRoundPen,
 } from 'lucide-react'
@@ -16,6 +17,7 @@ import { InputField } from '#/components/ui/input'
 import { Modal } from '#/components/ui/modal'
 import {
   useCreatePlatformTenant,
+  useRecordPlatformTenantPayout,
   useResetPlatformTenantOwnerCredentials,
   useSetPlatformTenantStatus,
   useUpdatePlatformTenant,
@@ -27,6 +29,7 @@ import {
   createTenantSchema,
   editTenantOwnerSchema,
   editTenantSchema,
+  recordPayoutSchema,
   resetOwnerCredentialsSchema,
 } from '../platform-admin.schema'
 import type {
@@ -35,6 +38,8 @@ import type {
   EditTenantFormValues,
   EditTenantOwnerValues,
   EditTenantValues,
+  RecordPayoutFormValues,
+  RecordPayoutValues,
   ResetOwnerCredentialsValues,
 } from '../platform-admin.schema'
 
@@ -523,6 +528,154 @@ export function TenantStatusModal({
         error={mutation.error}
         fallback={`Tenant gagal ${activating ? 'diaktifkan' : 'dinonaktifkan'}.`}
       />
+    </Modal>
+  )
+}
+
+export function RecordPayoutModal({
+  tenantId,
+  tenantName,
+  open,
+  onOpenChange,
+  onSuccess,
+}: {
+  tenantId: string
+  tenantName: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSuccess: (message: string) => void
+}) {
+  const mutation = useRecordPlatformTenantPayout(tenantId)
+  const form = useForm<RecordPayoutFormValues, unknown, RecordPayoutValues>({
+    resolver: zodResolver(recordPayoutSchema),
+    mode: 'onTouched',
+    defaultValues: {
+      transferAmount: '',
+      disbursementFee: '2500',
+      transferDate: new Date().toISOString().slice(0, 10),
+      proofStorageKey: '',
+      bankName: '',
+      accountNumber: '',
+      accountHolderName: '',
+      referenceNumber: '',
+      notes: '',
+    },
+  })
+
+  const { errors } = form.formState
+  const submit = form.handleSubmit((values) =>
+    mutation.mutate(values, {
+      onSuccess: () => {
+        onSuccess('Payout berhasil dicatat.')
+        onOpenChange(false)
+      },
+    }),
+  )
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(next) => {
+        if (!mutation.isPending) onOpenChange(next)
+      }}
+      title="Catat Transfer Dana Payout"
+      description={`Rekam bukti transfer manual dana transaksi online untuk ${tenantName}.`}
+    >
+      <form
+        noValidate
+        id="record-payout-form"
+        onSubmit={submit}
+        className="space-y-4"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <InputField
+            id="payout-amount"
+            label="Nominal transfer (Rp)"
+            type="number"
+            placeholder="5000000"
+            error={errors.transferAmount?.message}
+            {...form.register('transferAmount')}
+          />
+          <InputField
+            id="payout-disbursement-fee"
+            label="Biaya transfer bank (Rp)"
+            type="number"
+            placeholder="2500"
+            helperText="Ditanggung tenant & dipotong dari saldo payable"
+            error={errors.disbursementFee?.message}
+            {...form.register('disbursementFee')}
+          />
+        </div>
+
+        <InputField
+          id="payout-date"
+          label="Tanggal transfer"
+          type="date"
+          error={errors.transferDate?.message}
+          {...form.register('transferDate')}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <InputField
+            id="payout-bank"
+            label="Nama Bank"
+            placeholder="BCA / Mandiri / BRI"
+            error={errors.bankName?.message}
+            {...form.register('bankName')}
+          />
+          <InputField
+            id="payout-account-number"
+            label="Nomor rekening"
+            placeholder="1234567890"
+            error={errors.accountNumber?.message}
+            {...form.register('accountNumber')}
+          />
+          <InputField
+            id="payout-account-name"
+            label="Nama pemilik rekening"
+            placeholder="PT / Nama Pemilik"
+            error={errors.accountHolderName?.message}
+            {...form.register('accountHolderName')}
+          />
+        </div>
+
+        <InputField
+          id="payout-proof"
+          label="Storage Key / Kunci Bukti Transfer"
+          placeholder="payouts/proof-xxx.jpg"
+          helperText="Kunci berkas bukti transfer di penyimpanan S3"
+          error={errors.proofStorageKey?.message}
+          {...form.register('proofStorageKey')}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <InputField
+            id="payout-ref"
+            label="Nomor referensi bank (opsional)"
+            placeholder="REF-123456"
+            error={errors.referenceNumber?.message}
+            {...form.register('referenceNumber')}
+          />
+          <InputField
+            id="payout-notes"
+            label="Catatan internal (opsional)"
+            placeholder="Payout minggu ke-4 November"
+            error={errors.notes?.message}
+            {...form.register('notes')}
+          />
+        </div>
+
+        <MutationError
+          error={mutation.error}
+          fallback="Gagal mencatat payout."
+        />
+        <FormActions
+          busy={mutation.isPending}
+          submitLabel="Catat Payout"
+          submitIcon={<Receipt className="size-4" />}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
     </Modal>
   )
 }
