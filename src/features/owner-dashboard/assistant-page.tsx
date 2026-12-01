@@ -10,6 +10,11 @@ import {
   AssistantTokenEconomicsPanel,
 } from './components/assistant-analytics-charts'
 import {
+  AssistantInsightsPanel,
+  AssistantIntentHealthPanel,
+  AssistantIntentPanel,
+} from './components/assistant-intent-panels'
+import {
   MetricCard,
   Panel,
   PanelEmpty,
@@ -151,6 +156,19 @@ export function AssistantContent({ data }: { data: ReportingAssistant }) {
           </p>
         </Panel>
       </div>
+
+      <div
+        className={
+          data.intents?.health ? 'grid gap-4 xl:grid-cols-[1.45fr_1fr]' : ''
+        }
+      >
+        <AssistantIntentPanel intents={data.intents} />
+        {data.intents?.health ? (
+          <AssistantIntentHealthPanel health={data.intents.health} />
+        ) : null}
+      </div>
+
+      <AssistantInsightsPanel intents={data.intents} />
     </div>
   )
 }

@@ -15,7 +15,10 @@ function ReviewsRouteComponent() {
   const { host, session } = Route.useRouteContext()
   return (
     <TenantShell tenantName={host.tenant!.name} user={session.user}>
-      <ReviewsDashboardPage canRelabel={session.user.role === 'admin'} />
+      <ReviewsDashboardPage
+        tenantId={session.user.tenantId}
+        canRelabel={session.user.role === 'admin'}
+      />
     </TenantShell>
   )
 }

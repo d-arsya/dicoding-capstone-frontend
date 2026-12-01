@@ -36,9 +36,11 @@ import type {
   ReviewSentimentLabel,
 } from '#/lib/api/reviews'
 import { cn } from '#/lib/utils'
+import { ComplaintsSection } from './components/complaints-section'
 import { REVIEW_COPY } from './review-copy'
 
 type ReviewsDashboardPageProps = {
+  tenantId: string
   canRelabel: boolean
 }
 
@@ -55,6 +57,7 @@ const SENTIMENT_OPTIONS: ReadonlyArray<{
 ]
 
 export function ReviewsDashboardPage({
+  tenantId,
   canRelabel,
 }: ReviewsDashboardPageProps) {
   const [filter, setFilter] = useState<FilterKey>('all')
@@ -437,6 +440,8 @@ export function ReviewsDashboardPage({
           )}
         </aside>
       </div>
+
+      <ComplaintsSection tenantId={tenantId} />
 
       {/* Mobile Bottom Sheet: Fix Label */}
       <Dialog.Root
