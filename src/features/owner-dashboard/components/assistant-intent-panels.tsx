@@ -24,12 +24,12 @@ function BetaNote() {
   )
 }
 
-/** Distribusi maksud pesan pelanggan untuk Owner, Admin tenant, dan Platform Admin. */
-export function AssistantIntentPanel({
-  intents,
-}: {
+type AssistantIntentPanelProps = {
   intents: AssistantIntents | null
-}) {
+}
+
+/** Distribusi maksud pesan pelanggan untuk Owner, Admin tenant, dan Platform Admin. */
+export function AssistantIntentPanel({ intents }: AssistantIntentPanelProps) {
   if (!intents)
     return (
       <Panel title="Maksud pesan pelanggan" meta="Beta">
@@ -123,12 +123,14 @@ export function AssistantIntentPanel({
   )
 }
 
+type AssistantIntentHealthPanelProps = {
+  health: IntentHealth
+}
+
 /** Kesehatan model intent; endpoint hanya mengirimnya ke Platform Admin. */
 export function AssistantIntentHealthPanel({
   health,
-}: {
-  health: IntentHealth
-}) {
+}: AssistantIntentHealthPanelProps) {
   const summary = healthSummary(health)
   const maxBucket = Math.max(1, ...health.modelConfidence)
   return (
@@ -177,15 +179,17 @@ export function AssistantIntentHealthPanel({
   )
 }
 
+type AssistantInsightsPanelProps = {
+  intents: AssistantIntents | null
+}
+
 /**
  * Wawasan yang bisa ditindaklanjuti pemilik: info yang sering ditanyakan, pertanyaan
  * yang belum bisa dijawab asisten, dan sesi yang bertanya menu lalu memesan.
  */
 export function AssistantInsightsPanel({
   intents,
-}: {
-  intents: AssistantIntents | null
-}) {
+}: AssistantInsightsPanelProps) {
   if (!intents) return null
   const topics = topCounts(intents.infoTopics)
   const unanswered = topCounts(intents.unanswered?.byKey)

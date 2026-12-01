@@ -495,8 +495,12 @@ function SummaryCard({ label, value, note, icon }: SummaryCardProps) {
   )
 }
 
+type PlatformComplaintsPanelProps = {
+  data: PlatformAssistantUsage
+}
+
 /** Angka keluhan chat semua tenant; ringkasan keluhan tidak dikirim ke Platform Admin. */
-function PlatformComplaintsPanel({ data }: { data: PlatformAssistantUsage }) {
+function PlatformComplaintsPanel({ data }: PlatformComplaintsPanelProps) {
   const { complaints } = data
   const top = [...data.tenants]
     .filter((tenant) => tenant.complaints > 0)

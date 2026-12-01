@@ -5,11 +5,15 @@ import { useActiveComplaints, useHandleComplaint } from '#/hooks/use-complaints'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { COMPLAINT_CATEGORY_LABEL, minutesAgo } from '../complaint-copy'
 
+type ComplaintAlertsProps = {
+  tenantId: string
+}
+
 /**
  * Keluhan pelanggan dari asisten chat: hanya meja dan kategori. Ringkasan
  * keluhan hanya untuk Owner dan Admin di halaman Ulasan.
  */
-export function ComplaintAlerts({ tenantId }: { tenantId: string }) {
+export function ComplaintAlerts({ tenantId }: ComplaintAlertsProps) {
   const complaints = useActiveComplaints(tenantId)
   const handle = useHandleComplaint(tenantId)
   const items = complaints.data ?? []

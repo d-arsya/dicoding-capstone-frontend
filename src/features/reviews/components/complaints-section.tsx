@@ -3,22 +3,41 @@ import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { FeedbackState } from '#/components/ui/feedback-state'
 import { Skeleton } from '#/components/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TablePagination,
+  TableRow,
+} from '#/components/ui/table'
 import { COMPLAINT_CATEGORY_LABEL } from '#/features/cashier/complaint-copy'
 import { Panel } from '#/features/owner-dashboard/components/report-blocks'
 import { dateTime, integer } from '#/features/owner-dashboard/reporting-format'
 import { useComplaints, useComplaintsSummary } from '#/hooks/use-complaints'
-import type { ComplaintCategory, ComplaintStatus } from '#/lib/api/complaints'
+import type {
+  ComplaintCategory,
+  ComplaintHistoryItem,
+  ComplaintStatus,
+} from '#/lib/api/complaints'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { cn } from '#/lib/utils'
 
 const CATEGORIES = Object.keys(COMPLAINT_CATEGORY_LABEL) as ComplaintCategory[]
 const PAGE_SIZE = 10
 
+type ComplaintsSectionProps = {
+  tenantId: string
+}
+
 /**
  * Keluhan dari asisten chat untuk Owner dan Admin tenant, berdampingan dengan
  * ulasan tetapi tidak digabung ke sentimen.
  */
-export function ComplaintsSection({ tenantId }: { tenantId: string }) {
+
+export function ComplaintsSection({ tenantId }: ComplaintsSectionProps) {
   const [category, setCategory] = useState<ComplaintCategory | null>(null)
   const [status, setStatus] = useState<ComplaintStatus | null>(null)
   const [page, setPage] = useState(1)
@@ -105,56 +124,99 @@ export function ComplaintsSection({ tenantId }: { tenantId: string }) {
           }
         />
       ) : list.data.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Belum ada keluhan pada filter ini.
-        </p>
+        <FeedbackState
+          title="Belum ada keluhan"
+          description="Tidak ada keluhan pada filter ini dalam 30 hari terakhir."
+        />
       ) : (
-        <ul className="divide-y divide-border">
-          {list.data.data.map((item) => (
-            <li key={item.id} className="space-y-1 py-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold">
-                  {item.tableName} · {COMPLAINT_CATEGORY_LABEL[item.category]}
-                </p>
-                <Badge variant={item.status === 'baru' ? 'warning' : 'success'}>
-                  {item.status === 'baru' ? 'Belum ditangani' : 'Ditangani'}
-                </Badge>
-              </div>
-              <p className="text-sm">{item.summary}</p>
-              <p className="text-[11px] text-muted-foreground">
-                {dateTime(item.createdAt)}
-                {item.handledAt
-                  ? ` · ditangani ${dateTime(item.handledAt)}${item.handledByName ? ` oleh ${item.handledByName}` : ''}`
-                  : ''}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {pages > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Sebelumnya
-          </Button>
-          <span className="text-muted-foreground">
-            Halaman {page} dari {pages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= pages}
-            onClick={() => setPage(page + 1)}
-          >
-            Berikutnya
-          </Button>
+        <div>
+          <ComplaintTable items={list.data.data} />
+          <div className="grid gap-3 md:hidden">
+            {list.data.data.map((item) => (
+              <ComplaintCard key={item.id} item={item} />
+            ))}
+          </div>
+          <TablePagination
+            className="mt-3 border-t-0 px-0"
+            currentPage={page}
+            totalPages={pages}
+            totalItems={list.data.meta.total}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            itemLabel="keluhan"
+          />
         </div>
-      ) : null}
+      )}
     </Panel>
+  )
+}
+
+function StatusBadge({ item }: { item: ComplaintHistoryItem }) {
+  return (
+    <Badge variant={item.status === 'baru' ? 'warning' : 'success'}>
+      {item.status === 'baru' ? 'Belum ditangani' : 'Ditangani'}
+    </Badge>
+  )
+}
+
+function handledText(item: ComplaintHistoryItem) {
+  if (!item.handledAt) return '–'
+  const by = item.handledByName ? ` oleh ${item.handledByName}` : ''
+  return `${dateTime(item.handledAt)}${by}`
+}
+
+function ComplaintTable({ items }: { items: ComplaintHistoryItem[] }) {
+  return (
+    <TableCard className="hidden shadow-none md:block">
+      <Table className="text-[12px]">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Waktu</TableHead>
+            <TableHead>Meja</TableHead>
+            <TableHead>Kategori</TableHead>
+            <TableHead>Ringkasan</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Ditangani</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((item) => (
+            <TableRow key={item.id}>
+              <TableCell className="whitespace-nowrap">
+                {dateTime(item.createdAt)}
+              </TableCell>
+              <TableCell className="font-semibold">{item.tableName}</TableCell>
+              <TableCell>{COMPLAINT_CATEGORY_LABEL[item.category]}</TableCell>
+              <TableCell className="min-w-56 whitespace-normal">
+                {item.summary}
+              </TableCell>
+              <TableCell>
+                <StatusBadge item={item} />
+              </TableCell>
+              <TableCell className="text-muted-foreground">
+                {handledText(item)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableCard>
+  )
+}
+
+function ComplaintCard({ item }: { item: ComplaintHistoryItem }) {
+  return (
+    <div className="space-y-1 rounded-2xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold">
+          {item.tableName} · {COMPLAINT_CATEGORY_LABEL[item.category]}
+        </p>
+        <StatusBadge item={item} />
+      </div>
+      <p className="text-sm">{item.summary}</p>
+      <p className="text-[11px] text-muted-foreground">
+        {dateTime(item.createdAt)} · ditangani {handledText(item)}
+      </p>
+    </div>
   )
 }
