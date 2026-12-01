@@ -1,8 +1,11 @@
 import { Badge } from '#/components/ui/badge'
 import {
+  INFO_TOPIC_LABEL,
   healthSummary,
   intentShares,
+  topCounts,
   totalMessages,
+  unansweredLabel,
 } from '../assistant-intents'
 import type { AssistantIntents, IntentHealth } from '../assistant-intents'
 import { dateOnly, integer, percent, usd } from '../reporting-format'
@@ -170,6 +173,107 @@ export function AssistantIntentHealthPanel({
           <span>1</span>
         </div>
       </figure>
+    </Panel>
+  )
+}
+
+/**
+ * Wawasan yang bisa ditindaklanjuti pemilik: info yang sering ditanyakan, pertanyaan
+ * yang belum bisa dijawab asisten, dan sesi yang bertanya menu lalu memesan.
+ */
+export function AssistantInsightsPanel({
+  intents,
+}: {
+  intents: AssistantIntents | null
+}) {
+  if (!intents) return null
+  const topics = topCounts(intents.infoTopics)
+  const unanswered = topCounts(intents.unanswered?.byKey)
+  const menu = intents.menuQuestions
+  const any = intents.byIntentAny
+  const extraOrders =
+    any && any.pemesanan !== undefined
+      ? any.pemesanan - intents.byIntent.pemesanan
+      : 0
+  return (
+    <Panel
+      title="Yang perlu ditindaklanjuti"
+      meta="Dari maksud pesan pelanggan"
+    >
+      {intents.beta ? <BetaNote /> : null}
+      <div className="grid gap-5 md:grid-cols-3">
+        <section className="space-y-2">
+          <h3 className="text-sm font-bold">Info yang sering ditanyakan</h3>
+          {topics.length ? (
+            topics
+              .slice(0, 5)
+              .map((row) => (
+                <ValueRow
+                  key={row.key}
+                  label={INFO_TOPIC_LABEL[row.key] ?? row.key}
+                  value={integer.format(row.count)}
+                />
+              ))
+          ) : (
+            <PanelEmpty text="Belum ada pertanyaan info restoran." />
+          )}
+          <p className="text-xs text-muted-foreground">
+            Info yang sering ditanyakan bisa dipasang di meja atau halaman menu.
+          </p>
+        </section>
+        <section className="space-y-2">
+          <h3 className="text-sm font-bold">
+            Belum bisa dijawab asisten
+            {intents.unanswered?.total
+              ? ` (${integer.format(intents.unanswered.total)})`
+              : ''}
+          </h3>
+          {unanswered.length ? (
+            unanswered
+              .slice(0, 5)
+              .map((row) => (
+                <ValueRow
+                  key={row.key}
+                  label={unansweredLabel(row.key)}
+                  value={integer.format(row.count)}
+                  tone="warning"
+                />
+              ))
+          ) : (
+            <PanelEmpty text="Semua pertanyaan terjawab pada periode ini." />
+          )}
+          <p className="text-xs text-muted-foreground">
+            Lengkapi infonya di Pengaturan → Info restoran agar asisten bisa
+            menjawab.
+          </p>
+        </section>
+        <section className="space-y-2">
+          <h3 className="text-sm font-bold">Bertanya menu, lalu memesan?</h3>
+          {menu && menu.sessions > 0 ? (
+            <>
+              <ValueRow
+                label="Sesi yang bertanya menu"
+                value={`${integer.format(menu.sessions)}${menu.truncated ? '+' : ''}`}
+              />
+              {menu.withOrder !== null ? (
+                <ValueRow
+                  label="Berakhir dengan pesanan"
+                  note="Pesanan dari meja dan sesi chat yang sama"
+                  value={`${integer.format(menu.withOrder)} · ${percent(menu.conversionBps)}`}
+                />
+              ) : null}
+            </>
+          ) : (
+            <PanelEmpty text="Belum ada sesi yang bertanya menu." />
+          )}
+          {extraOrders > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {integer.format(extraOrders)} pesan juga memuat pesanan selain
+              maksud utamanya (mis. keluhan sekaligus menambah menu).
+            </p>
+          ) : null}
+        </section>
+      </div>
     </Panel>
   )
 }

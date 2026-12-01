@@ -88,3 +88,35 @@ export function healthSummary(health: IntentHealth) {
       : null,
   }
 }
+
+/** Nama topik pertanyaan info restoran (layanan AI `info_topic`). */
+export const INFO_TOPIC_LABEL: Record<string, string> = {
+  jam_buka: 'Jam buka',
+  wifi: 'Wifi',
+  pembayaran: 'Pembayaran',
+  reservasi: 'Reservasi',
+  promo: 'Promo',
+  fasilitas: 'Fasilitas',
+  kebijakan: 'Kebijakan (halal, bawa pulang, delivery)',
+  lokasi: 'Lokasi',
+  lainnya: 'Lainnya',
+}
+
+/** Kunci tak terjawab bisa topik info atau label intent lain. */
+export function unansweredLabel(key: string): string {
+  return (
+    INFO_TOPIC_LABEL[key] ??
+    INTENT_ROWS.find((row) => row.key === key)?.label ??
+    key
+  )
+}
+
+/** Urutan menurun, tanpa yang nol. */
+export function topCounts(
+  record: Record<string, number> | null | undefined,
+): Array<{ key: string; count: number }> {
+  return Object.entries(record ?? {})
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([key, count]) => ({ key, count }))
+}

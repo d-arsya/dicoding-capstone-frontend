@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { healthSummary, intentShares, totalMessages } from './assistant-intents'
+import {
+  healthSummary,
+  intentShares,
+  topCounts,
+  totalMessages,
+  unansweredLabel,
+} from './assistant-intents'
 
 const counts = {
   pemesanan: 6,
@@ -49,5 +55,17 @@ describe('healthSummary', () => {
       llmBps: 1000,
       disagreementBps: 2500,
     })
+  })
+})
+
+describe('insight helpers', () => {
+  it('sorts non-zero counts and names topics or intents', () => {
+    expect(topCounts({ wifi: 2, promo: 0, jam_buka: 5 })).toEqual([
+      { key: 'jam_buka', count: 5 },
+      { key: 'wifi', count: 2 },
+    ])
+    expect(topCounts(null)).toEqual([])
+    expect(unansweredLabel('promo')).toBe('Promo')
+    expect(unansweredLabel('tanya_menu')).toBe('Tanya menu')
   })
 })

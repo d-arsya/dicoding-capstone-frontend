@@ -10,6 +10,7 @@ import {
   AssistantTokenEconomicsPanel,
 } from './components/assistant-analytics-charts'
 import {
+  AssistantInsightsPanel,
   AssistantIntentHealthPanel,
   AssistantIntentPanel,
 } from './components/assistant-intent-panels'
@@ -166,6 +167,8 @@ export function AssistantContent({ data }: { data: ReportingAssistant }) {
           <AssistantIntentHealthPanel health={data.intents.health} />
         ) : null}
       </div>
+
+      <AssistantInsightsPanel intents={data.intents} />
     </div>
   )
 }

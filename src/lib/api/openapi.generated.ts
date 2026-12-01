@@ -538,6 +538,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/internal/chatbot/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record complaints reported by the chatbot for the session table */
+        post: operations["reportChatComplaints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/restaurant-config": {
         parameters: {
             query?: never;
@@ -1155,6 +1172,74 @@ export interface paths {
         get: operations["getMenuRecipe"];
         /** Replace a menu recipe */
         put: operations["replaceMenuRecipe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashier/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List unhandled chat complaints (table and category only) */
+        get: operations["listActiveComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashier/complaints/{id}/handle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a chat complaint as handled */
+        post: operations["handleComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List chat complaints with summaries */
+        get: operations["listComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/complaints/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count chat complaints by category for the dashboard */
+        get: operations["getComplaintsSummary"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1800,6 +1885,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Menerima webhook publik pihak ketiga berdasarkan tipe */
+        post: operations["WebhooksController_handleUnknownWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1924,6 +2026,89 @@ export interface components {
             costUsd: number;
             sessionsWithOrder: number;
         };
+        AssistantIntentCountsDto: {
+            pemesanan: number;
+            tanya_menu: number;
+            info_resto: number;
+            keluhan: number;
+            sapaan_penutup: number;
+            di_luar_topik: number;
+            /** @description Pesan pelanggan yang belum diberi label */
+            belum_berlabel: number;
+        };
+        AssistantIntentDayDto: {
+            /** @example 2026-11-23 */
+            date: string;
+            counts: components["schemas"]["AssistantIntentCountsDto"];
+        };
+        AssistantUnansweredDto: {
+            total: number;
+            /** @description Per topik info restoran, atau per label untuk pertanyaan lain */
+            byKey: {
+                [key: string]: number;
+            };
+        };
+        AssistantMenuQuestionsDto: {
+            /** @description Sesi dengan minimal satu pertanyaan menu */
+            sessions: number;
+            /** @description Jumlah dipotong di 5000 sesi */
+            truncated: boolean;
+            /** @description Sesi itu yang berakhir dengan pesanan; null di laporan agregat */
+            withOrder: number | null;
+            /** @description Basis poin */
+            conversionBps: number | null;
+        };
+        AssistantIntentSourceDto: {
+            /** @description Dari tool yang dipanggil asisten */
+            aturan: number;
+            model: number;
+            llm: number;
+        };
+        AssistantIntentHealthDto: {
+            bySource: components["schemas"]["AssistantIntentSourceDto"];
+            /** @description Pesan berlabel model per kelompok keyakinan 0-0,1 ... 0,9-1 */
+            modelConfidence: number[];
+            /** @description Contoh antrean yang punya label model dan LLM */
+            llmChecked: number;
+            modelLlmDisagreed: number;
+            tokensIn: number;
+            tokensOut: number;
+            /** @description Biaya pelabelan, terpisah dari biaya chat */
+            costUsd: number;
+        };
+        AssistantIntentsDto: {
+            /** @example v1 */
+            version: string;
+            /** @description Tampilkan tanda beta sampai validasi selesai */
+            beta: boolean;
+            byIntent: components["schemas"]["AssistantIntentCountsDto"];
+            daily: components["schemas"]["AssistantIntentDayDto"][];
+            /** @description Pesan yang memuat label ini sebagai label utama atau label kedua */
+            byIntentAny: {
+                [key: string]: number;
+            } | null;
+            /** @description Topik pertanyaan info restoran: jam_buka, wifi, pembayaran, reservasi, promo, fasilitas, kebijakan, lokasi, lainnya */
+            infoTopics: {
+                [key: string]: number;
+            } | null;
+            unanswered: components["schemas"]["AssistantUnansweredDto"] | null;
+            menuQuestions: components["schemas"]["AssistantMenuQuestionsDto"] | null;
+            /** @description Hanya pada endpoint Platform Admin */
+            health?: components["schemas"]["AssistantIntentHealthDto"];
+        };
+        PlatformComplaintCategoryCountsDto: {
+            lama: number;
+            salah_pesanan: number;
+            kualitas_makanan: number;
+            pelayanan: number;
+            lainnya: number;
+        };
+        PlatformComplaintsDto: {
+            total: number;
+            /** @description Belum ditangani */
+            active: number;
+            byCategory: components["schemas"]["PlatformComplaintCategoryCountsDto"];
+        };
         PlatformAssistantTenantDto: {
             /** @description Sesi dengan minimal satu pesan pelanggan */
             conversations: number;
@@ -1954,119 +2139,6 @@ export interface components {
             chatbotEnabled: boolean;
             /** @description Keluhan chat pada periode ini */
             complaints: number;
-        };
-        ActiveComplaintDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Meja 07 */
-            tableName: string;
-            /** @enum {string} */
-            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
-            createdAt: string;
-        };
-        ActiveComplaintsResponseDto: {
-            items: components["schemas"]["ActiveComplaintDto"][];
-        };
-        HandledComplaintDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Meja 07 */
-            tableName: string;
-            /** @enum {string} */
-            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
-            createdAt: string;
-            /** @enum {string} */
-            status: "baru" | "ditangani";
-            handledAt: string | null;
-        };
-        ComplaintHistoryItemDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Meja 07 */
-            tableName: string;
-            /** @enum {string} */
-            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
-            createdAt: string;
-            /** @enum {string} */
-            status: "baru" | "ditangani";
-            handledAt: string | null;
-            summary: string;
-            /** @description Nama staf */
-            handledByName: string | null;
-        };
-        ComplaintCategoryCountsDto: {
-            lama: number;
-            salah_pesanan: number;
-            kualitas_makanan: number;
-            pelayanan: number;
-            lainnya: number;
-        };
-        ComplaintSummaryResponseDto: {
-            /** @example 2026-11-25 */
-            from: string;
-            /** @example 2026-12-01 */
-            to: string;
-            /** @example Asia/Jakarta */
-            timezone: string;
-            total: number;
-            active: number;
-            byCategory: components["schemas"]["ComplaintCategoryCountsDto"];
-        };
-        AssistantIntentCountsDto: {
-            pemesanan: number;
-            tanya_menu: number;
-            info_resto: number;
-            keluhan: number;
-            sapaan_penutup: number;
-            di_luar_topik: number;
-            /** @description Pesan pelanggan yang belum diberi label */
-            belum_berlabel: number;
-        };
-        AssistantIntentDayDto: {
-            /** @example 2026-11-23 */
-            date: string;
-            counts: components["schemas"]["AssistantIntentCountsDto"];
-        };
-        AssistantIntentSourceDto: {
-            /** @description Dari tool yang dipanggil asisten */
-            aturan: number;
-            model: number;
-            llm: number;
-        };
-        AssistantIntentHealthDto: {
-            bySource: components["schemas"]["AssistantIntentSourceDto"];
-            /** @description Pesan berlabel model per kelompok keyakinan 0-0,1 ... 0,9-1 */
-            modelConfidence: number[];
-            /** @description Contoh antrean yang punya label model dan LLM */
-            llmChecked: number;
-            modelLlmDisagreed: number;
-            tokensIn: number;
-            tokensOut: number;
-            /** @description Biaya pelabelan, terpisah dari biaya chat */
-            costUsd: number;
-        };
-        AssistantIntentsDto: {
-            /** @example v1 */
-            version: string;
-            /** @description Tampilkan tanda beta sampai validasi selesai */
-            beta: boolean;
-            byIntent: components["schemas"]["AssistantIntentCountsDto"];
-            daily: components["schemas"]["AssistantIntentDayDto"][];
-            /** @description Hanya pada endpoint Platform Admin */
-            health?: components["schemas"]["AssistantIntentHealthDto"];
-        };
-        PlatformComplaintCategoryCountsDto: {
-            lama: number;
-            salah_pesanan: number;
-            kualitas_makanan: number;
-            pelayanan: number;
-            lainnya: number;
-        };
-        PlatformComplaintsDto: {
-            total: number;
-            /** @description Belum ditangani */
-            active: number;
-            byCategory: components["schemas"]["PlatformComplaintCategoryCountsDto"];
         };
         PlatformAssistantUsageResponseDto: {
             period: components["schemas"]["AssistantReportPeriodDto"];
@@ -2588,6 +2660,10 @@ export interface components {
             /** @description Id menu terlaris 30 hari yang tersedia; kosong bila data belum cukup */
             bestSellers: string[];
         };
+        ReportComplaintsResponseDto: {
+            /** @description Keluhan baru yang tersimpan (retry = 0) */
+            created: number;
+        };
         QrisInstructionResponseDto: {
             /**
              * @default manual_proof
@@ -2982,6 +3058,63 @@ export interface components {
             components: components["schemas"]["RecipeComponentResponseDto"][];
             optionAdjustments: components["schemas"]["RecipeAdjustmentResponseDto"][];
             inventoryTracked: boolean;
+        };
+        ActiveComplaintDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meja 07 */
+            tableName: string;
+            /** @enum {string} */
+            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+            createdAt: string;
+        };
+        ActiveComplaintsResponseDto: {
+            items: components["schemas"]["ActiveComplaintDto"][];
+        };
+        HandledComplaintDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meja 07 */
+            tableName: string;
+            /** @enum {string} */
+            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+            createdAt: string;
+            /** @enum {string} */
+            status: "baru" | "ditangani";
+            handledAt: string | null;
+        };
+        ComplaintHistoryItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meja 07 */
+            tableName: string;
+            /** @enum {string} */
+            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+            createdAt: string;
+            /** @enum {string} */
+            status: "baru" | "ditangani";
+            handledAt: string | null;
+            summary: string;
+            /** @description Nama staf */
+            handledByName: string | null;
+        };
+        ComplaintCategoryCountsDto: {
+            lama: number;
+            salah_pesanan: number;
+            kualitas_makanan: number;
+            pelayanan: number;
+            lainnya: number;
+        };
+        ComplaintSummaryResponseDto: {
+            /** @example 2026-11-25 */
+            from: string;
+            /** @example 2026-12-01 */
+            to: string;
+            /** @example Asia/Jakarta */
+            timezone: string;
+            total: number;
+            active: number;
+            byCategory: components["schemas"]["ComplaintCategoryCountsDto"];
         };
         PublicReviewResponseDto: {
             id: string;
@@ -4610,6 +4743,52 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["ChatbotContextResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    reportChatComplaints: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Service-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    clientMessageId: string;
+                    complaints: {
+                        /** @enum {string} */
+                        category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+                        summary: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ReportComplaintsResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
@@ -6593,6 +6772,145 @@ export interface operations {
             };
         };
     };
+    listActiveComplaints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ActiveComplaintsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    handleComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["HandledComplaintDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    listComplaints: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                from?: string;
+                to?: string;
+                category?: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+                status?: "baru" | "ditangani";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ComplaintHistoryItemDto"][];
+                        meta: components["schemas"]["ApiMetaDto"];
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getComplaintsSummary: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["ComplaintSummaryResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     getPublicOrderReview: {
         parameters: {
             query?: never;
@@ -8101,6 +8419,25 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebhooksController_handleUnknownWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
