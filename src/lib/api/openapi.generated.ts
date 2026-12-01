@@ -1953,6 +1953,49 @@ export interface components {
             slug: string;
             chatbotEnabled: boolean;
         };
+        AssistantIntentCountsDto: {
+            pemesanan: number;
+            tanya_menu: number;
+            info_resto: number;
+            keluhan: number;
+            sapaan_penutup: number;
+            di_luar_topik: number;
+            /** @description Pesan pelanggan yang belum diberi label */
+            belum_berlabel: number;
+        };
+        AssistantIntentDayDto: {
+            /** @example 2026-11-23 */
+            date: string;
+            counts: components["schemas"]["AssistantIntentCountsDto"];
+        };
+        AssistantIntentSourceDto: {
+            /** @description Dari tool yang dipanggil asisten */
+            aturan: number;
+            model: number;
+            llm: number;
+        };
+        AssistantIntentHealthDto: {
+            bySource: components["schemas"]["AssistantIntentSourceDto"];
+            /** @description Pesan berlabel model per kelompok keyakinan 0-0,1 ... 0,9-1 */
+            modelConfidence: number[];
+            /** @description Contoh antrean yang punya label model dan LLM */
+            llmChecked: number;
+            modelLlmDisagreed: number;
+            tokensIn: number;
+            tokensOut: number;
+            /** @description Biaya pelabelan, terpisah dari biaya chat */
+            costUsd: number;
+        };
+        AssistantIntentsDto: {
+            /** @example v1 */
+            version: string;
+            /** @description Tampilkan tanda beta sampai validasi selesai */
+            beta: boolean;
+            byIntent: components["schemas"]["AssistantIntentCountsDto"];
+            daily: components["schemas"]["AssistantIntentDayDto"][];
+            /** @description Hanya pada endpoint Platform Admin */
+            health?: components["schemas"]["AssistantIntentHealthDto"];
+        };
         PlatformAssistantUsageResponseDto: {
             period: components["schemas"]["AssistantReportPeriodDto"];
             /** @example 30 */
@@ -1964,6 +2007,7 @@ export interface components {
             daily: components["schemas"]["AssistantReportDayDto"][];
             /** @description Pesan per jam UTC (24 nilai) */
             hourly: number[];
+            intents: components["schemas"]["AssistantIntentsDto"] | null;
             tenants: components["schemas"]["PlatformAssistantTenantDto"][];
         };
         AssistantReportTotalsDto: {
@@ -2005,6 +2049,8 @@ export interface components {
             daily: components["schemas"]["AssistantReportDayDto"][];
             /** @description Pesan pelanggan per jam lokal (24 nilai) */
             hourly: number[];
+            /** @description Distribusi intent (beta); null bila layanan AI belum mengirim */
+            intents: components["schemas"]["AssistantIntentsDto"] | null;
             tenant: components["schemas"]["PlatformAssistantTenantRefDto"];
         };
         PlatformSentimentModelHealthDto: {
@@ -2320,6 +2366,8 @@ export interface components {
             daily: components["schemas"]["AssistantReportDayDto"][];
             /** @description Pesan pelanggan per jam lokal (24 nilai) */
             hourly: number[];
+            /** @description Distribusi intent (beta); null bila layanan AI belum mengirim */
+            intents: components["schemas"]["AssistantIntentsDto"] | null;
         };
         ChatSessionResponseDto: {
             /** @description JWT ES256 untuk layanan chatbot */

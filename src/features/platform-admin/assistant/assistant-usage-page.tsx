@@ -24,6 +24,10 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table'
+import {
+  AssistantIntentHealthPanel,
+  AssistantIntentPanel,
+} from '#/features/owner-dashboard/components/assistant-intent-panels'
 import { CountBarChart } from '#/features/owner-dashboard/components/count-bar-chart'
 import { PeriodControls } from '#/features/owner-dashboard/components/period-controls'
 import {
@@ -239,6 +243,13 @@ function UsageContent({ data, search }: UsageContentProps) {
             value={`${integer.format(totals.tokensIn)} · ${integer.format(totals.tokensOut)}`}
           />
         </Panel>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
+        <AssistantIntentPanel intents={data.intents} />
+        {data.intents?.health ? (
+          <AssistantIntentHealthPanel health={data.intents.health} />
+        ) : null}
       </div>
 
       <TenantTable tenants={data.tenants} search={search} />
