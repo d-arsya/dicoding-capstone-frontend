@@ -1952,6 +1952,8 @@ export interface components {
             name: string;
             slug: string;
             chatbotEnabled: boolean;
+            /** @description Keluhan chat pada periode ini */
+            complaints: number;
         };
         ActiveComplaintDto: {
             /** Format: uuid */
@@ -2053,6 +2055,19 @@ export interface components {
             /** @description Hanya pada endpoint Platform Admin */
             health?: components["schemas"]["AssistantIntentHealthDto"];
         };
+        PlatformComplaintCategoryCountsDto: {
+            lama: number;
+            salah_pesanan: number;
+            kualitas_makanan: number;
+            pelayanan: number;
+            lainnya: number;
+        };
+        PlatformComplaintsDto: {
+            total: number;
+            /** @description Belum ditangani */
+            active: number;
+            byCategory: components["schemas"]["PlatformComplaintCategoryCountsDto"];
+        };
         PlatformAssistantUsageResponseDto: {
             period: components["schemas"]["AssistantReportPeriodDto"];
             /** @example 30 */
@@ -2065,6 +2080,8 @@ export interface components {
             /** @description Pesan per jam UTC (24 nilai) */
             hourly: number[];
             intents: components["schemas"]["AssistantIntentsDto"] | null;
+            /** @description Hari UTC */
+            complaints: components["schemas"]["PlatformComplaintsDto"];
             tenants: components["schemas"]["PlatformAssistantTenantDto"][];
         };
         AssistantReportTotalsDto: {

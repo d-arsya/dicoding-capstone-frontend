@@ -28,6 +28,7 @@ import {
   AssistantIntentHealthPanel,
   AssistantIntentPanel,
 } from '#/features/owner-dashboard/components/assistant-intent-panels'
+import { COMPLAINT_CATEGORY_LABEL } from '#/features/cashier/complaint-copy'
 import { CountBarChart } from '#/features/owner-dashboard/components/count-bar-chart'
 import { PeriodControls } from '#/features/owner-dashboard/components/period-controls'
 import {
@@ -251,6 +252,8 @@ function UsageContent({ data, search }: UsageContentProps) {
           <AssistantIntentHealthPanel health={data.intents.health} />
         ) : null}
       </div>
+
+      <PlatformComplaintsPanel data={data} />
 
       <TenantTable tenants={data.tenants} search={search} />
     </>
@@ -489,5 +492,49 @@ function SummaryCard({ label, value, note, icon }: SummaryCardProps) {
         </div>
       </CardContent>
     </Card>
+  )
+}
+
+/** Angka keluhan chat semua tenant; ringkasan keluhan tidak dikirim ke Platform Admin. */
+function PlatformComplaintsPanel({ data }: { data: PlatformAssistantUsage }) {
+  const { complaints } = data
+  const top = [...data.tenants]
+    .filter((tenant) => tenant.complaints > 0)
+    .sort((a, b) => b.complaints - a.complaints)
+    .slice(0, 5)
+  return (
+    <Panel
+      title="Keluhan dari asisten chat"
+      meta={`${integer.format(complaints.total)} keluhan · ${integer.format(complaints.active)} belum ditangani · UTC`}
+    >
+      <div className="flex flex-wrap gap-2">
+        {(
+          Object.keys(COMPLAINT_CATEGORY_LABEL) as Array<
+            keyof typeof COMPLAINT_CATEGORY_LABEL
+          >
+        ).map((key) => (
+          <Badge
+            key={key}
+            variant={complaints.byCategory[key] ? 'danger' : 'neutral'}
+          >
+            {COMPLAINT_CATEGORY_LABEL[key]}: {complaints.byCategory[key]}
+          </Badge>
+        ))}
+      </div>
+      {top.length ? (
+        top.map((tenant) => (
+          <ValueRow
+            key={tenant.tenantId}
+            label={tenant.name}
+            note={tenant.slug}
+            value={`${integer.format(tenant.complaints)} keluhan`}
+          />
+        ))
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Tidak ada keluhan pada periode ini.
+        </p>
+      )}
+    </Panel>
   )
 }

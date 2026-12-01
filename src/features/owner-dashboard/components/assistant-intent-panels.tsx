@@ -41,7 +41,7 @@ export function AssistantIntentPanel({
       title="Maksud pesan pelanggan"
       meta={`${integer.format(total)} pesan pelanggan · label ${intents.version}`}
     >
-      <BetaNote />
+      {intents.beta ? <BetaNote /> : null}
       {total === 0 ? (
         <PanelEmpty text="Belum ada pesan pelanggan pada periode ini." />
       ) : (
