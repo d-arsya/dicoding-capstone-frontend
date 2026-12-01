@@ -20,6 +20,7 @@ import type { CashierOrder } from '#/lib/api/cashier-orders'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { formatTime, rupiah } from './cashier-format'
 import { CashierShiftPanel } from './components/cashier-shift-panel'
+import { ComplaintAlerts } from './components/complaint-alerts'
 import { OrderDetailPanel } from './components/order-detail-panel'
 import { StatusBadge } from './components/status-badge'
 
@@ -123,6 +124,8 @@ export function CashierOrdersPage({
           ))}
         </div>
       </header>
+
+      <ComplaintAlerts tenantId={tenantId} />
 
       <CashierShiftPanel
         tenantId={tenantId}

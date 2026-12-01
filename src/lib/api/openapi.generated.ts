@@ -1953,6 +1953,63 @@ export interface components {
             slug: string;
             chatbotEnabled: boolean;
         };
+        ActiveComplaintDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meja 07 */
+            tableName: string;
+            /** @enum {string} */
+            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+            createdAt: string;
+        };
+        ActiveComplaintsResponseDto: {
+            items: components["schemas"]["ActiveComplaintDto"][];
+        };
+        HandledComplaintDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meja 07 */
+            tableName: string;
+            /** @enum {string} */
+            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+            createdAt: string;
+            /** @enum {string} */
+            status: "baru" | "ditangani";
+            handledAt: string | null;
+        };
+        ComplaintHistoryItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Meja 07 */
+            tableName: string;
+            /** @enum {string} */
+            category: "lama" | "salah_pesanan" | "kualitas_makanan" | "pelayanan" | "lainnya";
+            createdAt: string;
+            /** @enum {string} */
+            status: "baru" | "ditangani";
+            handledAt: string | null;
+            summary: string;
+            /** @description Nama staf */
+            handledByName: string | null;
+        };
+        ComplaintCategoryCountsDto: {
+            lama: number;
+            salah_pesanan: number;
+            kualitas_makanan: number;
+            pelayanan: number;
+            lainnya: number;
+        };
+        ComplaintSummaryResponseDto: {
+            /** @example 2026-11-25 */
+            from: string;
+            /** @example 2026-12-01 */
+            to: string;
+            /** @example Asia/Jakarta */
+            timezone: string;
+            total: number;
+            active: number;
+            byCategory: components["schemas"]["ComplaintCategoryCountsDto"];
+        };
         AssistantIntentCountsDto: {
             pemesanan: number;
             tanya_menu: number;
