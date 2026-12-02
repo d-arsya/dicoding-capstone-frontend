@@ -14,9 +14,61 @@ export type MenuRecommendationInput = BodyOf<
   operations['setRecommendationMenu']
 >
 
+export type RecommendationList =
+  components['schemas']['RecommendationResponseDto']
+export type RecommendedMenu = RecommendationList['items'][number]
+export type RecommendationEvent = BodyOf<
+  operations['recordRecommendationEvents']
+>['events'][number]
+
+export type PublicRecommendationParams = {
+  surface: 'keranjang' | 'menu'
+  cart: string[]
+  anchor?: string | undefined
+  session?: string | undefined
+}
+
 export const recommendationKeys = {
   settings: (tenantId: string) =>
     ['tenant', tenantId, 'recommendation', 'settings'] as const,
+  // Tamu memakai token meja sebagai namespace (tanpa id tenant).
+  publicList: (tableToken: string, params: PublicRecommendationParams) =>
+    ['public-ordering', 'recommendations', tableToken, params] as const,
+  cashier: (tenantId: string, cart: string[]) =>
+    ['tenant', tenantId, 'recommendation', 'cashier', cart] as const,
+}
+
+export async function getCashierRecommendations(cart: string[]) {
+  const response = await apiClient.get<ApiEnvelope<RecommendationList>>(
+    '/api/v1/cashier/recommendations',
+    { params: cart.length ? { cart: cart.join(',') } : {} },
+  )
+  return response.data.data
+}
+
+export async function getPublicRecommendations(
+  tableToken: string,
+  params: PublicRecommendationParams,
+) {
+  const query: Record<string, string> = { surface: params.surface }
+  if (params.cart.length) query.cart = [...new Set(params.cart)].join(',')
+  if (params.anchor) query.anchor = params.anchor
+  if (params.session) query.session = params.session
+  const response = await apiClient.get<ApiEnvelope<RecommendationList>>(
+    `/api/v1/public/tables/${encodeURIComponent(tableToken)}/recommendations`,
+    { params: query },
+  )
+  return response.data.data
+}
+
+export async function recordRecommendationEvents(
+  tableToken: string,
+  events: RecommendationEvent[],
+) {
+  await apiClient.post(
+    `/api/v1/public/tables/${encodeURIComponent(tableToken)}/recommendations/events`,
+    { events },
+  )
 }
 
 export async function getRecommendationSettings() {

@@ -31,6 +31,7 @@ import {
 import type { CartLine } from './cart'
 import { ChatWidget } from './chat-widget'
 import { useChatSession } from '#/hooks/use-chatbot'
+import { useRecordRecommendationEvents } from '#/hooks/use-recommendation'
 import { checkoutSchema } from './customer-ordering.schema'
 import type { CheckoutValues } from './customer-ordering.schema'
 import { CartDrawer } from './components/cart-drawer'
@@ -38,6 +39,8 @@ import { CartPanel } from './components/cart-panel'
 import { CheckoutForm } from './components/checkout-form'
 import { ItemSheet } from './components/item-sheet'
 import { MenuList } from './components/menu-list'
+import { RecommendationStrip } from './components/recommendation-strip'
+import { recommendationSession } from './recommendation-session'
 import { TodayOrders } from './components/today-orders'
 
 type CustomerMenuPageProps = { tableToken: string }
@@ -53,6 +56,13 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
   const [returnToChat, setReturnToChat] = useState(false)
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  // Id rekomendasi untuk menu yang dibuka dari kartu rekomendasi lalu dipilih opsinya.
+  const [pendingRecommendation, setPendingRecommendation] = useState<
+    string | null
+  >(null)
+  const [session] = useState(recommendationSession)
+  const recommendationEvents = useRecordRecommendationEvents(tableToken)
+  const sendRecommendationEvents = recommendationEvents.mutate
 
   const chat = useChatSession(tableToken)
   // Mulai tablet, panel chat menempel di kanan dan menu tetap bisa dipakai.
@@ -133,7 +143,18 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
       params: { orderToken: trackingToken },
     })
 
-  function saveLine(line: CartLine) {
+  function saveLine(saved: CartLine) {
+    const line = pendingRecommendation
+      ? { ...saved, recommendationRequestId: pendingRecommendation }
+      : saved
+    if (pendingRecommendation)
+      sendRecommendationEvents([
+        {
+          requestId: pendingRecommendation,
+          menuItemId: line.menuItemId,
+          type: 'tambah',
+        },
+      ])
     setLines((current) => {
       const withoutEdited = editingLine
         ? current.filter((candidate) => candidate.id !== editingLine.id)
@@ -157,6 +178,7 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
   function closeConfigurator() {
     setSelectedItem(null)
     setEditingLine(null)
+    setPendingRecommendation(null)
     if (returnToChat) {
       setReturnToChat(false)
       setChatOpen(true)
@@ -184,6 +206,42 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
         if (data) setLines((current) => reconcileCart(current, data).lines)
       })
     }
+  }
+
+  function addRecommended(item: MenuItem, requestId: string) {
+    if (item.optionGroups.some((group) => group.minSelections > 0)) {
+      setCartOpen(false)
+      setEditingLine(null)
+      setPendingRecommendation(requestId)
+      setSelectedItem(item)
+      return
+    }
+    const line: CartLine = {
+      id: cartLineId(item.id, [], ''),
+      menuItemId: item.id,
+      optionChoiceIds: [],
+      note: '',
+      quantity: 1,
+      recommendationRequestId: requestId,
+    }
+    setLines((current) =>
+      current.some((candidate) => candidate.id === line.id)
+        ? current.map((candidate) =>
+            candidate.id === line.id
+              ? {
+                  ...candidate,
+                  quantity: Math.min(20, candidate.quantity + 1),
+                  recommendationRequestId:
+                    candidate.recommendationRequestId ?? requestId,
+                }
+              : candidate,
+          )
+        : [...current, line],
+    )
+    sendRecommendationEvents([
+      { requestId, menuItemId: item.id, type: 'tambah' },
+    ])
+    toast.success(`${item.name} ditambahkan ke keranjang.`)
   }
 
   function addFromChat(item: MenuItem) {
@@ -227,7 +285,11 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
           quantity: line.quantity,
           ...(line.note ? { note: line.note } : {}),
           optionChoiceIds: line.optionChoiceIds,
+          ...(line.recommendationRequestId
+            ? { recommendationRequestId: line.recommendationRequestId }
+            : {}),
         })),
+        ...(session ? { recommendationSession: session } : {}),
       },
       {
         onSuccess: (order) => {
@@ -265,6 +327,21 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
         setLines((current) => current.filter((line) => line.id !== id))
       }
     >
+      {lines.length > 0 ? (
+        <RecommendationStrip
+          className="mb-4"
+          tableToken={tableToken}
+          catalog={catalog.data}
+          params={{
+            surface: 'keranjang',
+            cart: [...new Set(lines.map((line) => line.menuItemId))].sort(),
+            session,
+          }}
+          title="Cocok ditambah"
+          onAdd={addRecommended}
+          onEvents={sendRecommendationEvents}
+        />
+      ) : null}
       <CheckoutForm
         form={checkoutForm}
         qrisMethod={qrisMethod}
@@ -321,6 +398,18 @@ export function CustomerMenuPage({ tableToken }: CustomerMenuPageProps) {
             {todayOrders.length > 0 ? (
               <TodayOrders orders={todayOrders} onOpen={openOrder} />
             ) : null}
+
+            {search.trim() ? null : (
+              <RecommendationStrip
+                className="mt-5"
+                tableToken={tableToken}
+                catalog={catalog.data}
+                params={{ surface: 'menu', cart: [], session }}
+                title="Pilihan untuk kamu"
+                onAdd={addRecommended}
+                onEvents={sendRecommendationEvents}
+              />
+            )}
 
             <MenuList
               categories={catalog.data.categories}

@@ -521,6 +521,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/internal/chatbot/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recommend menu items for the chatbot with the latest cart */
+        get: operations["getChatbotRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/internal/chatbot/context": {
         parameters: {
             query?: never;
@@ -1247,6 +1264,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendation-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get category roles, featured menus, and companions */
+        get: operations["getRecommendationSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendation-settings/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the recommendation role of a category */
+        patch: operations["setRecommendationCategoryRole"];
+        trace?: never;
+    };
+    "/api/v1/recommendation-settings/menu-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set featured flag and companions of a menu item */
+        put: operations["setRecommendationMenu"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{tableToken}/recommendations/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record impressions, clicks, and add-to-cart of recommendations */
+        post: operations["recordRecommendationEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tables/{tableToken}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recommend menu items for the QR menu page or cart */
+        get: operations["getPublicRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashier/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recommend add-ons for the order being entered by the cashier */
+        get: operations["getCashierRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/orders/{orderToken}/review": {
         parameters: {
             query?: never;
@@ -1822,57 +1941,6 @@ export interface paths {
         put?: never;
         /** Close and reconcile the shared tenant cashier shift */
         post: operations["closeCashierShift"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recommendation-settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get category roles, featured menus, and companions */
-        get: operations["getRecommendationSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recommendation-settings/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Set the recommendation role of a category */
-        patch: operations["setRecommendationCategoryRole"];
-        trace?: never;
-    };
-    "/api/v1/recommendation-settings/menu-items/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set featured flag and companions of a menu item */
-        put: operations["setRecommendationMenu"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2585,6 +2653,29 @@ export interface components {
         ChatHistoryResponseDto: {
             pesan: components["schemas"]["ChatHistoryMessageDto"][];
         };
+        RecommendedMenuDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            /**
+             * @description Dasar teks alasan di kartu (rencana-rekomendasi.md 4.3)
+             * @enum {string}
+             */
+            source: "kurasi" | "pembelian_bersama" | "kategori" | "terlaris" | "andalan" | "terlaris_cadangan";
+            /** @description Menu acuan untuk alasan "Cocok dengan ..." */
+            anchor: string | null;
+        };
+        RecommendationResponseDto: {
+            /**
+             * Format: uuid
+             * @description Dipakai untuk mencatat event
+             */
+            requestId: string;
+            /** @description Sesi kelompok pembanding: daftar kosong */
+            holdout: boolean;
+            /** @enum {string} */
+            mealTime: "pagi" | "siang" | "sore" | "malam";
+            items: components["schemas"]["RecommendedMenuDto"][];
+        };
         OpeningSessionDto: {
             /** @example 10:00 */
             open: string;
@@ -3167,6 +3258,36 @@ export interface components {
             active: number;
             byCategory: components["schemas"]["ComplaintCategoryCountsDto"];
         };
+        RecommendationCategoryRoleDto: {
+            /** Format: uuid */
+            categoryId: string;
+            name: string;
+            /** @enum {string} */
+            role: "utama" | "minuman" | "pendamping" | "sambal" | "penutup" | "paket" | "lainnya";
+            /** @description false bila masih memakai peran bawaan */
+            configured: boolean;
+        };
+        RecommendationMenuSettingDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            featured: boolean;
+            /** @description Urut sesuai prioritas */
+            companionIds: string[];
+        };
+        RecommendationSettingsResponseDto: {
+            categories: components["schemas"]["RecommendationCategoryRoleDto"][];
+            /** @description Menu Andalan */
+            featuredIds: string[];
+            menus: components["schemas"]["RecommendationMenuSettingDto"][];
+            /** @description Nama menu Andalan, menu acuan, dan pendampingnya per id */
+            menuNames: {
+                [key: string]: string;
+            };
+        };
+        RecommendationEventsResponseDto: {
+            /** @description Event baru yang tercatat (ulangan tidak dihitung) */
+            recorded: number;
+        };
         PublicReviewResponseDto: {
             id: string;
             orderId: string;
@@ -3563,32 +3684,6 @@ export interface components {
         };
         CurrentCashierShiftResponseDto: {
             shift: components["schemas"]["CashierShiftResponseDto"] | null;
-        };
-        RecommendationCategoryRoleDto: {
-            /** Format: uuid */
-            categoryId: string;
-            name: string;
-            /** @enum {string} */
-            role: "utama" | "minuman" | "pendamping" | "sambal" | "penutup" | "paket" | "lainnya";
-            /** @description false bila masih memakai peran bawaan */
-            configured: boolean;
-        };
-        RecommendationMenuSettingDto: {
-            /** Format: uuid */
-            menuItemId: string;
-            featured: boolean;
-            /** @description Urut sesuai prioritas */
-            companionIds: string[];
-        };
-        RecommendationSettingsResponseDto: {
-            categories: components["schemas"]["RecommendationCategoryRoleDto"][];
-            /** @description Menu Andalan */
-            featuredIds: string[];
-            menus: components["schemas"]["RecommendationMenuSettingDto"][];
-            /** @description Nama menu Andalan, menu acuan, dan pendampingnya per id */
-            menuNames: {
-                [key: string]: string;
-            };
         };
         IntegrationHealthDto: {
             /**
@@ -4794,6 +4889,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getChatbotRecommendations: {
+        parameters: {
+            query: {
+                surface: "chat" | "chat_tambahan";
+                cart?: string;
+            };
+            header: {
+                "X-Service-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
             };
         };
     };
@@ -6988,6 +7120,240 @@ export interface operations {
             };
         };
     };
+    getRecommendationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationSettingsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    setRecommendationCategoryRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "utama" | "minuman" | "pendamping" | "sambal" | "penutup" | "paket" | "lainnya";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationSettingsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    setRecommendationMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    featured: boolean;
+                    companionIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationSettingsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    recordRecommendationEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    events: {
+                        /** Format: uuid */
+                        requestId: string;
+                        /** Format: uuid */
+                        menuItemId: string;
+                        /** @enum {string} */
+                        type: "tampil" | "klik" | "tambah";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationEventsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getPublicRecommendations: {
+        parameters: {
+            query: {
+                surface: "keranjang" | "menu";
+                cart?: string;
+                anchor?: string;
+                session?: string;
+            };
+            header?: never;
+            path: {
+                tableToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getCashierRecommendations: {
+        parameters: {
+            query?: {
+                cart?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     getPublicOrderReview: {
         parameters: {
             query?: never;
@@ -7659,8 +8025,11 @@ export interface operations {
                         note?: string;
                         /** @default [] */
                         optionChoiceIds?: string[];
+                        /** Format: uuid */
+                        recommendationRequestId?: string;
                     }[];
                     chatSessionToken?: string;
+                    recommendationSession?: string;
                 };
             };
         };
@@ -7818,6 +8187,8 @@ export interface operations {
                         note?: string;
                         /** @default [] */
                         optionChoiceIds?: string[];
+                        /** Format: uuid */
+                        recommendationRequestId?: string;
                     }[];
                 };
             };
@@ -8424,120 +8795,6 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["CashierShiftResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    getRecommendationSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["RecommendationSettingsResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    setRecommendationCategoryRole: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    role: "utama" | "minuman" | "pendamping" | "sambal" | "penutup" | "paket" | "lainnya";
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["RecommendationSettingsResponseDto"];
-                        /** @example null */
-                        meta: Record<string, never> | null;
-                        /** @example null */
-                        error: ({
-                            [key: string]: unknown;
-                        } | unknown[] | string) | null;
-                    };
-                };
-            };
-        };
-    };
-    setRecommendationMenu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    featured: boolean;
-                    companionIds: string[];
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @example true
-                         * @enum {boolean}
-                         */
-                        success: true;
-                        data: components["schemas"]["RecommendationSettingsResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */

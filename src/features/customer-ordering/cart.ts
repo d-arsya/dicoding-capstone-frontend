@@ -17,6 +17,8 @@ export interface CartLine {
   optionChoiceIds: string[]
   note: string
   quantity: number
+  /** Daftar rekomendasi asal baris ini, dikirim saat membuat pesanan. */
+  recommendationRequestId?: string | undefined
 }
 
 interface StoredCart {
@@ -340,7 +342,9 @@ function isCartLine(value: unknown): value is CartLine {
     typeof line.note === 'string' &&
     Number.isInteger(line.quantity) &&
     Number(line.quantity) > 0 &&
-    Number(line.quantity) <= 20
+    Number(line.quantity) <= 20 &&
+    (line.recommendationRequestId === undefined ||
+      typeof line.recommendationRequestId === 'string')
   )
 }
 
