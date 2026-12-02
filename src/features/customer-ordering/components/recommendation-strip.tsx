@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { usePublicRecommendations } from '#/hooks/use-recommendation'
@@ -10,7 +11,7 @@ import type {
 import { cn } from '#/lib/utils'
 import { findMenuItem } from '../cart'
 import { rupiah } from '../customer-format'
-import { recommendationReason } from '../recommendation-reason'
+import { recommendationReason } from '#/lib/recommendation-reason'
 
 type RecommendationStripProps = {
   tableToken: string
@@ -110,8 +111,8 @@ export function RecommendationStrip({
   )
 }
 
-/** Bernilai true setelah elemen pernah terlihat (elemen `display: none` tidak pernah). */
-function useSeen(ref: React.RefObject<HTMLElement | null>) {
+/** True setelah elemen pernah terlihat; elemen `display: none` tidak pernah terlihat. */
+function useSeen(ref: RefObject<HTMLElement | null>) {
   const [seen, setSeen] = useState(
     () => typeof IntersectionObserver === 'undefined',
   )

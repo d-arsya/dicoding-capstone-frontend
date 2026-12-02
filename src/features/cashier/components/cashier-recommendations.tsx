@@ -1,8 +1,8 @@
-import { Sparkles } from 'lucide-react'
+import { Plus, Sparkles } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { useCashierRecommendations } from '#/hooks/use-recommendation'
 import type { MenuItem, PublicCatalog } from '#/lib/api/public-ordering'
-import { recommendationReason } from '#/features/customer-ordering/recommendation-reason'
+import { recommendationReason } from '#/lib/recommendation-reason'
 
 type CashierRecommendationsProps = {
   tenantId: string
@@ -31,29 +31,43 @@ export function CashierRecommendations({
   const requestId = list.data?.requestId
   if (!requestId || !items.length) return null
   return (
-    <div className="rounded-2xl bg-muted/60 p-3">
-      <p className="flex items-center gap-2 text-[12px] font-semibold">
-        <Sparkles className="size-4 text-primary" /> Saran tambahan
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
+    <section
+      aria-label="Saran tambahan"
+      className="rounded-2xl bg-muted/60 p-3"
+    >
+      <h3 className="flex items-center gap-2 text-[12px] font-semibold">
+        <Sparkles aria-hidden="true" className="size-4 text-primary" /> Saran
+        tambahan
+      </h3>
+      <ul className="mt-2 divide-y divide-border">
         {items.map(({ recommended, item }) => (
-          <Button
+          <li
             key={item.id}
-            size="sm"
-            variant="outline"
-            onClick={() => onAdd(item, requestId)}
+            className="flex items-center justify-between gap-3 py-2"
           >
-            + {item.name}
-            <span className="text-[11px] font-normal text-muted-foreground">
-              {recommendationReason(
-                recommended,
-                list.data?.mealTime ?? '',
-                (id) => menu.get(id)?.name,
-              )}
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-semibold">
+                {item.name}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                {recommendationReason(
+                  recommended,
+                  list.data?.mealTime ?? '',
+                  (id) => menu.get(id)?.name,
+                )}
+              </span>
             </span>
-          </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={`Tambah ${item.name}`}
+              onClick={() => onAdd(item, requestId)}
+            >
+              <Plus /> Tambah
+            </Button>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }

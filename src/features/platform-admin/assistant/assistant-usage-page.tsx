@@ -559,24 +559,30 @@ type CoPurchaseStatusPanelProps = {
  */
 function CoPurchaseStatusPanel({ tenants }: CoPurchaseStatusPanelProps) {
   const rows = tenants
-    .filter((tenant) => tenant.coPurchase)
-    .sort(
-      (a, b) =>
-        (b.coPurchase?.multiItemOrders ?? 0) -
-        (a.coPurchase?.multiItemOrders ?? 0),
+    .flatMap((tenant) =>
+      tenant.coPurchase
+        ? [
+            {
+              id: tenant.tenantId,
+              name: tenant.name,
+              status: tenant.coPurchase,
+            },
+          ]
+        : [],
     )
+    .sort((a, b) => b.status.multiItemOrders - a.status.multiItemOrders)
   return (
     <Panel
       title="Data pembelian bersama"
       meta="Pesanan berisi minimal 2 menu, 90 hari terakhir"
     >
       {rows.length ? (
-        rows.slice(0, 8).map((tenant) => {
-          const status = tenant.coPurchase!
-          return (
+        rows
+          .slice(0, 8)
+          .map(({ id, name, status }) => (
             <ValueRow
-              key={tenant.tenantId}
-              label={tenant.name}
+              key={id}
+              label={name}
               note={
                 status.active
                   ? 'Rekomendasi "Sering dibeli bersama" aktif'
@@ -584,8 +590,7 @@ function CoPurchaseStatusPanel({ tenants }: CoPurchaseStatusPanelProps) {
               }
               value={`${integer.format(status.multiItemOrders)} / ${integer.format(status.threshold)}`}
             />
-          )
-        })
+          ))
       ) : (
         <p className="text-sm text-muted-foreground">Belum ada tenant aktif.</p>
       )}

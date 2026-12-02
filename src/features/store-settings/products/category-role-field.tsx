@@ -50,6 +50,11 @@ export function CategoryRoleField({
         sambal.
         {current && !current.configured ? ' Masih memakai peran bawaan.' : ''}
       </p>
+      {settings.isError ? (
+        <p role="alert" className="mt-1 text-[12px] text-danger-foreground">
+          {apiErrorMessage(settings.error, 'Peran kategori gagal dimuat.')}
+        </p>
+      ) : null}
     </div>
   )
 }
