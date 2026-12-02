@@ -2228,6 +2228,53 @@ export interface components {
             active: number;
             byCategory: components["schemas"]["PlatformComplaintCategoryCountsDto"];
         };
+        RecommendationFunnelDto: {
+            /** @enum {string} */
+            surface: "keranjang" | "menu" | "chat" | "chat_tambahan" | "kasir";
+            source: string;
+            tampil: number;
+            klik: number;
+            tambah: number;
+            /** @description Basis poin tambah/tampil */
+            addRateBps: number | null;
+        };
+        RecommendationAttributionDto: {
+            /** @description Baris pesanan yang ditambahkan dari rekomendasi */
+            lines: number;
+            /** @description Total rupiah baris tersebut */
+            revenue: number;
+        };
+        RecommendationGroupDto: {
+            orders: number;
+            itemsPerOrder: number | null;
+            /** @description Subtotal rata-rata */
+            orderValue: number | null;
+        };
+        RecommendationDifferenceDto: {
+            value: number;
+            /** @description Batas bawah selang kepercayaan 95% */
+            ciLow: number;
+            /** @description Batas atas selang kepercayaan 95% */
+            ciHigh: number;
+        };
+        RecommendationComparisonDto: {
+            minOrdersPerGroup: number;
+            /** @description Kedua kelompok sudah mencapai jumlah minimal */
+            enough: boolean;
+            recommended: components["schemas"]["RecommendationGroupDto"];
+            holdout: components["schemas"]["RecommendationGroupDto"];
+            itemsPerOrderDiff: components["schemas"]["RecommendationDifferenceDto"] | null;
+            orderValueDiff: components["schemas"]["RecommendationDifferenceDto"] | null;
+        };
+        RecommendationReportDto: {
+            served: number;
+            holdoutServed: number;
+            /** @description Basis poin daftar dari cadangan */
+            fallbackBps: number | null;
+            funnel: components["schemas"]["RecommendationFunnelDto"][];
+            attributed: components["schemas"]["RecommendationAttributionDto"];
+            comparison: components["schemas"]["RecommendationComparisonDto"];
+        };
         PlatformAssistantTenantDto: {
             /** @description Sesi dengan minimal satu pesan pelanggan */
             conversations: number;
@@ -2273,6 +2320,8 @@ export interface components {
             intents: components["schemas"]["AssistantIntentsDto"] | null;
             /** @description Hari UTC */
             complaints: components["schemas"]["PlatformComplaintsDto"];
+            /** @description Agregat semua tenant aktif, hari UTC */
+            recommendations: components["schemas"]["RecommendationReportDto"] | null;
             tenants: components["schemas"]["PlatformAssistantTenantDto"][];
         };
         AssistantReportTotalsDto: {
@@ -2316,6 +2365,7 @@ export interface components {
             hourly: number[];
             /** @description Distribusi intent (beta); null bila layanan AI belum mengirim */
             intents: components["schemas"]["AssistantIntentsDto"] | null;
+            recommendations: components["schemas"]["RecommendationReportDto"] | null;
             tenant: components["schemas"]["PlatformAssistantTenantRefDto"];
         };
         PlatformSentimentModelHealthDto: {
@@ -2633,6 +2683,7 @@ export interface components {
             hourly: number[];
             /** @description Distribusi intent (beta); null bila layanan AI belum mengirim */
             intents: components["schemas"]["AssistantIntentsDto"] | null;
+            recommendations: components["schemas"]["RecommendationReportDto"] | null;
         };
         ChatSessionResponseDto: {
             /** @description JWT ES256 untuk layanan chatbot */

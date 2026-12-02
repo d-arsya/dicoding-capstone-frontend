@@ -30,6 +30,7 @@ import {
 } from '#/features/owner-dashboard/components/assistant-intent-panels'
 import { COMPLAINT_CATEGORY_LABEL } from '#/features/cashier/complaint-copy'
 import { CountBarChart } from '#/features/owner-dashboard/components/count-bar-chart'
+import { RecommendationPanel } from '#/features/owner-dashboard/components/recommendation-panel'
 import { PeriodControls } from '#/features/owner-dashboard/components/period-controls'
 import {
   Panel,
@@ -254,6 +255,8 @@ function UsageContent({ data, search }: UsageContentProps) {
       </div>
 
       <PlatformComplaintsPanel data={data} />
+
+      <RecommendationPanel report={data.recommendations} combined />
 
       <TenantTable tenants={data.tenants} search={search} />
     </>

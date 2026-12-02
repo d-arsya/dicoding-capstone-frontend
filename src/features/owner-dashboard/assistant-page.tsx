@@ -14,6 +14,7 @@ import {
   AssistantIntentHealthPanel,
   AssistantIntentPanel,
 } from './components/assistant-intent-panels'
+import { RecommendationPanel } from './components/recommendation-panel'
 import {
   MetricCard,
   Panel,
@@ -169,6 +170,8 @@ export function AssistantContent({ data }: { data: ReportingAssistant }) {
       </div>
 
       <AssistantInsightsPanel intents={data.intents} />
+
+      <RecommendationPanel report={data.recommendations} />
     </div>
   )
 }
