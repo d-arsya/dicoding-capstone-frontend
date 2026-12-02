@@ -30,6 +30,7 @@ import {
 } from '#/features/owner-dashboard/components/assistant-intent-panels'
 import { COMPLAINT_CATEGORY_LABEL } from '#/features/cashier/complaint-copy'
 import { CountBarChart } from '#/features/owner-dashboard/components/count-bar-chart'
+import { RecommendationPanel } from '#/features/owner-dashboard/components/recommendation-panel'
 import { PeriodControls } from '#/features/owner-dashboard/components/period-controls'
 import {
   Panel,
@@ -254,6 +255,11 @@ function UsageContent({ data, search }: UsageContentProps) {
       </div>
 
       <PlatformComplaintsPanel data={data} />
+
+      <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
+        <RecommendationPanel report={data.recommendations} combined />
+        <CoPurchaseStatusPanel tenants={data.tenants} />
+      </div>
 
       <TenantTable tenants={data.tenants} search={search} />
     </>
@@ -538,6 +544,55 @@ function PlatformComplaintsPanel({ data }: PlatformComplaintsPanelProps) {
         <p className="text-sm text-muted-foreground">
           Tidak ada keluhan pada periode ini.
         </p>
+      )}
+    </Panel>
+  )
+}
+
+type CoPurchaseStatusPanelProps = {
+  tenants: PlatformAssistantUsage['tenants']
+}
+
+/**
+ * Kesiapan rekomendasi "Sering dibeli bersama" per tenant: aktif otomatis setelah
+ * pesanan berisi minimal 2 menu mencapai ambang dalam 90 hari terakhir.
+ */
+function CoPurchaseStatusPanel({ tenants }: CoPurchaseStatusPanelProps) {
+  const rows = tenants
+    .flatMap((tenant) =>
+      tenant.coPurchase
+        ? [
+            {
+              id: tenant.tenantId,
+              name: tenant.name,
+              status: tenant.coPurchase,
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => b.status.multiItemOrders - a.status.multiItemOrders)
+  return (
+    <Panel
+      title="Data pembelian bersama"
+      meta="Pesanan berisi minimal 2 menu, 90 hari terakhir"
+    >
+      {rows.length ? (
+        rows
+          .slice(0, 8)
+          .map(({ id, name, status }) => (
+            <ValueRow
+              key={id}
+              label={name}
+              note={
+                status.active
+                  ? 'Rekomendasi "Sering dibeli bersama" aktif'
+                  : `Aktif setelah ${integer.format(status.threshold)} pesanan`
+              }
+              value={`${integer.format(status.multiItemOrders)} / ${integer.format(status.threshold)}`}
+            />
+          ))
+      ) : (
+        <p className="text-sm text-muted-foreground">Belum ada tenant aktif.</p>
       )}
     </Panel>
   )

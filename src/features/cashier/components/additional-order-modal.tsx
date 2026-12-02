@@ -12,6 +12,7 @@ import type { CashierOrderDetail } from '#/lib/api/cashier-orders'
 import type { MenuItem } from '#/lib/api/public-ordering'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { additionalOrderSchema } from '../cashier.schema'
+import { CashierRecommendations } from './cashier-recommendations'
 import type { AdditionalOrderValues, DraftLine } from '../cashier.schema'
 
 type AdditionalOrderModalProps = {
@@ -63,17 +64,28 @@ export function AdditionalOrderModal({
       )?.enabled,
     },
   ]
-  const addMenu = (item: MenuItem) =>
+  const addMenu = (item: MenuItem, recommendationRequestId?: string) =>
     items.onChange(
       items.value.some((line) => line.menu.id === item.id)
         ? items.value.map((line) =>
             line.menu.id === item.id
-              ? { ...line, quantity: Math.min(20, line.quantity + 1) }
+              ? {
+                  ...line,
+                  quantity: Math.min(20, line.quantity + 1),
+                  recommendationRequestId:
+                    line.recommendationRequestId ?? recommendationRequestId,
+                }
               : line,
           )
         : [
             ...items.value,
-            { menu: item, quantity: 1, note: '', optionChoiceIds: [] },
+            {
+              menu: item,
+              quantity: 1,
+              note: '',
+              optionChoiceIds: [],
+              ...(recommendationRequestId ? { recommendationRequestId } : {}),
+            },
           ],
     )
   const submit = form.handleSubmit((values) =>
@@ -87,6 +99,9 @@ export function AdditionalOrderModal({
             quantity: line.quantity,
             ...(line.note ? { note: line.note } : {}),
             optionChoiceIds: line.optionChoiceIds,
+            ...(line.recommendationRequestId
+              ? { recommendationRequestId: line.recommendationRequestId }
+              : {}),
           })),
         },
       },
@@ -152,6 +167,19 @@ export function AdditionalOrderModal({
               Coba lagi
             </Button>
           </div>
+        ) : null}
+        {open ? (
+          <CashierRecommendations
+            tenantId={tenantId}
+            catalog={catalog.data}
+            cart={[
+              ...new Set([
+                ...order.items.map((item) => item.menuItemId),
+                ...items.value.map((line) => line.menu.id),
+              ]),
+            ].sort()}
+            onAdd={addMenu}
+          />
         ) : null}
         <InputField
           label="Cari menu"

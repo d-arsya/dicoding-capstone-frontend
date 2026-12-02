@@ -54,6 +54,7 @@ const draftLineSchema = z
     quantity: z.int().min(1).max(20),
     note: z.string().max(200, 'Catatan maksimal 200 karakter.'),
     optionChoiceIds: z.array(z.string()),
+    recommendationRequestId: z.string().optional(),
   })
   .superRefine((line, context) => {
     const incomplete = line.menu.optionGroups.some((group) => {

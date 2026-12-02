@@ -37,6 +37,7 @@ import {
   optionGroupSchema,
   productSchema,
 } from '../store-settings.schema'
+import { ProductRecommendation } from './product-recommendation'
 import type {
   OptionChoiceFormValues,
   OptionChoiceValues,
@@ -312,7 +313,10 @@ export function ProductEditorPage({ productId }: { productId: string }) {
       </form>
 
       {!creating && product.data ? (
-        <ProductOptions tenantId={tenantId} product={product.data} />
+        <>
+          <ProductOptions tenantId={tenantId} product={product.data} />
+          <ProductRecommendation tenantId={tenantId} product={product.data} />
+        </>
       ) : null}
     </section>
   )

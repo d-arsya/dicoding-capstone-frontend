@@ -24,6 +24,7 @@ import type { Category } from '#/lib/api/master-data'
 import { apiErrorMessage } from '#/lib/api/errors'
 import { formatRupiah } from '#/lib/format'
 import { categorySchema, searchSchema } from '../store-settings.schema'
+import { CategoryRoleField } from './category-role-field'
 import type {
   CategoryFormValues,
   CategoryValues,
@@ -368,6 +369,14 @@ export function ProductsPage() {
             Kategori aktif
           </label>
         </form>
+        {categoryDialog && categoryDialog !== 'new' ? (
+          <div className="mt-4 border-t border-border pt-4">
+            <CategoryRoleField
+              tenantId={tenantId}
+              categoryId={categoryDialog.id}
+            />
+          </div>
+        ) : null}
       </Modal>
     </section>
   )
