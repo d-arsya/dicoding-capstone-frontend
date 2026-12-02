@@ -2275,6 +2275,13 @@ export interface components {
             attributed: components["schemas"]["RecommendationAttributionDto"];
             comparison: components["schemas"]["RecommendationComparisonDto"];
         };
+        RecommendationCoPurchaseStatusDto: {
+            /** @description Pesanan berisi minimal 2 menu, 90 hari */
+            multiItemOrders: number;
+            threshold: number;
+            /** @description Pembelian bersama sudah dipakai mesin */
+            active: boolean;
+        };
         PlatformAssistantTenantDto: {
             /** @description Sesi dengan minimal satu pesan pelanggan */
             conversations: number;
@@ -2305,6 +2312,8 @@ export interface components {
             chatbotEnabled: boolean;
             /** @description Keluhan chat pada periode ini */
             complaints: number;
+            /** @description Ambang pembelian bersama (90 hari terakhir) */
+            coPurchase: components["schemas"]["RecommendationCoPurchaseStatusDto"] | null;
         };
         PlatformAssistantUsageResponseDto: {
             period: components["schemas"]["AssistantReportPeriodDto"];

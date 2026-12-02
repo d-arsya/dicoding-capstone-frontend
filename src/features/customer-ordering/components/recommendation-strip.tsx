@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { usePublicRecommendations } from '#/hooks/use-recommendation'
@@ -35,7 +35,11 @@ export function RecommendationStrip({
   onAdd,
   onEvents,
 }: RecommendationStripProps) {
-  const list = usePublicRecommendations(tableToken, params)
+  const anchor = useRef<HTMLDivElement>(null)
+  const seen = useSeen(anchor)
+  // Keranjang juga dipasang di sidebar desktop yang tersembunyi di ponsel; daftar baru
+  // diminta dan dicatat setelah strip benar-benar terlihat.
+  const list = usePublicRecommendations(tableToken, params, seen)
   const reported = useRef<string | null>(null)
   const items = (list.data?.items ?? []).flatMap((recommended) => {
     const item = findMenuItem(catalog, recommended.menuItemId)
@@ -45,7 +49,8 @@ export function RecommendationStrip({
 
   // Satu event tampil per daftar yang benar-benar dirender.
   useEffect(() => {
-    if (!requestId || !items.length || reported.current === requestId) return
+    if (!seen || !requestId || !items.length || reported.current === requestId)
+      return
     reported.current = requestId
     onEvents(
       items.map(({ item }) => ({
@@ -54,14 +59,19 @@ export function RecommendationStrip({
         type: 'tampil' as const,
       })),
     )
-  }, [requestId, items, onEvents])
+  }, [seen, requestId, items, onEvents])
 
-  if (!requestId || !items.length) return null
+  if (!requestId || !items.length)
+    return <div ref={anchor} aria-hidden="true" className="h-px" />
   const mealTime = list.data?.mealTime ?? ''
   const menuName = (id: string) => findMenuItem(catalog, id)?.name
 
   return (
-    <section className={cn('space-y-2', className)} aria-label={title}>
+    <section
+      ref={anchor}
+      className={cn('space-y-2', className)}
+      aria-label={title}
+    >
       <h2 className="flex items-center gap-2 text-[14px] font-bold">
         <Sparkles aria-hidden="true" className="size-4 text-primary" />
         {title}
@@ -98,4 +108,21 @@ export function RecommendationStrip({
       </ul>
     </section>
   )
+}
+
+/** Bernilai true setelah elemen pernah terlihat (elemen `display: none` tidak pernah). */
+function useSeen(ref: React.RefObject<HTMLElement | null>) {
+  const [seen, setSeen] = useState(
+    () => typeof IntersectionObserver === 'undefined',
+  )
+  useEffect(() => {
+    const element = ref.current
+    if (seen || !element) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setSeen(true)
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref, seen])
+  return seen
 }

@@ -256,7 +256,10 @@ function UsageContent({ data, search }: UsageContentProps) {
 
       <PlatformComplaintsPanel data={data} />
 
-      <RecommendationPanel report={data.recommendations} combined />
+      <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
+        <RecommendationPanel report={data.recommendations} combined />
+        <CoPurchaseStatusPanel tenants={data.tenants} />
+      </div>
 
       <TenantTable tenants={data.tenants} search={search} />
     </>
@@ -541,6 +544,50 @@ function PlatformComplaintsPanel({ data }: PlatformComplaintsPanelProps) {
         <p className="text-sm text-muted-foreground">
           Tidak ada keluhan pada periode ini.
         </p>
+      )}
+    </Panel>
+  )
+}
+
+type CoPurchaseStatusPanelProps = {
+  tenants: PlatformAssistantUsage['tenants']
+}
+
+/**
+ * Kesiapan rekomendasi "Sering dibeli bersama" per tenant: aktif otomatis setelah
+ * pesanan berisi minimal 2 menu mencapai ambang dalam 90 hari terakhir.
+ */
+function CoPurchaseStatusPanel({ tenants }: CoPurchaseStatusPanelProps) {
+  const rows = tenants
+    .filter((tenant) => tenant.coPurchase)
+    .sort(
+      (a, b) =>
+        (b.coPurchase?.multiItemOrders ?? 0) -
+        (a.coPurchase?.multiItemOrders ?? 0),
+    )
+  return (
+    <Panel
+      title="Data pembelian bersama"
+      meta="Pesanan berisi minimal 2 menu, 90 hari terakhir"
+    >
+      {rows.length ? (
+        rows.slice(0, 8).map((tenant) => {
+          const status = tenant.coPurchase!
+          return (
+            <ValueRow
+              key={tenant.tenantId}
+              label={tenant.name}
+              note={
+                status.active
+                  ? 'Rekomendasi "Sering dibeli bersama" aktif'
+                  : `Aktif setelah ${integer.format(status.threshold)} pesanan`
+              }
+              value={`${integer.format(status.multiItemOrders)} / ${integer.format(status.threshold)}`}
+            />
+          )
+        })
+      ) : (
+        <p className="text-sm text-muted-foreground">Belum ada tenant aktif.</p>
       )}
     </Panel>
   )
