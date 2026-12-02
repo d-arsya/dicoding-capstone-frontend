@@ -1828,6 +1828,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendation-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get category roles, featured menus, and companions */
+        get: operations["getRecommendationSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendation-settings/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the recommendation role of a category */
+        patch: operations["setRecommendationCategoryRole"];
+        trace?: never;
+    };
+    "/api/v1/recommendation-settings/menu-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set featured flag and companions of a menu item */
+        put: operations["setRecommendationMenu"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -3512,6 +3563,32 @@ export interface components {
         };
         CurrentCashierShiftResponseDto: {
             shift: components["schemas"]["CashierShiftResponseDto"] | null;
+        };
+        RecommendationCategoryRoleDto: {
+            /** Format: uuid */
+            categoryId: string;
+            name: string;
+            /** @enum {string} */
+            role: "utama" | "minuman" | "pendamping" | "sambal" | "penutup" | "paket" | "lainnya";
+            /** @description false bila masih memakai peran bawaan */
+            configured: boolean;
+        };
+        RecommendationMenuSettingDto: {
+            /** Format: uuid */
+            menuItemId: string;
+            featured: boolean;
+            /** @description Urut sesuai prioritas */
+            companionIds: string[];
+        };
+        RecommendationSettingsResponseDto: {
+            categories: components["schemas"]["RecommendationCategoryRoleDto"][];
+            /** @description Menu Andalan */
+            featuredIds: string[];
+            menus: components["schemas"]["RecommendationMenuSettingDto"][];
+            /** @description Nama menu Andalan, menu acuan, dan pendampingnya per id */
+            menuNames: {
+                [key: string]: string;
+            };
         };
         IntegrationHealthDto: {
             /**
@@ -8347,6 +8424,120 @@ export interface operations {
                          */
                         success: true;
                         data: components["schemas"]["CashierShiftResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getRecommendationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationSettingsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    setRecommendationCategoryRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "utama" | "minuman" | "pendamping" | "sambal" | "penutup" | "paket" | "lainnya";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationSettingsResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    setRecommendationMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    featured: boolean;
+                    companionIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["RecommendationSettingsResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */
