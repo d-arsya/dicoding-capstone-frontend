@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import {
   AlertTriangle,
@@ -65,6 +65,17 @@ export function ReviewsDashboardPage({
   const [selectedReview, setSelectedReview] = useState<ReviewItem | null>(null)
   const [draftSentiment, setDraftSentiment] =
     useState<ReviewSentimentLabel>('neutral')
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   const queryParams: ListReviewsParams = {
     page,
@@ -445,7 +456,7 @@ export function ReviewsDashboardPage({
 
       {/* Mobile Bottom Sheet: Fix Label */}
       <Dialog.Root
-        open={Boolean(selectedReview)}
+        open={Boolean(selectedReview) && !isDesktop}
         onOpenChange={(open) => {
           if (!open) setSelectedReview(null)
         }}

@@ -43,7 +43,10 @@ export async function getPublicOrderReview(orderToken: string) {
   const response = await apiClient.get<ApiEnvelope<PublicReview | null>>(
     `/api/v1/public/orders/${encodeURIComponent(orderToken)}/review`,
   )
-  return response.data.data ? normalizePublicReview(response.data.data) : null
+  const payload = response.data.data
+  return payload && typeof payload.id === 'string' && payload.id.length > 0
+    ? normalizePublicReview(payload)
+    : null
 }
 
 export async function createPublicOrderReview(
