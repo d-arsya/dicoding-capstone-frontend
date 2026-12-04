@@ -39,7 +39,10 @@ export function CashierShiftPanel({
   })
   const amount = form.watch('amount')
   const feedback = (message: string) => ({
-    onSuccess: () => toast.success(message),
+    onSuccess: () => {
+      setMode(null)
+      toast.success(message)
+    },
     onError: (mutationError: Error) =>
       toast.error(
         apiErrorMessage(mutationError, 'Shift belum dapat disimpan.'),
