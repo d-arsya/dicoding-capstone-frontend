@@ -1,23 +1,54 @@
-import { describe, expect, it } from 'vitest'
-import { normalizePublicReview } from './reviews'
-import type { PublicReview } from './reviews'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { apiClient } from './client'
+import { getPublicOrderReview } from './reviews'
 
-const review: PublicReview = {
-  id: 'review-1',
-  orderId: 'order-1',
-  rating: 5,
-  tags: ['tasty'],
-  comment: null,
-  createdAt: '2026-11-27T00:00:00.000Z',
-}
-
-describe('normalizePublicReview', () => {
-  it('keeps supported tags', () => {
-    expect(normalizePublicReview(review).tags).toEqual(['tasty'])
+describe('getPublicOrderReview', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
-  it('uses an empty array for a legacy response without tags', () => {
-    const legacy = { ...review, tags: undefined } as unknown as PublicReview
-    expect(normalizePublicReview(legacy).tags).toEqual([])
+  it('returns null when backend responds with { review: null }', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValueOnce({
+      data: { data: { review: null } },
+    })
+
+    const result = await getPublicOrderReview('order-token-1')
+    expect(result).toBeNull()
+  })
+
+  it('returns null defensively when backend responds with empty object {}', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValueOnce({
+      data: { data: {} },
+    })
+
+    const result = await getPublicOrderReview('order-token-legacy')
+    expect(result).toBeNull()
+  })
+
+  it('normalizes and returns the review when backend responds with { review: PublicReview }', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValueOnce({
+      data: {
+        data: {
+          review: {
+            id: 'rev-123',
+            orderId: 'ord-123',
+            rating: 5,
+            tags: ['tasty', 'unknown_tag'],
+            comment: 'Enak sekali',
+            createdAt: '2026-12-04T10:00:00.000Z',
+          },
+        },
+      },
+    })
+
+    const result = await getPublicOrderReview('order-token-2')
+    expect(result).toEqual({
+      id: 'rev-123',
+      orderId: 'ord-123',
+      rating: 5,
+      tags: ['tasty'],
+      comment: 'Enak sekali',
+      createdAt: '2026-12-04T10:00:00.000Z',
+    })
   })
 })

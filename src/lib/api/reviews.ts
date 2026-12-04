@@ -39,13 +39,19 @@ export const reviewKeys = {
   summary: () => ['reviews', 'summary'] as const,
 }
 
+interface PublicOrderReviewLookup {
+  review: PublicReview | null
+}
+
 export async function getPublicOrderReview(orderToken: string) {
-  const response = await apiClient.get<ApiEnvelope<PublicReview | null>>(
-    `/api/v1/public/orders/${encodeURIComponent(orderToken)}/review`,
-  )
+  const response = await apiClient.get<
+    ApiEnvelope<PublicOrderReviewLookup | PublicReview | null>
+  >(`/api/v1/public/orders/${encodeURIComponent(orderToken)}/review`)
   const payload = response.data.data
-  return payload && typeof payload.id === 'string' && payload.id.length > 0
-    ? normalizePublicReview(payload)
+  if (!payload) return null
+  const review = 'review' in payload ? payload.review : payload
+  return review && typeof review.id === 'string' && review.id.length > 0
+    ? normalizePublicReview(review)
     : null
 }
 
