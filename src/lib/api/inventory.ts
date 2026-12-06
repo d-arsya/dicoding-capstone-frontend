@@ -14,23 +14,6 @@ export interface ApiMeta {
 }
 
 export type Ingredient = components['schemas']['IngredientResponseDto']
-
-export type InventoryForecast = {
-  asOfDate: string
-  dates: string[]
-  modelVersion: string
-  items: Array<{
-    id: string
-    name: string
-    unit: Ingredient['baseUnit']
-    weeklyTotal: number | null
-    reliable: boolean
-    note: string
-  }>
-}
-
-export const getInventoryForecast = () =>
-  get<InventoryForecast>('/api/v1/inventory-forecast')
 export type Purchase = components['schemas']['PurchaseResponseDto']
 export type StockBatch = components['schemas']['StockBatchResponseDto']
 export type StockLedgerEntry = components['schemas']['StockLedgerResponseDto']
@@ -90,6 +73,12 @@ export interface StockOpnameListInput {
   to?: string
 }
 
+export type InventoryForecastItem =
+  components['schemas']['InventoryForecastItemDto']
+export type InventoryForecastOverview =
+  components['schemas']['InventoryForecastOverviewResponseDto']
+export type InventoryForecast = InventoryForecastOverview
+
 export type IngredientListInput = QueryOf<operations['listIngredients']>
 export type IngredientInput = BodyOf<operations['createIngredient']>
 export type IngredientUpdateInput = BodyOf<operations['updateIngredient']>
@@ -134,6 +123,8 @@ export const inventoryKeys = {
     [...inventoryKeys.opnameLists(tenantId), input] as const,
   opname: (tenantId: string, id: string) =>
     [...inventoryKeys.all(tenantId), 'stock-opname', id] as const,
+  forecast: (tenantId: string, horizonDays: number) =>
+    [...inventoryKeys.all(tenantId), 'forecast', horizonDays] as const,
 }
 
 export const listIngredients = (input: IngredientListInput) =>
@@ -196,6 +187,14 @@ export const listStockLedger = (input: StockLedgerListInput) =>
 
 export async function getMenuRecipe(menuItemId: string) {
   return get<MenuRecipe>(`/api/v1/menu-items/${menuItemId}/recipe`)
+}
+
+export async function getInventoryForecast(horizonDays = 7) {
+  const response = await apiClient.get<ApiEnvelope<InventoryForecastOverview>>(
+    '/api/v1/inventory/forecast',
+    { params: { horizonDays } },
+  )
+  return response.data.data
 }
 
 export const replaceMenuRecipe = (menuItemId: string, input: MenuRecipeInput) =>

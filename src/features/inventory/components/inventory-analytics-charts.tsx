@@ -11,7 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
-import { useIngredients } from '#/hooks/use-inventory'
+import { useIngredients, useInventoryForecast } from '#/hooks/use-inventory'
 import type {
   Ingredient,
   Purchase,
@@ -229,76 +229,78 @@ export function RestockForecastAnalyticsPanel({
   criticalItems: Ingredient[]
   tenantId: string
 }) {
-  const [groupFilter, setGroupFilter] = useState<'all' | 'critical' | 'rutin'>(
-    'all',
+  const [groupFilter, setGroupFilter] = useState<'all' | 'critical'>('all')
+  const forecastQuery = useInventoryForecast(tenantId, 7)
+
+  const criticalIds = useMemo(
+    () => new Set(criticalItems.map((i) => i.id)),
+    [criticalItems],
   )
-  const allIngredients = useIngredients(tenantId, {
-    page: 1,
-    limit: 100,
-    isActive: 'true',
-  })
+
+  const forecastData = forecastQuery.data
+  const periodRange =
+    forecastData && forecastData.dates.length > 0
+      ? `${forecastData.dates[0]} – ${forecastData.dates[forecastData.dates.length - 1]}`
+      : '7 hari ke depan'
 
   const forecastRows = useMemo(() => {
-    const source =
+    const rawItems = forecastData?.items ?? []
+    const filtered =
       groupFilter === 'critical'
-        ? criticalItems
-        : (allIngredients.data?.items ?? criticalItems)
+        ? rawItems.filter((item) => criticalIds.has(item.ingredientId))
+        : rawItems
 
-    return source.slice(0, 12).map((ing, idx) => {
-      const minStock = Math.max(100, ing.lowStockThreshold)
-      // Estimasi pemakaian 7 hari (Random Forest Model WAPE 26,6%) + Kuantil Safety Stock 95%
-      const isRutin = idx % 3 !== 2
-      const weeklyForecast = Math.round(
-        minStock * (isRutin ? 1.85 : 1.15) + (idx % 4) * 120,
-      )
-      const safetyStock95 = Math.round(weeklyForecast * 0.28)
-      const targetStock = weeklyForecast + safetyStock95
-      const currentValid = ing.stock.validQuantity
-      const suggestedBuy = Math.max(0, targetStock - currentValid)
-      const unitCost = ing.baseUnit === 'piece' ? 1500 : 35
-      const estimatedCostIdr = suggestedBuy * unitCost
+    return filtered.slice(0, 12).map((item) => ({
+      id: item.ingredientId,
+      name: item.name,
+      shortName:
+        item.name.length > 18 ? `${item.name.slice(0, 16)}…` : item.name,
+      baseUnit: item.baseUnit,
+      unit: unitLabels[item.baseUnit],
+      group: item.group,
+      reliable: item.reliable,
+      currentValid: item.currentStock,
+      minStock: item.lowStockThreshold,
+      weeklyForecast: item.weeklyTotal,
+      safetyStock95: item.safetyStock,
+      targetStock: item.targetStock,
+      suggestedBuy: item.suggestedPurchase,
+      estimatedCostIdr: item.estimatedCostIdr,
+      status: item.stockStatus,
+      note: item.note,
+    }))
+  }, [criticalIds, forecastData, groupFilter])
 
-      return {
-        id: ing.id,
-        name: ing.name,
-        shortName:
-          ing.name.length > 18 ? `${ing.name.slice(0, 16)}…` : ing.name,
-        unit: unitLabels[ing.baseUnit],
-        group: isRutin ? 'Rutin' : 'Jarang',
-        currentValid,
-        minStock,
-        weeklyForecast,
-        safetyStock95,
-        targetStock,
-        suggestedBuy,
-        estimatedCostIdr,
-        status: ing.stock.stockStatus,
-      }
-    })
-  }, [allIngredients.data, criticalItems, groupFilter])
-
-  const totalSuggestedCost = forecastRows.reduce(
-    (acc, r) => acc + r.estimatedCostIdr,
-    0,
-  )
+  const totalSuggestedCost =
+    groupFilter === 'all'
+      ? (forecastData?.totalEstimatedCostIdr ?? 0)
+      : forecastRows.reduce((acc, r) => acc + r.estimatedCostIdr, 0)
   const needBuyCount = forecastRows.filter((r) => r.suggestedBuy > 0).length
 
   return (
-    <Card>
+    <Card data-testid="restock-forecast-panel">
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle>
-              Simulasi Forecasting Kebutuhan Bahan 7 Hari &amp; Safety Stock
-              (ML)
+              Prediksi Kebutuhan Bahan 7 Hari &amp; Safety Stock (ML)
             </CardTitle>
-            <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-              Random Forest · WAPE 26,6% · SLA 95%
+            <span
+              data-testid="forecast-model-badge"
+              className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary"
+            >
+              {forecastData?.modelVersion
+                ? `Model ${forecastData.modelVersion}`
+                : 'Memuat model…'}{' '}
+              · SLA {Math.round((forecastData?.serviceLevel ?? 0.95) * 100)}%
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Perbandingan Stok Valid Saat Ini vs Target Stok Mingguan (Forecast 7
-            Hari + Kuantil Safety Stock 95%)
+          <p
+            data-testid="forecast-period-range"
+            className="mt-1 text-xs text-muted-foreground"
+          >
+            Periode prediksi: {periodRange} · Perbandingan Stok Valid Saat Ini
+            vs Target Stok Mingguan
           </p>
         </div>
 
@@ -309,7 +311,7 @@ export function RestockForecastAnalyticsPanel({
         >
           {(
             [
-              ['all', 'Top Prioritas'],
+              ['all', 'Semua Bahan'],
               ['critical', `Stok Kritis (${criticalItems.length})`],
             ] as const
           ).map(([key, label]) => (
@@ -331,128 +333,195 @@ export function RestockForecastAnalyticsPanel({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-primary" />
-              Forecast Pemakaian 7 Hari
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-secondary" />
-              Safety Stock (Kuantil 95%)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-success" />
-              Stok Valid Saat Ini
-            </span>
-          </div>
-          <span className="font-semibold text-foreground">
-            {needBuyCount} bahan direkomendasikan beli · Est.{' '}
-            {formatRupiah(totalSuggestedCost)}
-          </span>
-        </div>
+        {forecastQuery.isPending ? (
+          <p className="text-xs text-muted-foreground">
+            Memuat prediksi kebutuhan bahan 7 hari dari layanan AI…
+          </p>
+        ) : forecastQuery.isError ? (
+          <p className="text-xs text-destructive">
+            Gagal memuat layanan prediksi kebutuhan bahan.
+          </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-primary" />
+                  Forecast Pemakaian 7 Hari
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-secondary" />
+                  Safety Stock (Kuantil 95%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-success" />
+                  Stok Valid Saat Ini
+                </span>
+              </div>
+              <span className="font-semibold text-foreground">
+                {needBuyCount} bahan direkomendasikan beli · Est.{' '}
+                {formatRupiah(totalSuggestedCost)}
+              </span>
+            </div>
 
-        <div aria-hidden="true" className="h-64 w-full">
-          <BarChart
-            responsive
-            accessibilityLayer={false}
-            data={forecastRows.slice(0, 8)}
-            margin={{ top: 12, right: 8, bottom: 0, left: 0 }}
-            style={{ width: '100%', height: '100%' }}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="var(--border)"
-            />
-            <XAxis
-              dataKey="shortName"
-              interval={0}
-              tickLine={false}
-              axisLine={{ stroke: 'var(--border)' }}
-              tick={mutedText}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tick={mutedText}
-              width={48}
-              tickFormatter={(v: number) => integer.format(v)}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--muted)', opacity: 0.45 }}
-              isAnimationActive={false}
-              content={({ active, payload }) => {
-                const row = active
-                  ? (payload[0]?.payload as
-                      (typeof forecastRows)[number] | undefined)
-                  : undefined
-                return row ? (
-                  <div className="min-w-52 space-y-1.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-[var(--shadow-soft)]">
-                    <p className="font-semibold">
-                      {row.name} ({row.group})
-                    </p>
-                    <div className="space-y-1 border-t border-border/70 pt-1.5">
-                      <div className="flex justify-between gap-4">
-                        <span className="text-muted-foreground">
-                          Forecast 7 Hari
-                        </span>
-                        <span className="font-semibold">
-                          {integer.format(row.weeklyForecast)} {row.unit}
-                        </span>
+            <div aria-hidden="true" className="h-64 w-full">
+              <BarChart
+                responsive
+                accessibilityLayer={false}
+                data={forecastRows.slice(0, 8)}
+                margin={{ top: 12, right: 8, bottom: 0, left: 0 }}
+                style={{ width: '100%', height: '100%' }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--border)"
+                />
+                <XAxis
+                  dataKey="shortName"
+                  interval={0}
+                  tickLine={false}
+                  axisLine={{ stroke: 'var(--border)' }}
+                  tick={mutedText}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tick={mutedText}
+                  width={48}
+                  tickFormatter={(v: number) => integer.format(v)}
+                />
+                <Tooltip
+                  cursor={{ fill: 'var(--muted)', opacity: 0.45 }}
+                  isAnimationActive={false}
+                  content={({ active, payload }) => {
+                    const row = active
+                      ? (payload[0]?.payload as
+                          (typeof forecastRows)[number] | undefined)
+                      : undefined
+                    return row ? (
+                      <div className="min-w-52 space-y-1.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-[var(--shadow-soft)]">
+                        <p className="font-semibold">
+                          {row.name} ({row.group})
+                        </p>
+                        <div className="space-y-1 border-t border-border/70 pt-1.5">
+                          <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">
+                              Forecast 7 Hari
+                            </span>
+                            <span className="font-semibold">
+                              {integer.format(row.weeklyForecast)} {row.unit}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">
+                              Safety Stock (95%)
+                            </span>
+                            <span className="font-semibold">
+                              +{integer.format(row.safetyStock95)} {row.unit}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">
+                              Stok Valid Saat Ini
+                            </span>
+                            <span className="font-semibold">
+                              {integer.format(row.currentValid)} {row.unit}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-4 border-t border-border/70 pt-1 font-bold text-primary">
+                            <span>Saran Beli (Restock)</span>
+                            <span>
+                              {integer.format(row.suggestedBuy)} {row.unit}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex justify-between gap-4">
-                        <span className="text-muted-foreground">
-                          Safety Stock (95%)
+                    ) : null
+                  }}
+                />
+                <Bar
+                  dataKey="weeklyForecast"
+                  stackId="target"
+                  fill="var(--chart-1)"
+                  radius={[0, 0, 0, 0]}
+                  maxBarSize={28}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="safetyStock95"
+                  stackId="target"
+                  fill="var(--chart-2)"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={28}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="currentValid"
+                  fill="var(--chart-3)"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={28}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table
+                data-testid="restock-forecast-table"
+                className="w-full min-w-[640px] text-left text-xs"
+              >
+                <thead className="border-b border-border text-muted-foreground">
+                  <tr>
+                    <th className="py-2 font-semibold">Bahan &amp; ID</th>
+                    <th className="py-2 font-semibold">Satuan</th>
+                    <th className="py-2 font-semibold">Periode 7 Hari</th>
+                    <th className="py-2 text-right font-semibold">
+                      Prediksi 7 Hari
+                    </th>
+                    <th className="py-2 text-right font-semibold">
+                      Stok Pengaman
+                    </th>
+                    <th className="py-2 text-right font-semibold">
+                      Saran Beli
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {forecastRows.map((row) => (
+                    <tr
+                      key={row.id}
+                      data-ingredient-id={row.id}
+                      className="border-b border-border/60"
+                    >
+                      <td className="py-2">
+                        <span className="font-semibold">{row.name}</span>
+                        <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">
+                          ({row.id})
                         </span>
-                        <span className="font-semibold">
-                          +{integer.format(row.safetyStock95)} {row.unit}
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-4">
-                        <span className="text-muted-foreground">
-                          Stok Valid Saat Ini
-                        </span>
-                        <span className="font-semibold">
-                          {integer.format(row.currentValid)} {row.unit}
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-4 border-t border-border/70 pt-1 font-bold text-primary">
-                        <span>Saran Beli (Restock)</span>
-                        <span>
-                          {integer.format(row.suggestedBuy)} {row.unit}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ) : null
-              }}
-            />
-            <Bar
-              dataKey="weeklyForecast"
-              stackId="target"
-              fill="var(--chart-1)"
-              radius={[0, 0, 0, 0]}
-              maxBarSize={28}
-              isAnimationActive={false}
-            />
-            <Bar
-              dataKey="safetyStock95"
-              stackId="target"
-              fill="var(--chart-2)"
-              radius={[4, 4, 0, 0]}
-              maxBarSize={28}
-              isAnimationActive={false}
-            />
-            <Bar
-              dataKey="currentValid"
-              fill="var(--chart-3)"
-              radius={[4, 4, 0, 0]}
-              maxBarSize={28}
-              isAnimationActive={false}
-            />
-          </BarChart>
-        </div>
+                      </td>
+                      <td className="py-2" data-field="unit">
+                        {row.unit}
+                      </td>
+                      <td className="py-2" data-field="period">
+                        {periodRange}
+                      </td>
+                      <td className="py-2 text-right" data-field="prediction">
+                        {row.weeklyForecast}
+                      </td>
+                      <td className="py-2 text-right" data-field="safetyStock">
+                        {row.safetyStock95}
+                      </td>
+                      <td className="py-2 text-right font-semibold">
+                        {row.suggestedBuy}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   )

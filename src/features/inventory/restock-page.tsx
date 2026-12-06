@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { FeedbackState } from '#/components/ui/feedback-state'
 import { useIngredients } from '#/hooks/use-inventory'
 import { RestockForecastAnalyticsPanel } from './components/inventory-analytics-charts'
-import { WeeklyForecast } from './components/weekly-forecast'
 import { InventoryLoadError, InventoryLoading } from './components/query-states'
 import { stockLabels, unitLabels } from './inventory-format'
 import { useInventorySession } from './use-inventory-session'
@@ -41,7 +40,7 @@ export function RestockPage() {
       <PageHeader
         crumbs={[{ label: 'Inventori' }, { label: 'Restock' }]}
         title="Kebutuhan restock"
-        subtitle="Daftar berdasarkan status stok backend, dilengkapi simulasi Forecasting ML 7 hari & Safety Stock."
+        subtitle="Daftar berdasarkan status stok backend, terhubung langsung ke layanan Forecasting ML 7 hari & Safety Stock."
         actions={
           <Button
             variant="outline"
@@ -52,7 +51,6 @@ export function RestockPage() {
           </Button>
         }
       />
-      <WeeklyForecast tenantId={tenantId} />
       <RestockForecastAnalyticsPanel
         criticalItems={items}
         tenantId={tenantId}

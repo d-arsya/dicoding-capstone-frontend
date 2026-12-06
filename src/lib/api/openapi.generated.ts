@@ -971,6 +971,40 @@ export interface paths {
         patch: operations["updateIngredient"];
         trace?: never;
     };
+    "/api/v1/inventory/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get 7-day ingredient demand forecast and safety stock advice */
+        get: operations["getInventoryForecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compatibility alias for 7-day ingredient demand forecast */
+        get: operations["getInventoryForecastAlias"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchases": {
         parameters: {
             query?: never;
@@ -3115,6 +3149,41 @@ export interface components {
             isActive: boolean;
             stock: components["schemas"]["IngredientStockSummaryDto"];
         };
+        InventoryForecastItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredientId: string;
+            name: string;
+            /** @enum {string} */
+            unit: "gram" | "milliliter" | "piece";
+            /** @enum {string} */
+            baseUnit: "gram" | "milliliter" | "piece";
+            currentStock: number;
+            lowStockThreshold: number;
+            /** @enum {string} */
+            stockStatus: "in_stock" | "low_stock" | "out_of_stock";
+            shelfLifeDays: number;
+            coverDays: number;
+            group: string;
+            reliable: boolean;
+            dailyPredictions: number[];
+            weeklyTotal: number;
+            safetyStock: number;
+            targetStock: number;
+            suggestedPurchase: number;
+            estimatedCostIdr: number;
+            note: string;
+        };
+        InventoryForecastOverviewResponseDto: {
+            asOfDate: string;
+            dates: string[];
+            horizonDays: number;
+            modelVersion: string | null;
+            serviceLevel: number;
+            totalEstimatedCostIdr: number;
+            items: components["schemas"]["InventoryForecastItemDto"][];
+        };
         PurchaseItemResponseDto: {
             /** Format: uuid */
             id: string;
@@ -3355,6 +3424,9 @@ export interface components {
             tags: ("slow_service" | "tasty" | "friendly_staff" | "cold_food" | "good_value" | "cozy_place")[];
             comment?: string | null;
             createdAt: string;
+        };
+        PublicOrderReviewLookupResponseDto: {
+            review?: components["schemas"]["PublicReviewResponseDto"] | null;
         };
         ReviewItemResponseDto: {
             id: string;
@@ -6344,6 +6416,74 @@ export interface operations {
             };
         };
     };
+    getInventoryForecast: {
+        parameters: {
+            query?: {
+                horizonDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["InventoryForecastOverviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
+    getInventoryForecastAlias: {
+        parameters: {
+            query?: {
+                horizonDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example true
+                         * @enum {boolean}
+                         */
+                        success: true;
+                        data: components["schemas"]["InventoryForecastOverviewResponseDto"];
+                        /** @example null */
+                        meta: Record<string, never> | null;
+                        /** @example null */
+                        error: ({
+                            [key: string]: unknown;
+                        } | unknown[] | string) | null;
+                    };
+                };
+            };
+        };
+    };
     listPurchases: {
         parameters: {
             query?: {
@@ -7436,7 +7576,7 @@ export interface operations {
                          * @enum {boolean}
                          */
                         success: true;
-                        data: components["schemas"]["PublicReviewResponseDto"];
+                        data: components["schemas"]["PublicOrderReviewLookupResponseDto"];
                         /** @example null */
                         meta: Record<string, never> | null;
                         /** @example null */

@@ -4,6 +4,7 @@ import {
   createIngredient,
   createPurchase,
   getIngredient,
+  getInventoryForecast,
   getMenuRecipe,
   getPurchase,
   inventoryKeys,
@@ -175,6 +176,13 @@ export function useMenuRecipe(
     queryKey: inventoryKeys.recipe(tenantId, menuItemId),
     queryFn: () => getMenuRecipe(menuItemId),
     enabled,
+  })
+}
+
+export function useInventoryForecast(tenantId: string, horizonDays = 7) {
+  return useQuery({
+    queryKey: inventoryKeys.forecast(tenantId, horizonDays),
+    queryFn: () => getInventoryForecast(horizonDays),
   })
 }
 

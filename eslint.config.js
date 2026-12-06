@@ -32,6 +32,7 @@ export default [
       'eslint.config.js',
       'prettier.config.js',
       'public/mockServiceWorker.js',
+      'scripts/**/*.cjs',
     ],
   },
 ]

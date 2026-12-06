@@ -94,6 +94,7 @@ type ReportLinkProps = {
     | '/inventory/stock-opname'
     | '/inventory/warehouse'
     | '/inventory/expiry'
+    | '/inventory/restock'
   search?: ReportSearch | ShiftReportSearch | undefined
   children: ReactNode
 }

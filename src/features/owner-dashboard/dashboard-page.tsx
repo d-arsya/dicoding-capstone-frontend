@@ -5,6 +5,7 @@ import {
   CreditCard,
   TrendingUp,
 } from 'lucide-react'
+import { useInventoryForecast } from '#/hooks/use-inventory'
 import { useReportingOverview } from '#/hooks/use-reporting'
 import { apiErrorMessage } from '#/lib/api/errors'
 import type { ReportingOverview } from '#/lib/api/reporting'
@@ -39,8 +40,6 @@ import {
 } from './reporting-format'
 import { resolveReportRange } from './reporting-search'
 import type { ReportSearch } from './reporting-search'
-
-import { WeeklyForecast } from '#/features/inventory/components/weekly-forecast'
 
 export function ReportingDashboardPage(props: ReportingPageProps) {
   const range = resolveReportRange(props.search, props.timezone)
@@ -78,7 +77,6 @@ export function ReportingDashboardPage(props: ReportingPageProps) {
           timezone={props.timezone}
         />
       )}
-      <WeeklyForecast tenantId={props.tenantId} />
     </ReportPage>
   )
 }
@@ -293,6 +291,90 @@ function DashboardContent({
           </ReportLink>
         </Panel>
       </div>
+
+      <OwnerForecastSummaryPanel tenantId={tenantId} />
+    </div>
+  )
+}
+
+function OwnerForecastSummaryPanel({ tenantId }: { tenantId: string }) {
+  const forecast = useInventoryForecast(tenantId, 7)
+  const data = forecast.data
+  const periodRange =
+    data && data.dates.length > 0
+      ? `${data.dates[0]} – ${data.dates[data.dates.length - 1]}`
+      : '7 hari ke depan'
+
+  return (
+    <div data-testid="owner-forecast-panel">
+      <Panel
+        title="Prediksi kebutuhan bahan (7 hari)"
+        meta={
+          data?.modelVersion
+            ? `Model ${data.modelVersion} · ${periodRange}`
+            : periodRange
+        }
+      >
+        {forecast.isPending ? (
+          <PanelEmpty text="Memuat prediksi kebutuhan bahan…" />
+        ) : forecast.isError ? (
+          <PanelEmpty text="Prediksi kebutuhan bahan belum dapat dimuat." />
+        ) : !data || data.items.length === 0 ? (
+          <PanelEmpty text="Belum ada bahan aktif untuk diprediksi." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table
+              data-testid="owner-forecast-table"
+              className="w-full min-w-[600px] text-left text-xs"
+            >
+              <thead className="border-b border-border text-muted-foreground">
+                <tr>
+                  <th className="py-2 font-semibold">Bahan &amp; ID</th>
+                  <th className="py-2 font-semibold">Satuan</th>
+                  <th className="py-2 font-semibold">Periode 7 Hari</th>
+                  <th className="py-2 text-right font-semibold">
+                    Prediksi 7 Hari
+                  </th>
+                  <th className="py-2 text-right font-semibold">
+                    Stok Pengaman
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.slice(0, 12).map((item) => (
+                  <tr
+                    key={item.ingredientId}
+                    data-ingredient-id={item.ingredientId}
+                    className="border-b border-border/60"
+                  >
+                    <td className="py-2">
+                      <span className="font-semibold">{item.name}</span>
+                      <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">
+                        ({item.ingredientId})
+                      </span>
+                    </td>
+                    <td className="py-2" data-field="unit">
+                      {unit(item.baseUnit)}
+                    </td>
+                    <td className="py-2" data-field="period">
+                      {periodRange}
+                    </td>
+                    <td className="py-2 text-right" data-field="prediction">
+                      {item.weeklyTotal}
+                    </td>
+                    <td className="py-2 text-right" data-field="safetyStock">
+                      {item.safetyStock}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <ReportLink to="/inventory/restock">
+          Lihat panel restock lengkap →
+        </ReportLink>
+      </Panel>
     </div>
   )
 }
