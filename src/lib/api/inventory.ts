@@ -14,6 +14,23 @@ export interface ApiMeta {
 }
 
 export type Ingredient = components['schemas']['IngredientResponseDto']
+
+export type InventoryForecast = {
+  asOfDate: string
+  dates: string[]
+  modelVersion: string
+  items: Array<{
+    id: string
+    name: string
+    unit: Ingredient['baseUnit']
+    weeklyTotal: number | null
+    reliable: boolean
+    note: string
+  }>
+}
+
+export const getInventoryForecast = () =>
+  get<InventoryForecast>('/api/v1/inventory-forecast')
 export type Purchase = components['schemas']['PurchaseResponseDto']
 export type StockBatch = components['schemas']['StockBatchResponseDto']
 export type StockLedgerEntry = components['schemas']['StockLedgerResponseDto']

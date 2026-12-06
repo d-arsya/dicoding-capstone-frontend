@@ -40,6 +40,8 @@ import {
 import { resolveReportRange } from './reporting-search'
 import type { ReportSearch } from './reporting-search'
 
+import { WeeklyForecast } from '#/features/inventory/components/weekly-forecast'
+
 export function ReportingDashboardPage(props: ReportingPageProps) {
   const range = resolveReportRange(props.search, props.timezone)
   const query = useReportingOverview(
@@ -76,6 +78,7 @@ export function ReportingDashboardPage(props: ReportingPageProps) {
           timezone={props.timezone}
         />
       )}
+      <WeeklyForecast tenantId={props.tenantId} />
     </ReportPage>
   )
 }
