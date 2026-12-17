@@ -1,14 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CreateOrderInput } from '#/lib/api/public-ordering'
+import type { CreateOrderInput, PublicCatalog } from '#/lib/api/public-ordering'
+import type { CartOperation } from '#/lib/api/chatbot'
 import {
+  applyCartOperations,
+  calculateTotals,
   checkoutAttempt,
   clearCheckoutAttempt,
   loadCart,
   loadStoredOrderTokens,
+  reconcileCart,
   rememberOrder,
   saveCart,
 } from './cart'
-import type { CartLine } from './cart'
+
+type CartLine = ReturnType<typeof loadCart>[number]
 
 const line: CartLine = {
   id: 'tea||',
@@ -22,6 +27,30 @@ const order: CreateOrderInput = {
   paymentMethod: 'cash',
   items: [{ menuItemId: 'tea', quantity: 1, optionChoiceIds: [] }],
 }
+const catalog = {
+  taxRate: { rateBps: 1000, effectiveFrom: '2026-12-17' },
+  categories: [
+    {
+      items: [
+        {
+          id: 'tea',
+          price: 10000,
+          effectiveAvailable: true,
+          optionGroups: [
+            {
+              minSelections: 1,
+              maxSelections: 1,
+              choices: [
+                { id: 'boba', priceDelta: 2000 },
+                { id: 'plain', priceDelta: 0 },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+} as unknown as PublicCatalog
 
 function memoryStorage() {
   const entries = new Map<string, string>()
@@ -112,5 +141,73 @@ describe('checkout retry key', () => {
     expect(checkoutAttempt('corrupt-table', order)).toBe(
       checkoutAttempt('corrupt-table', order),
     )
+  })
+})
+
+describe('catalog and chatbot cart reconciliation', () => {
+  const selected = {
+    ...line,
+    id: 'tea|boba|',
+    optionChoiceIds: ['boba'],
+    quantity: 2,
+  }
+
+  it('drops unavailable or invalid options before checkout and totals valid selections', () => {
+    const invalid = { ...line, id: 'invalid', optionChoiceIds: ['missing'] }
+    const reconciled = reconcileCart([selected, invalid], catalog)
+    expect(reconciled).toEqual({ lines: [selected], removed: 1 })
+    expect(calculateTotals(reconciled.lines, catalog)).toEqual({
+      subtotal: 24000,
+      taxRateBps: 1000,
+      taxAmount: 2400,
+      grandTotal: 26400,
+    })
+    const unavailable = {
+      ...catalog,
+      categories: [
+        {
+          ...catalog.categories[0],
+          items: [
+            {
+              ...catalog.categories[0]?.items[0],
+              effectiveAvailable: false,
+            },
+          ],
+        },
+      ],
+    } as PublicCatalog
+    expect(reconcileCart([selected], unavailable).removed).toBe(1)
+  })
+
+  it('applies chat additions to the current cart and flags unknown menu IDs', () => {
+    const operations: CartOperation[] = [
+      {
+        op: 'tambah',
+        menuItemId: 'tea',
+        optionChoiceIds: ['boba'],
+        note: '',
+        quantity: 1,
+      },
+      {
+        op: 'tambah',
+        menuItemId: 'new-menu',
+        optionChoiceIds: [],
+        note: '',
+        quantity: 1,
+      },
+    ]
+    const result = applyCartOperations([selected], operations, catalog)
+    expect(result.lines).toEqual([
+      { ...selected, quantity: 3 },
+      {
+        id: 'new-menu||',
+        menuItemId: 'new-menu',
+        optionChoiceIds: [],
+        note: '',
+        quantity: 1,
+      },
+    ])
+    expect(result.unknownMenu).toBe(true)
+    expect(result.removed).toBe(0)
   })
 })
