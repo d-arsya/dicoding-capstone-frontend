@@ -116,7 +116,13 @@ export async function getTenantSession(): Promise<TenantSession | null> {
   try {
     return await refreshTenantSession()
   } catch (error) {
-    if (isUnauthorized(error) || isForbidden(error)) return null
+    if (
+      isUnauthorized(error) ||
+      isForbidden(error) ||
+      isTooManyRequests(error)
+    ) {
+      return null
+    }
     throw error
   }
 }
@@ -271,4 +277,8 @@ export function installTenantSessionRefresh() {
 
 function isForbidden(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 403
+}
+
+function isTooManyRequests(error: unknown) {
+  return axios.isAxiosError(error) && error.response?.status === 429
 }
