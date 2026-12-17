@@ -3,15 +3,24 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pages_ready: ${{ steps.upload_pages.outcome == 'success' }}
     steps:
       - name: Checkout code
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        id: setup_node
         uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -22,19 +31,76 @@ jobs:
           version: 12.16.1
 
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
 
       - name: Lint
+        id: lint
         run: pnpm lint
 
       - name: Check formatting
+        id: format
         run: pnpm check
 
       - name: Typecheck
+        id: typecheck
         run: pnpm typecheck
 
       - name: Test
-        run: pnpm test
+        id: test
+        run: mkdir -p .test-report && pnpm test --reporter=default --reporter=json --outputFile=.test-report/vitest-results.json
 
       - name: Build
+        id: build
         run: pnpm build
+
+      - name: Build public test report
+        id: report
+        if: always() && steps.checkout.outcome == 'success' && steps.setup_node.outcome == 'success'
+        env:
+          REPORT_TITLE: Tumbass Frontend Tests
+          REPORT_SUBTITLE: React + Vite — Module, Schema, Guard & API Client Tests (Vitest)
+          REPORT_SCOPE_NOTE: Automated Vitest checks for d-arsya/dicoding-capstone-frontend. Standalone Playwright browser E2E runs separately.
+          PAGES_URL: https://d-arsya.github.io/dicoding-capstone-frontend/
+          FETCH_HISTORY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+          STEP_LINT: ${{ steps.lint.outcome }}
+          STEP_FORMAT: ${{ steps.format.outcome }}
+          STEP_TYPECHECK: ${{ steps.typecheck.outcome }}
+          STEP_TEST: ${{ steps.test.outcome }}
+          STEP_BUILD: ${{ steps.build.outcome }}
+        run: node scripts/build-test-report.cjs
+
+      - name: Upload test report artifact
+        if: always() && steps.report.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .test-report/site/
+          retention-days: 14
+
+      - name: Upload GitHub Pages artifact
+        id: upload_pages
+        if: always() && steps.report.outcome == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .test-report/site
+
+  deploy_pages:
+    name: Deploy GitHub Pages
+    needs: check
+    if: always() && needs.check.outputs.pages_ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
