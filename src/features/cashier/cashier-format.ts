@@ -8,9 +8,9 @@ export const rupiah = new Intl.NumberFormat('id-ID', {
 export function statusLabel(status: string) {
   return (
     {
-      paid: 'diproses',
-      processing: 'siap disajikan',
-      ready: 'selesai',
+      paid: 'dibayar',
+      processing: 'diproses',
+      ready: 'siap disajikan',
       delivered: 'selesai',
       expired: 'Kedaluwarsa',
       voided: 'Dibatalkan',
