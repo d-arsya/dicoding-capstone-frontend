@@ -2,12 +2,12 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { apiClient } from './client'
-import { installTenantSessionRefresh } from './tenant'
+import { getTenantSession, installTenantSessionRefresh } from './tenant'
 
 const user = { id: 'u1', role: 'admin' }
 const calls: string[] = []
 let sessionValid = false
-let refreshSucceeds = true
+let refreshStatus = 200
 
 function respond(
   config: InternalAxiosRequestConfig,
@@ -33,7 +33,7 @@ const adapter: AxiosAdapter = (config) => {
   if (url === '/api/v1/auth/csrf')
     return respond(config, 200, { data: { csrfToken: 'csrf' } })
   if (url === '/api/v1/auth/refresh') {
-    if (!refreshSucceeds) return respond(config, 401, {})
+    if (refreshStatus >= 400) return respond(config, refreshStatus, {})
     sessionValid = true
     return respond(config, 200, {
       data: { user, session: { expiresAt: '2026-11-20T00:00:00Z' } },
@@ -52,7 +52,7 @@ beforeAll(() => {
 afterEach(() => {
   calls.length = 0
   sessionValid = false
-  refreshSucceeds = true
+  refreshStatus = 200
   vi.unstubAllGlobals()
 })
 
@@ -76,7 +76,7 @@ describe('tenant session refresh', () => {
   })
 
   it('sends the user to login when refresh fails', async () => {
-    refreshSucceeds = false
+    refreshStatus = 401
     const assign = vi.fn()
     vi.stubGlobal('window', {
       location: { pathname: '/cashier', search: '?tab=queue', assign },
@@ -85,5 +85,15 @@ describe('tenant session refresh', () => {
     expect(assign).toHaveBeenCalledWith(
       `/login?redirect=${encodeURIComponent('/cashier?tab=queue')}`,
     )
+  })
+
+  it('returns null instead of crashing routes when refresh is rate-limited', async () => {
+    refreshStatus = 429
+    await expect(getTenantSession()).resolves.toBeNull()
+  })
+
+  it('rethrows unexpected server errors during session refresh', async () => {
+    refreshStatus = 500
+    await expect(getTenantSession()).rejects.toThrow()
   })
 })
