@@ -53,5 +53,11 @@ describe('tenant auth schemas', () => {
         password: 'password',
       }).success,
     ).toBe(true)
+    expect(
+      loginSchema.safeParse({
+        email: 'ADMIN@BANYUBENING.TEST',
+        password: 'password',
+      }).success,
+    ).toBe(true)
   })
 })

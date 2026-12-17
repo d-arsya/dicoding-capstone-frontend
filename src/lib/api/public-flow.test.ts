@@ -11,6 +11,7 @@ import {
   createPublicOrderReview,
   exportLabeledReviews,
   listReviews,
+  retryReviewSentiment,
   setReviewManualSentiment,
 } from './reviews'
 import { installApiAdapter } from '#/test/api-adapter'
@@ -131,5 +132,32 @@ describe('customer and admin review API boundary', () => {
     api.respondWith([{ reviewId: 'review-1' }])
     expect(await exportLabeledReviews()).toEqual([{ reviewId: 'review-1' }])
     expect(api.calls[2]?.url).toBe('/api/v1/reviews/export')
+  })
+
+  it('propagates 404/409 for invalid or unpaid direct review links and 403 for Owner mutations', async () => {
+    api.rejectWith(404, { error: { code: 'ORDER_NOT_FOUND' } })
+    await expect(getPublicOrder('invalid-token')).rejects.toMatchObject({
+      response: { status: 404 },
+    })
+
+    api.respondWith({ id: 'ord-unpaid', paymentStatus: 'pending_payment' })
+    expect(await getPublicOrder('unpaid-token')).toMatchObject({
+      paymentStatus: 'pending_payment',
+    })
+
+    api.rejectWith(409, { error: { code: 'ORDER_NOT_PAID' } })
+    await expect(
+      createPublicOrderReview('unpaid-token', { rating: 5, tags: [] }),
+    ).rejects.toMatchObject({ response: { status: 409 } })
+
+    api.rejectWith(403, { error: { code: 'FORBIDDEN_ROLE' } })
+    await expect(
+      setReviewManualSentiment('review-1', 'neutral'),
+    ).rejects.toMatchObject({ response: { status: 403 } })
+
+    api.rejectWith(403, { error: { code: 'FORBIDDEN_ROLE' } })
+    await expect(retryReviewSentiment('review-1')).rejects.toMatchObject({
+      response: { status: 403 },
+    })
   })
 })

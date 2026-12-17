@@ -13,82 +13,86 @@ All evidence keys below identify an exact Vitest file and test title. “—” 
 
 ## Execution and CI audit
 
-- Source inventory: 30 feature files, 144 Scenario/Scenario Outline definitions, and 214 discovered Playwright cases (207 desktop, 7 mobile). The matrix has exactly one row per definition. Outline rows cover their Example cases by title; they are not 214 separate unit tests.
-- Frontend Vitest after this change: 130 passed, 0 failed, 0 pending/skipped, 0 todo, across 66 passing suites. This is module coverage of applicable frontend rules, not execution of the browser scenarios.
+- Source inventory: 30 feature files, 144 Scenario/Scenario Outline definitions (95 Mixed—all with frontend module evidence, 20 Browser, 29 Server), and 214 discovered Playwright cases (207 desktop, 7 mobile). The matrix has exactly one row per definition. Outline rows cover their Example cases by title; they are not 214 separate unit tests.
+- Frontend Vitest after this change: 136 passed, 0 failed, 0 pending/skipped, 0 todo, across 28 test files. This is module coverage of applicable frontend rules, not execution of the browser scenarios.
 - Previous push CI run 49974013892 at 41ff085e6adc110b9b99156426f1972a3b09716e completed successfully. Its Test step reported 21 files and 97 passing tests. Lint, formatting, typecheck, test, and build steps all concluded success. The “resolution step is skipped” log line belongs to pnpm dependency installation, not a skipped test.
 - The package test script is vitest run. The Vite/Vitest config and CI workflow have no test exclusion, retry, allowOnly, passWithNoTests, continue-on-error, or test command status suppression. Test sources have no skip, todo, only, xit, or expected-failure markers. The two test-local catches assert an expected negative case or follow an explicit toThrow assertion; they do not turn a failing assertion into success.
 - The green CI result was valid for its configured checks but did not run the standalone Playwright suite. Playwright discovery is not execution. Live browser/payment/stock/AI verification remains unexecuted until a validated isolated environment is available; historical HTML or narrative reports are not used as passing evidence.
 
 ## Test evidence keys
 
-| Key | Exact Vitest file and test title                                                                                                  |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- |
-| H1  | src/lib/api/auth-flow.test.ts — “resolves host context through the server and namespaces cache by hostname”                       |
-| H2  | src/lib/api/auth-flow.test.ts — “does not treat an unknown host as a tenant”                                                      |
-| H3  | src/lib/api/auth-flow.test.ts — “uses CSRF for login/logout and clears the token after logout”                                    |
-| G1  | src/lib/auth/tenant-route-guards.test.ts — “keeps a safe deep link for login and rejects external redirects”                      |
-| G2  | src/lib/auth/tenant-route-guards.test.ts — “keeps the %s surface out of tenant routes” (two parameterized cases)                  |
-| G3  | src/lib/auth/tenant-route-guards.test.ts — “allows a matching tenant role and denies another role”                                |
-| G4  | src/lib/auth/tenant-route-guards.test.ts — “routes forced password changes before role checks”                                    |
-| L1  | src/features/tenant-auth/tenant-auth.schema.test.ts — “requires a valid email and an 8-character password to log in”              |
-| L2  | src/features/tenant-auth/tenant-auth.schema.test.ts — “parses login search params with defaults when empty or undefined”          |
-| L3  | src/lib/api/tenant.test.ts — “refreshes once for concurrent 401s and retries each request”                                        |
-| L4  | src/lib/api/tenant.test.ts — “sends the user to login when refresh fails”                                                         |
-| C1  | src/lib/api/cashier-flow.test.ts — “keeps queue and shift cache keys tenant-specific and forwards queue filters”                  |
-| C2  | src/lib/api/cashier-flow.test.ts — “reuses an operation key until success and sends CSRF with shift cash”                         |
-| C3  | src/lib/api/cashier-flow.test.ts — “sends explicit payment and transition operations with retry keys”                             |
-| C4  | src/lib/api/cashier-flow.test.ts — “keeps Owner PIN out of the void body and creates a separate invoice”                          |
-| C5  | src/lib/api/cashier-flow.test.ts — “propagates a failed void and reads receipts only from the receipt endpoint”                   |
-| C6  | src/lib/api/cashier-flow.test.ts — “uses the limited cashier complaint feed and CSRF-protected handle action”                     |
-| C7  | src/features/cashier/cashier.schema.test.ts — “voids only with a written reason and a 4-digit Owner PIN”                          |
-| C8  | src/features/cashier/cashier.schema.test.ts — “checks additional-order options and backend item limits”                           |
-| C9  | src/features/cashier/cashier.schema.test.ts — “confirms manual QRIS only after the verification box is ticked”                    |
-| C10 | src/features/cashier/cashier.schema.test.ts — “accepts zero cash but only whole, safe rupiah amounts”                             |
-| P1  | src/lib/api/public-flow.test.ts — “uses encoded table and order tokens without a client tenant ID”                                |
-| P2  | src/lib/api/public-flow.test.ts — “sends the checkout retry key and propagates a rejected order”                                  |
-| P3  | src/lib/api/public-flow.test.ts — “scopes recommendations to the table and deduplicates the cart query”                           |
-| P4  | src/lib/api/public-flow.test.ts — “submits review payload to the order token and preserves duplicate failure”                     |
-| P5  | src/lib/api/public-flow.test.ts — “sends explicit sentiment filters and mutation, then exports rows”                              |
-| P6  | src/features/customer-ordering/cart.test.ts — “keeps cart data scoped to each table token and removes an empty cart”              |
-| P7  | src/features/customer-ordering/cart.test.ts — “reuses a key for the same pending request and scopes it to a table”                |
-| P8  | src/features/customer-ordering/cart.test.ts — “creates a new key for a changed request or completed checkout”                     |
-| P9  | src/features/customer-ordering/cart.test.ts — “drops unavailable or invalid options before checkout and totals valid selections”  |
-| P10 | src/features/customer-ordering/cart.test.ts — “applies chat additions to the current cart and flags unknown menu IDs”             |
-| P11 | src/features/customer-ordering/components/menu-list.test.ts — “searches menu content across categories”                           |
-| P12 | src/features/customer-ordering/components/menu-list.test.ts — “uses the category filter when search is empty”                     |
-| P13 | src/features/customer-ordering/customer-ordering.schema.test.ts — “accepts local and international phones and sends them trimmed” |
-| P14 | src/features/customer-ordering/customer-ordering.schema.test.ts — “rejects phones the backend cannot normalize to E.164”          |
-| I1  | src/lib/api/management-flow.test.ts — “forwards warehouse search and seven-day forecast separately per tenant”                    |
-| I2  | src/lib/api/management-flow.test.ts — “retains a purchase-receive key after failure and clears it after success”                  |
-| I3  | src/lib/api/management-flow.test.ts — “retries stock opname posting at one revision but rotates key for a new revision”           |
-| I4  | src/features/inventory/inventory.schema.test.ts — “trims the ingredient name and requires a whole minimum stock”                  |
-| I5  | src/features/inventory/inventory.schema.test.ts — “sends blank purchase text as null and needs quantity of at least 1”            |
-| I6  | src/features/inventory/inventory.schema.test.ts — “accepts a zero count but not blanks or decimals”                               |
-| M1  | src/lib/api/management-flow.test.ts — “keeps menu/table filters and tax rate pagination in the request”                           |
-| M2  | src/lib/api/management-flow.test.ts — “sends category, table, and tax writes with CSRF and no tenant header”                      |
-| M3  | src/lib/api/management-flow.test.ts — “lists staff and submits creation without a client-selected tenant”                         |
-| M4  | src/lib/api/management-flow.test.ts — “forwards reporting period filters and rejects invalid-range responses”                     |
-| M5  | src/lib/api/management-flow.test.ts — “keeps recommendation curation separate from cashier suggestions”                           |
-| M6  | src/features/store-settings/store-settings.schema.test.ts — “converts the tax rate and limits it to 0-100 with 2 decimals”        |
-| M7  | src/features/store-settings/store-settings.schema.test.ts — “requires a category, a non-blank name and a non-negative price”      |
-| M8  | src/features/tenant-staff/tenant-staff.schema.test.ts — “requires a 4-digit PIN and an 8 to 128 character password”               |
-| M9  | src/features/owner-dashboard/reporting-search.test.ts — “uses the tenant-local day for presets”                                   |
-| M10 | src/features/owner-dashboard/reporting-search.test.ts — “allows presets up to 30 days and rejects data older than retention”      |
-| M11 | src/features/owner-dashboard/owner-dashboard.schema.test.ts — “rejects a range longer than 366 days”                              |
-| PL1 | src/lib/api/platform-flow.test.ts — “uses the separate platform session and sends login with CSRF”                                |
-| PL2 | src/lib/api/platform-flow.test.ts — “keeps tenant search, status, and pagination in the platform request”                         |
-| PL3 | src/lib/api/platform-flow.test.ts — “scopes assistant usage detail to a tenant and date range”                                    |
-| PL4 | src/lib/api/platform-flow.test.ts — “sends sentiment period and tenant drill-down requests”                                       |
-| PL5 | src/lib/api/platform-flow.test.ts — “requests model reload and surfaces a failed response”                                        |
-| PL6 | src/features/platform-admin/platform-admin.schema.test.ts — “requires a valid owner email and name”                               |
-| PL7 | src/features/platform-admin/assistant/platform-assistant.test.ts — “flags tenants with many failures or slow first replies”       |
-| CH1 | src/lib/api/chatbot-flow.test.ts — “creates a table-scoped session and turns API failures into typed errors”                      |
-| CH2 | src/lib/api/chatbot-flow.test.ts — “sends the session bearer only to the table history endpoint”                                  |
-| CH3 | src/lib/api/chatbot-flow.test.ts — “accepts valid SSE events and ignores malformed or unsupported events”                         |
-| CH4 | src/lib/api/chatbot-flow.test.ts — “rejects failed chat responses without turning them into an empty reply”                       |
-| CH5 | src/hooks/use-chatbot.test.ts — “renews an expired token and resends the same message once”                                       |
-| CH6 | src/hooks/use-chatbot.test.ts — “turns network failures into an Indonesian chatbot error”                                         |
-| RV1 | src/lib/api/reviews.test.ts — “normalizes and returns the review when backend responds with { review: PublicReview }”             |
+| Key | Exact Vitest file and test title                                                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H1  | src/lib/api/auth-flow.test.ts — “resolves host context through the server and namespaces cache by hostname”                                                |
+| H2  | src/lib/api/auth-flow.test.ts — “does not treat an unknown host as a tenant”                                                                               |
+| H3  | src/lib/api/auth-flow.test.ts — “uses CSRF for login/logout and clears the token after logout”                                                             |
+| G1  | src/lib/auth/tenant-route-guards.test.ts — “keeps a safe deep link for login and rejects external redirects”                                               |
+| G2  | src/lib/auth/tenant-route-guards.test.ts — “keeps the %s surface out of tenant routes” (two parameterized cases)                                           |
+| G3  | src/lib/auth/tenant-route-guards.test.ts — “allows a matching tenant role and denies another role”                                                         |
+| G4  | src/lib/auth/tenant-route-guards.test.ts — “routes forced password changes before role checks”                                                             |
+| L1  | src/features/tenant-auth/tenant-auth.schema.test.ts — “requires a valid email and an 8-character password to log in”                                       |
+| L2  | src/features/tenant-auth/tenant-auth.schema.test.ts — “parses login search params with defaults when empty or undefined”                                   |
+| L3  | src/lib/api/tenant.test.ts — “refreshes once for concurrent 401s and retries each request”                                                                 |
+| L4  | src/lib/api/tenant.test.ts — “sends the user to login when refresh fails”                                                                                  |
+| C1  | src/lib/api/cashier-flow.test.ts — “keeps queue and shift cache keys tenant-specific and forwards queue filters”                                           |
+| C2  | src/lib/api/cashier-flow.test.ts — “reuses an operation key until success and sends CSRF with shift cash”                                                  |
+| C3  | src/lib/api/cashier-flow.test.ts — “sends explicit payment and transition operations with retry keys”                                                      |
+| C4  | src/lib/api/cashier-flow.test.ts — “keeps Owner PIN out of the void body and creates a separate invoice”                                                   |
+| C5  | src/lib/api/cashier-flow.test.ts — “propagates a failed void and reads receipts only from the receipt endpoint”                                            |
+| C6  | src/lib/api/cashier-flow.test.ts — “uses the limited cashier complaint feed and CSRF-protected handle action”                                              |
+| C7  | src/features/cashier/cashier.schema.test.ts — “voids only with a written reason and a 4-digit Owner PIN”                                                   |
+| C8  | src/features/cashier/cashier.schema.test.ts — “checks additional-order options and backend item limits”                                                    |
+| C9  | src/features/cashier/cashier.schema.test.ts — “confirms manual QRIS only after the verification box is ticked”                                             |
+| C10 | src/features/cashier/cashier.schema.test.ts — “accepts zero cash but only whole, safe rupiah amounts”                                                      |
+| P1  | src/lib/api/public-flow.test.ts — “uses encoded table and order tokens without a client tenant ID”                                                         |
+| P2  | src/lib/api/public-flow.test.ts — “sends the checkout retry key and propagates a rejected order”                                                           |
+| P3  | src/lib/api/public-flow.test.ts — “scopes recommendations to the table and deduplicates the cart query”                                                    |
+| P4  | src/lib/api/public-flow.test.ts — “submits review payload to the order token and preserves duplicate failure”                                              |
+| P5  | src/lib/api/public-flow.test.ts — “sends explicit sentiment filters and mutation, then exports rows”                                                       |
+| P6  | src/features/customer-ordering/cart.test.ts — “keeps cart data scoped to each table token and removes an empty cart”                                       |
+| P7  | src/features/customer-ordering/cart.test.ts — “reuses a key for the same pending request and scopes it to a table”                                         |
+| P8  | src/features/customer-ordering/cart.test.ts — “creates a new key for a changed request or completed checkout”                                              |
+| P9  | src/features/customer-ordering/cart.test.ts — “drops unavailable or invalid options before checkout and totals valid selections”                           |
+| P10 | src/features/customer-ordering/cart.test.ts — “applies chat additions to the current cart and flags unknown menu IDs”                                      |
+| P11 | src/features/customer-ordering/components/menu-list.test.ts — “searches menu content across categories”                                                    |
+| P12 | src/features/customer-ordering/components/menu-list.test.ts — “uses the category filter when search is empty”                                              |
+| P13 | src/features/customer-ordering/customer-ordering.schema.test.ts — “accepts local and international phones and sends them trimmed”                          |
+| P14 | src/features/customer-ordering/customer-ordering.schema.test.ts — “rejects phones the backend cannot normalize to E.164”                                   |
+| I1  | src/lib/api/management-flow.test.ts — “forwards warehouse search and seven-day forecast separately per tenant”                                             |
+| I2  | src/lib/api/management-flow.test.ts — “retains a purchase-receive key after failure and clears it after success”                                           |
+| I3  | src/lib/api/management-flow.test.ts — “retries stock opname posting at one revision but rotates key for a new revision”                                    |
+| I4  | src/features/inventory/inventory.schema.test.ts — “trims the ingredient name and requires a whole minimum stock”                                           |
+| I5  | src/features/inventory/inventory.schema.test.ts — “sends blank purchase text as null and needs quantity of at least 1”                                     |
+| I6  | src/features/inventory/inventory.schema.test.ts — “accepts a zero count but not blanks or decimals”                                                        |
+| M1  | src/lib/api/management-flow.test.ts — “keeps menu/table filters and tax rate pagination in the request”                                                    |
+| M2  | src/lib/api/management-flow.test.ts — “sends category, table, and tax writes with CSRF and no tenant header”                                               |
+| M3  | src/lib/api/management-flow.test.ts — “lists staff and submits creation without a client-selected tenant”                                                  |
+| M4  | src/lib/api/management-flow.test.ts — “forwards reporting period filters and rejects invalid-range responses”                                              |
+| M5  | src/lib/api/management-flow.test.ts — “keeps recommendation curation separate from cashier suggestions”                                                    |
+| M6  | src/features/store-settings/store-settings.schema.test.ts — “converts the tax rate and limits it to 0-100 with 2 decimals”                                 |
+| M7  | src/features/store-settings/store-settings.schema.test.ts — “requires a category, a non-blank name and a non-negative price”                               |
+| M8  | src/features/tenant-staff/tenant-staff.schema.test.ts — “requires a 4-digit PIN and an 8 to 128 character password”                                        |
+| M9  | src/features/owner-dashboard/reporting-search.test.ts — “uses the tenant-local day for presets”                                                            |
+| M10 | src/features/owner-dashboard/reporting-search.test.ts — “allows presets up to 30 days and rejects data older than retention”                               |
+| M11 | src/features/owner-dashboard/owner-dashboard.schema.test.ts — “rejects a range longer than 366 days”                                                       |
+| PL1 | src/lib/api/platform-flow.test.ts — “uses the separate platform session and sends login with CSRF”                                                         |
+| PL2 | src/lib/api/platform-flow.test.ts — “keeps tenant search, status, and pagination in the platform request”                                                  |
+| PL3 | src/lib/api/platform-flow.test.ts — “scopes assistant usage detail to a tenant and date range”                                                             |
+| PL4 | src/lib/api/platform-flow.test.ts — “sends sentiment period and tenant drill-down requests”                                                                |
+| PL5 | src/lib/api/platform-flow.test.ts — “requests model reload and surfaces a failed response”                                                                 |
+| PL6 | src/features/platform-admin/platform-admin.schema.test.ts — “requires a valid owner email and name”                                                        |
+| PL7 | src/features/platform-admin/assistant/platform-assistant.test.ts — “flags tenants with many failures or slow first replies”                                |
+| CH1 | src/lib/api/chatbot-flow.test.ts — “creates a table-scoped session and turns API failures into typed errors”                                               |
+| CH2 | src/lib/api/chatbot-flow.test.ts — “sends the session bearer only to the table history endpoint”                                                           |
+| CH3 | src/lib/api/chatbot-flow.test.ts — “accepts valid SSE events and ignores malformed or unsupported events”                                                  |
+| CH4 | src/lib/api/chatbot-flow.test.ts — “rejects failed chat responses without turning them into an empty reply”                                                |
+| CH5 | src/hooks/use-chatbot.test.ts — “renews an expired token and resends the same message once”                                                                |
+| CH6 | src/hooks/use-chatbot.test.ts — “turns network failures into an Indonesian chatbot error”                                                                  |
+| M12 | src/lib/api/management-flow.test.ts — “handles an empty staff list for cashier and propagates 403 on unauthorized creation”                                |
+| RV1 | src/lib/api/reviews.test.ts — “normalizes and returns the review when backend responds with { review: PublicReview }”                                      |
+| RV2 | src/features/reviews/reviews-access.test.ts — “shows not-found state for an invalid order token” & “blocks review form and submission for an unpaid order” |
+| RV3 | src/features/reviews/reviews-access.test.ts — “keeps manual relabel and AI retry controls read-only for Owner and Cashier”                                 |
+| P15 | src/lib/api/public-flow.test.ts — “propagates 404/409 for invalid or unpaid direct review links and 403 for Owner mutations”                               |
 
 ## Scenario matrix
 
@@ -127,12 +131,12 @@ Each section heading is the exact feature path. Titles below are copied from the
 
 ### features/auth/rbac.feature
 
-| Scenario title                                           | Frontend responsibility                     | Evidence | Status  |
-| -------------------------------------------------------- | ------------------------------------------- | -------- | ------- |
-| Cashier is blocked from unauthorized routes              | Tenant role guard, with backend enforcement | G3       | Mixed   |
-| Admin is blocked from Owner-only and Cashier-only routes | Tenant role guard, with backend enforcement | G3       | Mixed   |
-| Owner is blocked from Cashier-only route                 | Tenant role guard, with backend enforcement | G3       | Mixed   |
-| Owner has read-only access on the Reviews dashboard      | Hide relabel actions in rendered UI         | —        | Browser |
+| Scenario title                                           | Frontend responsibility                                 | Evidence | Status |
+| -------------------------------------------------------- | ------------------------------------------------------- | -------- | ------ |
+| Cashier is blocked from unauthorized routes              | Tenant role guard, with backend enforcement             | G3       | Mixed  |
+| Admin is blocked from Owner-only and Cashier-only routes | Tenant role guard, with backend enforcement             | G3       | Mixed  |
+| Owner is blocked from Cashier-only route                 | Tenant role guard, with backend enforcement             | G3       | Mixed  |
+| Owner has read-only access on the Reviews dashboard      | Allow route read and keep relabel/retry read-only in UI | G3, RV3  | Mixed  |
 
 ### features/cashier/cashier-pos.feature
 
@@ -312,19 +316,19 @@ Each section heading is the exact feature path. Titles below are copied from the
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | -------- | ------- |
 | Review CTA is hidden before payment and appears after order is paid                 | Browser order-status conditional rendering             | —        | Browser |
 | Customer submits a review with rating, tags, and comment and cannot submit twice    | Review request and duplicate error plus browser state  | P4, RV1  | Mixed   |
-| Direct review link for an unpaid order blocks submission                            | Browser guard; backend payment eligibility             | —        | Mixed   |
-| Direct review link with an invalid order token shows not-found state                | Browser error state and server token lookup            | —        | Mixed   |
+| Direct review link for an unpaid order blocks submission                            | Browser guard; backend payment eligibility             | RV2, P15 | Mixed   |
+| Direct review link with an invalid order token shows not-found state                | Browser error state and server token lookup            | RV2, P15 | Mixed   |
 | Customer submits a rating-only review and duplicate API submission returns HTTP 409 | Review request and duplicate error; backend uniqueness | P4       | Mixed   |
 
 ### features/reviews/reviews-security.feature
 
-| Scenario title                                                             | Frontend responsibility                                    | Evidence | Status |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------- | -------- | ------ |
-| Unauthenticated GET <apiPath> is rejected with HTTP 401                    | Server review authorization                                | —        | Server |
-| Cashier GET <apiPath> is rejected with HTTP 403                            | Server review role policy                                  | —        | Server |
-| Owner cannot call Admin-only manual sentiment or retry-sentiment endpoints | Server review role policy; browser hides mutation controls | —        | Mixed  |
-| Public review POST rejects invalid rating <rating> with HTTP 400           | Server review validation                                   | —        | Server |
-| Public review POST rejects unknown order token with HTTP 404               | Server order lookup                                        | —        | Server |
+| Scenario title                                                             | Frontend responsibility                                     | Evidence | Status |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- | ------ |
+| Unauthenticated GET <apiPath> is rejected with HTTP 401                    | Server review authorization                                 | —        | Server |
+| Cashier GET <apiPath> is rejected with HTTP 403                            | Server review role policy                                   | —        | Server |
+| Owner cannot call Admin-only manual sentiment or retry-sentiment endpoints | Server review role policy; browser keeps mutation read-only | RV3, P15 | Mixed  |
+| Public review POST rejects invalid rating <rating> with HTTP 400           | Server review validation                                    | —        | Server |
+| Public review POST rejects unknown order token with HTTP 404               | Server order lookup                                         | —        | Server |
 
 ### features/security/isolation.feature
 
@@ -375,7 +379,7 @@ Each section heading is the exact feature path. Titles below are copied from the
 | Scenario title                                                                | Frontend responsibility                    | Evidence | Status |
 | ----------------------------------------------------------------------------- | ------------------------------------------ | -------- | ------ |
 | Unauthenticated GET /api/v1/staff is rejected with HTTP 401                   | Server staff authorization                 | —        | Server |
-| Cashier sees zero staff accounts on GET and is rejected with HTTP 403 on POST | Server role policy and browser empty state | —        | Mixed  |
+| Cashier sees zero staff accounts on GET and is rejected with HTTP 403 on POST | Server role policy and browser empty state | G3, M12  | Mixed  |
 | Cross-role staff creation is rejected with HTTP 403                           | Server staff hierarchy policy              | —        | Server |
 
 ### features/staff/staff.feature

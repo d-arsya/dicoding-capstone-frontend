@@ -180,6 +180,25 @@ describe('settings, staff, and reporting API boundary', () => {
     ).not.toEqual(tenantStaffKeys.list('tenant-b', { page: 1, limit: 10 }))
   })
 
+  it('handles an empty staff list for cashier and propagates 403 on unauthorized creation', async () => {
+    api.respondWith([])
+    expect(await listTenantStaff({ page: 1, limit: 8 })).toEqual({
+      items: [],
+      meta: { page: 1, limit: 8, total: 0 },
+    })
+
+    api.rejectWith(403, { error: { code: 'STAFF_SCOPE_FORBIDDEN' } })
+    await expect(
+      createTenantStaff({
+        email: 'unauth@example.test',
+        displayName: 'Unauthorized',
+        role: 'cashier',
+        password: 'password123',
+        pin: '1234',
+      }),
+    ).rejects.toMatchObject({ response: { status: 403 } })
+  })
+
   it('forwards reporting period filters and rejects invalid-range responses', async () => {
     api.respondWith({ paidOrders: 4 })
     await getReportingOverview({ from: '2026-12-01', to: '2026-12-17' })

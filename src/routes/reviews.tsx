@@ -1,5 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ReviewsDashboardPage } from '#/features/reviews/reviews-dashboard-page'
+import {
+  ReviewsDashboardPage,
+  canRelabelReviews,
+} from '#/features/reviews/reviews-dashboard-page'
 import { TenantShell } from '#/features/tenant-auth/tenant-shell'
 import { requireTenantSession } from '#/lib/auth/tenant-route-guards'
 
@@ -17,7 +20,7 @@ function ReviewsRouteComponent() {
     <TenantShell tenantName={host.tenant!.name} user={session.user}>
       <ReviewsDashboardPage
         tenantId={session.user.tenantId}
-        canRelabel={session.user.role === 'admin'}
+        canRelabel={canRelabelReviews(session.user.role)}
       />
     </TenantShell>
   )

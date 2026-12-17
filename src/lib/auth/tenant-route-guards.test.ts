@@ -131,6 +131,18 @@ describe('tenant route guards', () => {
     await expect(
       requireTenantSession(queryClient, '/cashier', { roles: ['cashier'] }),
     ).rejects.toMatchObject({ options: { to: '/app' } })
+    await expect(
+      requireTenantSession(queryClient, '/reviews', {
+        roles: ['owner', 'admin'],
+      }),
+    ).resolves.toEqual({ host, session: owner })
+    const cashier = session('cashier')
+    const cashierClient = cachedContext('tenant', cashier)
+    await expect(
+      requireTenantSession(cashierClient, '/staff', {
+        roles: ['owner', 'admin'],
+      }),
+    ).rejects.toMatchObject({ options: { to: '/app' } })
     expect(() =>
       requireRole(owner, ['admin'], '/inventory/warehouse'),
     ).toThrow()

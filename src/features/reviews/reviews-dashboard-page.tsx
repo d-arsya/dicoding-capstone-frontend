@@ -31,13 +31,30 @@ import {
 import { apiErrorMessage } from '#/lib/api/errors'
 import type {
   ListReviewsParams,
+  ReviewAiStatus,
   ReviewExportRow,
   ReviewItem,
   ReviewSentimentLabel,
 } from '#/lib/api/reviews'
+import type { TenantRole } from '#/lib/api/tenant'
 import { cn } from '#/lib/utils'
 import { ComplaintsSection } from './components/complaints-section'
 import { REVIEW_COPY } from './review-copy'
+
+export function canRelabelReviews(role: TenantRole): boolean {
+  return role === 'admin'
+}
+
+export function reviewMutationControls(
+  canRelabel: boolean,
+  aiStatus: ReviewAiStatus,
+) {
+  return {
+    showSaveButton: canRelabel,
+    sentimentButtonsDisabled: !canRelabel,
+    showRetryAiButton: canRelabel && aiStatus === 'failed',
+  }
+}
 
 type ReviewsDashboardPageProps = {
   tenantId: string
@@ -359,7 +376,8 @@ export function ReviewsDashboardPage({
                           ) : null}
                         </div>
 
-                        {canRelabel && item.aiStatus === 'failed' ? (
+                        {reviewMutationControls(canRelabel, item.aiStatus)
+                          .showRetryAiButton ? (
                           <Button
                             type="button"
                             size="sm"
@@ -548,7 +566,10 @@ function FixLabelContent({
               <button
                 key={option.value}
                 type="button"
-                disabled={!canRelabel}
+                disabled={
+                  reviewMutationControls(canRelabel, review.aiStatus)
+                    .sentimentButtonsDisabled
+                }
                 onClick={() => onSelectSentiment(option.value)}
                 className={cn(
                   'flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors',
@@ -571,7 +592,7 @@ function FixLabelContent({
         sentimen. Rating bintang pelanggan tidak berubah.
       </p>
 
-      {canRelabel ? (
+      {reviewMutationControls(canRelabel, review.aiStatus).showSaveButton ? (
         <div className="flex gap-2">
           <Button
             type="button"
