@@ -27,19 +27,33 @@ export const apiClient = axios.create({
 
 let csrfToken: string | null = null
 
+function isCsrfInvalidError(error: unknown): boolean {
+  if (!axios.isAxiosError(error) || error.response?.status !== 403) {
+    return false
+  }
+  const body = error.response.data as { error?: { code?: unknown } } | undefined
+  return body?.error?.code === 'CSRF_INVALID'
+}
+
 export async function apiMutation<T>(
   request: (csrf: string) => Promise<T>,
 ): Promise<T> {
-  if (!csrfToken) {
+  const fetchToken = async () => {
     const response = await apiClient.get<{
       data: { csrfToken: string }
     }>('/api/v1/auth/csrf')
     csrfToken = response.data.data.csrfToken
+    return csrfToken
   }
+
+  const token = csrfToken ?? (await fetchToken())
   try {
-    return await request(csrfToken)
+    return await request(token)
   } catch (error) {
     csrfToken = null
+    if (isCsrfInvalidError(error)) {
+      return await request(await fetchToken())
+    }
     throw error
   }
 }
