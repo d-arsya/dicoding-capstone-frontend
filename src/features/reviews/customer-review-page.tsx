@@ -32,6 +32,36 @@ type CustomerReviewPageProps = {
 
 const MAX_COMMENT_LENGTH = 500
 
+export type CustomerReviewScreen =
+  | 'loading'
+  | 'not_found'
+  | 'review_lookup_error'
+  | 'unpaid'
+  | 'just_submitted'
+  | 'already_reviewed'
+  | 'form'
+
+export function resolveCustomerReviewScreen(state: {
+  orderPending: boolean
+  orderError: boolean
+  orderPaymentStatus: string | undefined
+  reviewPending: boolean
+  reviewError: boolean
+  justSubmitted: PublicReview | null
+  existingReview: PublicReview | null | undefined
+}): CustomerReviewScreen {
+  const reviewEnabled = state.orderPaymentStatus === 'paid'
+  if (state.orderPending || (reviewEnabled && state.reviewPending)) {
+    return 'loading'
+  }
+  if (state.orderError || !state.orderPaymentStatus) return 'not_found'
+  if (reviewEnabled && state.reviewError) return 'review_lookup_error'
+  if (state.orderPaymentStatus !== 'paid') return 'unpaid'
+  if (state.justSubmitted) return 'just_submitted'
+  if (state.existingReview) return 'already_reviewed'
+  return 'form'
+}
+
 export function CustomerReviewPage({
   orderToken,
   initialRating,
@@ -77,9 +107,17 @@ export function CustomerReviewPage({
     )
   }
 
-  const reviewEnabled = order.data?.paymentStatus === 'paid'
+  const screen = resolveCustomerReviewScreen({
+    orderPending: order.isPending,
+    orderError: order.isError,
+    orderPaymentStatus: order.data?.paymentStatus,
+    reviewPending: existingReview.isPending,
+    reviewError: existingReview.isError,
+    justSubmitted,
+    existingReview: existingReview.data,
+  })
 
-  if (order.isPending || (reviewEnabled && existingReview.isPending)) {
+  if (screen === 'loading') {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar
@@ -95,7 +133,7 @@ export function CustomerReviewPage({
     )
   }
 
-  if (order.isError) {
+  if (screen === 'not_found' || !order.data) {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar
@@ -113,7 +151,7 @@ export function CustomerReviewPage({
     )
   }
 
-  if (reviewEnabled && existingReview.isError) {
+  if (screen === 'review_lookup_error') {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar
@@ -145,7 +183,7 @@ export function CustomerReviewPage({
     .map((item) => item.menuName)
     .join(', ')
 
-  if (orderValue.paymentStatus !== 'paid') {
+  if (screen === 'unpaid') {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar
@@ -170,7 +208,7 @@ export function CustomerReviewPage({
   }
 
   // Screen 3: Baru saja dikirim
-  if (justSubmitted) {
+  if (screen === 'just_submitted' && justSubmitted) {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar
@@ -210,7 +248,7 @@ export function CustomerReviewPage({
   }
 
   // Screen 4: Sudah pernah direview sebelumnya
-  if (existingReview.data) {
+  if (screen === 'already_reviewed' && existingReview.data) {
     return (
       <div className="min-h-screen bg-background">
         <ReviewTopBar

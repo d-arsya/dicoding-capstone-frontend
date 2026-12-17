@@ -91,8 +91,11 @@ Target `/auth/me` mengembalikan ringkasan tenant aman untuk identitas tampilan d
 ## Pemeriksaan
 
 ```bash
+pnpm test
 pnpm lint
 pnpm check
 pnpm typecheck
 pnpm build
 ```
+
+Tes Vitest di `src/lib/auth/tenant-route-guards.test.ts` memeriksa bagian logika dari skenario E2E `auth/login.feature` (deep link, redirect aman, dan akses tanpa sesi), `auth/rbac.feature` (izin role), serta `auth/auth-security.feature` (pemisahan surface dan perubahan kata sandi wajib). Tes `src/features/customer-ordering/cart.test.ts` memeriksa persistensi cart yang terkait `ordering/customer-ordering.feature` dan kunci retry checkout yang terkait `ordering/order-idempotency-and-webhooks.feature`. Tes ini memeriksa modul frontend secara terisolasi; interaksi browser, aksesibilitas UI, dan penegakan idempotensi oleh backend tetap memerlukan pengujian terpisah.
