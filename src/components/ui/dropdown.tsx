@@ -87,9 +87,14 @@ function DropdownField({
         ) : null}
       </div>
       <Select.Portal>
-        <Select.Positioner className="z-[70] outline-none" sideOffset={6}>
-          <Select.Popup className="min-w-[var(--anchor-width)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-elevated)] outline-none transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-            <Select.List className="max-h-64 overflow-y-auto">
+        <Select.Positioner
+          className="z-[70] outline-none"
+          sideOffset={6}
+          alignItemWithTrigger={false}
+          collisionPadding={12}
+        >
+          <Select.Popup className="min-w-[var(--anchor-width)] max-w-[min(24rem,var(--available-width))] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-elevated)] outline-none transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            <Select.List className="max-h-[min(16rem,calc(var(--available-height)-12px))] overflow-y-auto">
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
